@@ -1,5 +1,4 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
@@ -17,28 +16,27 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x!.Objects.Where(o => (o.X == request.Building.Position.X && o.Y == request.Building.Position.Y) || o.EnergyModifier > 0))
+            .ThenInclude(x => x.Objects.Where(o => (o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id) || o.EnergyModifier > 0))
             .ThenInclude(x => x.FranchiseLocation)
             .Include(x => x.InventoryItems)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        if (player is null) throw new Exception("Player not found");
-
-        var obj = player.GetWorld().GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z) ?? throw new Exception("Can't find building");
+        var obj = player.GetWorld().GetBuildingByClientId(request.Building.Id);
 
         if (obj.Builds is null)
-            return new CityVilleResponse().Error(GameErrorType.ForceReload);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"No builds element in object {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+        }
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName);
-
-        if (gameItem is null)
-            throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.NumberOfStages is null)
+        {
             throw new Exception($"Game item {obj.ItemName} doesn't have number of stages defined");
+        }
 
         if (gameItem.EnergyCost?.Build is not null)
         {
@@ -52,7 +50,9 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
         obj.AddConstructionStage();
 
         if (obj.Stage != gameItem.NumberOfStages)
+        {
             player.CollectDoobersRewards(obj.TargetBuildingName!, construction: true);
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -70,5 +70,5 @@ public class BuildRequest
 
 public class BuildBuildingRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
+    [AmfParam("id")] public int Id { get; set; }
 }

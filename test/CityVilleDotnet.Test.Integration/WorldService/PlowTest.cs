@@ -1,8 +1,6 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
-using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
@@ -21,19 +19,19 @@ public class PlowTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     private static readonly DateTimeOffset StartTime = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
-    private static PlowRequest CreatePlowRequest(int x, int y)
+    private static PlowRequest CreatePlowRequest(int id)
     {
         return new PlowRequest
         {
             Building = new BuildingPlowRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
 
     [Fact]
-    public async Task Plow_GrownPlotNotWithered_ThrowsInvalidState()
+    public async Task Plow_GrownPlotNotWithered_ReturnsForceReload()
     {
         var time = new FakeTimeProvider(StartTime);
         ServerUtils.TimeProvider = time;
@@ -48,9 +46,9 @@ public class PlowTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Plow(Context);
 
-        var act = () => handler.HandlePacket(CreatePlowRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreatePlowRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
-        (await act.Should().ThrowAsync<DomainException>()).Which.Reason.Should().Be(GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
     }
 
     [Fact]
@@ -69,7 +67,7 @@ public class PlowTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Plow(Context);
 
-        var response = await handler.HandlePacket(CreatePlowRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreatePlowRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 

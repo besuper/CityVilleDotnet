@@ -148,11 +148,6 @@ public partial class World
         PotentialPopulation = potentialPopulation;
     }
 
-    public WorldObject? GetBuildingByCoord(int x, int y, int z)
-    {
-        return Objects.FirstOrDefault(w => w.StoredInId is null && w.X == x && w.Y == y && (w.Z ?? 0) == z);
-    }
-
     public WorldObject? GetBuildingById(int id)
     {
         return Objects.FirstOrDefault(w => w.WorldFlatId == id);

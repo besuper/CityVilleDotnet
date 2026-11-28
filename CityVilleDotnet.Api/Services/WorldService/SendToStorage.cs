@@ -13,6 +13,11 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
 {
     public override async Task<ASObject> HandlePacket(SendToStorageRequest request, Guid playerId, CancellationToken cancellationToken)
     {
+        if (request.Storage.Length == 0)
+        {
+            throw new Exception("Invalid storage request");
+        }
+        
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
@@ -21,15 +26,10 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
             .Include(x => x.InventoryItems)
             .ThenInclude(x => x.StoredObject)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
-
-        if (player is null) throw new Exception("Player not found");
-
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
+        
         var world = player.GetWorld();
-        var obj = world.GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z);
-
-        if (obj is null) throw new Exception($"Building is not found at {request.Building.Position.X} {request.Building.Position.Y}");
-        if (request.Storage.Length == 0) throw new Exception("Invalid storage request");
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
         var storageRequest = request.Storage[0];
         var isStackable = obj.GetClassName().IsStackable();
@@ -39,7 +39,9 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
         world.RemoveBuilding(obj);
 
         if (isStackable)
+        {
             context.Remove(obj);
+        }
         
         player.HandleQuestsProgress("storeItemByClass", className: storageRequest.Key);
 
@@ -69,5 +71,5 @@ public class SendToStorageRequest
 
 public class BuildingSendToStorageRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
+    [AmfParam("id")] public int Id { get; set; }
 }

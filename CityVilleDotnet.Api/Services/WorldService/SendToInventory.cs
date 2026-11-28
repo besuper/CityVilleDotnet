@@ -1,5 +1,4 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
@@ -27,24 +26,22 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
             .ThenInclude(x => x!.Objects)
             .ThenInclude(x => x.Slots)
             .Include(x => x.InventoryItems)
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
-
-        if (player is null) throw new Exception("Player not found");
-
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
+        
         var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        var obj = world.GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z) ?? throw new Exception($"Can't find building at {request.Building.Position}");
-
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.GetItemName());
-
-        if (gameItem is null)
-            throw new Exception($"Can't find game item for {obj.GetItemName()}");
+        var gameItem = GameSettingsManager.Instance.GetItem(obj.GetItemName()) ?? throw new Exception($"Can't find game item for {obj.GetItemName()}");
 
         if (gameItem.SellSendsToInventory is null)
+        {
             throw new Exception("SellSendsToInventory is null");
+        }
 
         if (bool.TryParse(gameItem.SellSendsToInventory, out var result) && !result)
+        {
             throw new Exception("SellSendsToInventory is disabled");
+        }
 
         player.AddItem(obj.GetItemName());
 
@@ -66,5 +63,5 @@ public class SendToInventoryRequest
 
 public class BuildingSendToInventoryRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
+    [AmfParam("id")] public int Id { get; set; }
 }

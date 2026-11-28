@@ -1,5 +1,4 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
@@ -27,20 +26,17 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .Include(x => x.PreyGroups)
             .Include(x => x.GlobalTableOverrides)
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
-
-        if (player is null) throw new Exception("Player not found");
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        var obj = world.GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z) ?? throw new Exception("Can't find building");
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName);
-
-        if (gameItem is null)
-            throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.Upgrade is null)
+        {
             throw new Exception("The game item doesn't contains upgrade item");
+        }
 
         // TODO: Check if crew members are purchased
         // TODO: Check requirements (population, ...)
@@ -48,18 +44,23 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
         var requiredLevel = gameItem.Upgrade.GetRequiredLevel();
 
         if (requiredLevel > 0 && player.Level < requiredLevel)
-            return new CityVilleResponse().Error(GameErrorType.InvalidState);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Required level is {requiredLevel}");
+        }
 
         var requiredUpgradeActions = gameItem.Upgrade.GetRequiredUpgradeActions();
 
         if (requiredUpgradeActions > 0 && (obj.UpgradeActionCount ?? 0) < requiredUpgradeActions)
-            return new CityVilleResponse().Error(GameErrorType.InvalidState);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Not enough upgrade actions! Required {requiredUpgradeActions}");
+        }
 
-        // The cash upgrade of a hub goes through buyUpgradeBuildings
         var preyGroup = GameSettingsManager.Instance.GetPreyGroupByHubName(obj.ItemName);
 
         if (preyGroup is not null && player.GetNumPreysCaptured(preyGroup.Id) < gameItem.Upgrade.GetRequiredSpecialPrey())
-            return new CityVilleResponse().Error(GameErrorType.InvalidState);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage("Not enough captured preys!");
+        }
 
         var newItemName = gameItem.Upgrade.IsRandom ? player.RollUpgradeItemName(obj) : gameItem.Upgrade.Name;
 
@@ -70,16 +71,22 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         // No inventory gate, just remove the cash
         if (gateKeyCount == 0 && !isCouponGate && gameItem.Upgrade.CashCost is not null && preyGroup is null)
+        {
             player.RemoveCash(Convert.ToInt32(gameItem.Upgrade.CashCost));
+        }
 
         // If the item has an inventory gate, we remove the items
         if (upgradeGateName is not null)
         {
             foreach (var consumed in player.ConsumeInventoryGate(gameItem, upgradeGateName))
+            {
                 context.Set<InventoryItem>().Remove(consumed);
+            }
 
             foreach (var used in player.UseCouponGate(gameItem, upgradeGateName))
+            {
                 context.Set<Coupon>().Remove(used);
+            }
         }
 
         obj.UpgradeBuilding(gameItem.GetFirstDeriveItem(gameItem), newItemName);
@@ -89,12 +96,16 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         // The client unlocks the hub level locally without always sending unlockHubGate
         if (preyGroup is not null)
+        {
             player.GetOrCreatePreyGroup(preyGroup.Id).UnlockGate(world.GetHubLevel(preyGroup));
+        }
 
         if (gameItem.Upgrade.MysteryCollectionManager is not null)
         {
             foreach (var consumed in player.GrantMysteryCollectibleToken(newItemName))
+            {
                 context.Set<InventoryItem>().Remove(consumed);
+            }
         }
 
         player.GiveUpgradeRewards(gameItem.Upgrade?.Rewards?.Rewards ?? []);
@@ -112,5 +123,5 @@ public class UpgradeBuildingRequest
 
 public class BuildingUpgradeBuildingRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
+    [AmfParam("id")] public int Id { get; set; }
 }

@@ -1,5 +1,4 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
@@ -37,19 +36,21 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.Coupons)
             .Include(x => x.Flags.Where(f => f.Name == "completed_bridge" || f.Name.StartsWith("flag_")))
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
-
-        if (player is null) throw new Exception("Player not found");
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var world = player.GetWorld();
 
-        var obj = world.GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z) ?? throw new Exception($"Can't find building with ID {request.Building.Id}");
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
         if (obj.Builds is null)
-            return new CityVilleResponse().Error(GameErrorType.ForceReload);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"No builds element in object {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+        }
 
         if (!obj.IsConstructionComplete())
-            return new CityVilleResponse().Error(GameErrorType.InvalidState);
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Construction is not complete! {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+        }
 
         var constructionItemName = obj.ItemName;
 
@@ -68,7 +69,9 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             world.GrantFreeExpansions(finishedItem.GrantedExpansionsOnFinish, finishedItem.GrantedExpansionType);
 
             foreach (var consumed in player.ConsumeInventoryGate(finishedItem, "build"))
+            {
                 context.Set<InventoryItem>().Remove(consumed);
+            }
 
             player.UseAddToWorldHarvestLoopCoupon(finishedItem);
         }
@@ -76,15 +79,21 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
         player.RemoveObjectTableOverrides(obj.WorldFlatId);
 
         if (obj.GetClassName() == BuildingClassType.ZooEnclosure)
+        {
             obj.GrantInitialZooAnimal(player.Snuid);
+        }
 
         if (obj.GetClassName() == BuildingClassType.Bridge)
+        {
             player.CompleteBridge();
+        }
 
         world.CalculatePopulation();
-        
-        if(finishedItem?.Population?.Min is not null)
+
+        if (finishedItem?.Population?.Min is not null)
+        {
             player.HandleQuestsProgress("incrementalPopulationCount", amount: finishedItem.Population.Min.Value);
+        }
 
         player.HandleQuestsProgress(""); // Empty actionType to force recheck counts
         player.HandleQuestsProgress("finishConstructionByName", itemName: obj.GetItemName());
@@ -114,6 +123,5 @@ public class FinishRequest
 
 public class BuildingFinishRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
     [AmfParam("id")] public int Id { get; set; }
 }

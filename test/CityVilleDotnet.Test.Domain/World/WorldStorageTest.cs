@@ -312,18 +312,6 @@ public class WorldStorageTest
     }
 
     [Fact]
-    public void World_GetBuildingByCoord_IgnoresStoredObjects()
-    {
-        var faker = new Faker();
-        var container = faker.WorldObject(itemName: "test_storage_hood", className: BuildingClassType.Neighborhood, x: 1, y: 1, worldFlatId: ContainerId);
-        var house = faker.WorldObject(itemName: "test_family_house", x: 5, y: 5, worldFlatId: 10);
-        var world = faker.World(objects: [container, house]);
-        world.StoreObject(container, Item("test_storage_hood"), house);
-
-        world.GetBuildingByCoord(5, 5, 0).Should().BeNull();
-    }
-
-    [Fact]
     public void World_QuestCounts_OnlyClientSlottedAwareCountsIncludeStoredObjects()
     {
         var faker = new Faker();

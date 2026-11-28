@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
@@ -17,13 +16,13 @@ namespace CityVilleDotnet.Test.Integration.WorldService;
 [Collection("Database")]
 public class HarvestPierTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
-    private static HarvestRequest CreateHarvestRequest(int x, int y)
+    private static HarvestRequest CreateHarvestRequest(int id)
     {
         return new HarvestRequest
         {
             Building = new BuildingHarvestRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -42,7 +41,7 @@ public class HarvestPierTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(6, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(ship.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -65,7 +64,7 @@ public class HarvestPierTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        await handler.HandlePacket(CreateHarvestRequest(6, 10), player.Id, TestContext.Current.CancellationToken);
+        await handler.HandlePacket(CreateHarvestRequest(ship.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         var storedPier = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.Id == pier.Id, TestContext.Current.CancellationToken);
         storedPier.UpgradeActionCount.Should().BeNull();

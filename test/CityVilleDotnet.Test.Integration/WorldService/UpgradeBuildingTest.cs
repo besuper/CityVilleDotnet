@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
@@ -18,13 +17,13 @@ namespace CityVilleDotnet.Test.Integration.WorldService;
 [Collection("Database")]
 public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
-    private static UpgradeBuildingRequest CreateUpgradeBuildingRequest(int x, int y)
+    private static UpgradeBuildingRequest CreateUpgradeBuildingRequest(int id)
     {
         return new UpgradeBuildingRequest
         {
             Building = new BuildingUpgradeBuildingRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -44,7 +43,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
         var goldBefore = player.Gold;
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -71,7 +70,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(crate.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -97,7 +96,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(crate.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -122,7 +121,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(crate.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -147,7 +146,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(crate.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -180,7 +179,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
     }
 
     [Fact]
-    public async Task UpgradeBuilding_NotEnoughUpgradeActions_ReturnsInvalidState()
+    public async Task UpgradeBuilding_NotEnoughUpgradeActions_ReturnsForceReload()
     {
         var business = Faker.WorldObject(itemName: "test_bus_upgradable", className: BuildingClassType.Business, state: WorldObjectState.Closed, x: 10, y: 10);
         business.SetUpgradeAction(4);
@@ -193,15 +192,15 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
-        response["errorType"].Should().Be((int)GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         business.ItemName.Should().Be("test_bus_upgradable");
         business.UpgradeActionCount.Should().Be(4);
     }
 
     [Fact]
-    public async Task UpgradeBuilding_LevelTooLow_ReturnsInvalidState()
+    public async Task UpgradeBuilding_LevelTooLow_ReturnsForceReload()
     {
         var business = Faker.WorldObject(itemName: "test_bus_upgradable", className: BuildingClassType.Business, state: WorldObjectState.Closed, x: 10, y: 10);
         business.SetUpgradeAction(5);
@@ -213,9 +212,9 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
-        response["errorType"].Should().Be((int)GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         business.ItemName.Should().Be("test_bus_upgradable");
     }
 
@@ -236,7 +235,7 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -259,9 +258,9 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var handler = new UpgradeBuilding(Context);
 
-        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateUpgradeBuildingRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
-        response["errorType"].Should().Be((int)GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         (await GetOverrides(player.Id)).Should().ContainSingle(x => x.Source == "7");
     }
 

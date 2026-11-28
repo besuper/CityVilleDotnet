@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
@@ -23,13 +22,13 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     private const long OneHourMs = 3_600_000;
 
-    private static HarvestRequest CreateHarvestRequest(int x, int y)
+    private static HarvestRequest CreateHarvestRequest(int id)
     {
         return new HarvestRequest
         {
             Building = new BuildingHarvestRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -46,7 +45,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var act = () => handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var act = () => handler.HandlePacket(CreateHarvestRequest(residence.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<Exception>().WithMessage("*not harvestable*");
     }
@@ -64,7 +63,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var timeBefore = ServerUtils.GetCurrentTime();
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(residence.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -92,7 +91,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var clientEnqueueTime = startTime.AddSeconds(-20).ToUnixTimeSeconds();
-        var request = CreateHarvestRequest(10, 10);
+        var request = CreateHarvestRequest(residence.WorldFlatId);
         request.ClientEnqueueTime = clientEnqueueTime;
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
@@ -119,7 +118,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -148,7 +147,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -171,7 +170,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var act = () => handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var act = () => handler.HandlePacket(CreateHarvestRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<Exception>().WithMessage("*not harvestable*");
     }
@@ -189,7 +188,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Energy.Should().Be(energyBefore - 1);
@@ -217,7 +216,7 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateHarvestRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Energy.Should().Be(energyBefore);

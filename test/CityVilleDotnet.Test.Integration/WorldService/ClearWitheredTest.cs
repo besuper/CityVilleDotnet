@@ -1,8 +1,6 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
-using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
@@ -20,13 +18,13 @@ public class ClearWitheredTest(DatabaseFixture fixture) : IntegrationTest(fixtur
 {
     private static readonly DateTimeOffset StartTime = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
-    private static ClearWitheredRequest CreateClearWitheredRequest(int x, int y)
+    private static ClearWitheredRequest CreateClearWitheredRequest(int id)
     {
         return new ClearWitheredRequest
         {
             Building = new BuildingClearWitheredRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -48,7 +46,7 @@ public class ClearWitheredTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         var goldBefore = player.Gold;
         var handler = new ClearWithered(Context);
 
-        var response = await handler.HandlePacket(CreateClearWitheredRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateClearWitheredRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Gold.Should().Be(goldBefore + 7);
@@ -57,7 +55,7 @@ public class ClearWitheredTest(DatabaseFixture fixture) : IntegrationTest(fixtur
     }
 
     [Fact]
-    public async Task ClearWithered_PlotNotWithered_ThrowsInvalidStateWithoutRefund()
+    public async Task ClearWithered_PlotNotWithered_ReturnsForceReloadWithoutRefund()
     {
         var time = new FakeTimeProvider(StartTime);
         ServerUtils.TimeProvider = time;
@@ -73,9 +71,9 @@ public class ClearWitheredTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         var goldBefore = player.Gold;
         var handler = new ClearWithered(Context);
 
-        var act = () => handler.HandlePacket(CreateClearWitheredRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateClearWitheredRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
-        (await act.Should().ThrowAsync<DomainException>()).Which.Reason.Should().Be(GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         player.Gold.Should().Be(goldBefore);
         plot.ContractName.Should().Be("plot_strawberries");
     }

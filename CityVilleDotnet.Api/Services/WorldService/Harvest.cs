@@ -1,7 +1,5 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Pages;
-using CityVilleDotnet.Api.Services.WorldService.Common;
-using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
@@ -20,13 +18,17 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
         var hubNames = GameSettingsManager.Instance.GetPreyGroups().SelectMany(x => x.GetHubNames()).ToList();
         var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
 
-        var user = await context.Set<Player>()
+        var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => (o.X == request.Building.Position.X && o.Y == request.Building.Position.Y) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse || o.ClassName == BuildingClassType.Pier || o.EnergyModifier > 0))
+            .ThenInclude(x => x.Objects.Where(o =>
+                o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse ||
+                o.ClassName == BuildingClassType.Pier || o.EnergyModifier > 0))
             .ThenInclude(x => x.FranchiseLocation)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => (o.X == request.Building.Position.X && o.Y == request.Building.Position.Y) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse || o.ClassName == BuildingClassType.Pier || o.EnergyModifier > 0))
+            .ThenInclude(x => x.Objects.Where(o =>
+                o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse ||
+                o.ClassName == BuildingClassType.Pier || o.EnergyModifier > 0))
             .ThenInclude(x => x.Workers)
             .Include(x => x.InventoryItems)
             .Include(x => x.SeenFlags)
@@ -37,32 +39,25 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.PreyGroups)
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        if (user is null) throw new Exception("Player not found");
+        var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        var world = user.GetWorld();
+        var itemName = obj.GetItemName() ?? throw new Exception($"Item name for {obj.WorldFlatId} is null, can't harvest");
 
-        var obj = world.GetBuildingByCoord(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z) ?? throw new Exception("Can't find building");
-
-        var itemName = obj.GetItemName();
-
-        if (itemName is null)
-            throw new Exception("Item name is null, can't harvest");
-
-        var gameItem = GameSettingsManager.Instance.GetItem(itemName);
-
-        if (gameItem is null)
-            throw new Exception($"Can't find game item for {itemName}");
+        var gameItem = GameSettingsManager.Instance.GetItem(itemName) ?? throw new Exception($"Can't find game item for {itemName}");
 
         var isFranchiseHarvest = obj.IsFranchiseSupplied();
 
         if (!isFranchiseHarvest && !obj.CanHarvest())
+        {
             throw new Exception("Building is not harvestable");
+        }
 
         if (!isFranchiseHarvest && !obj.IsTaxiReady && gameItem.EnergyCost?.Harvest is not null)
         {
-            user.RemoveEnergy(int.Parse(gameItem.EnergyCost.Harvest));
+            player.RemoveEnergy(int.Parse(gameItem.EnergyCost.Harvest));
         }
 
         var contractName = obj.ContractName;
@@ -73,15 +68,15 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
 
         if (isFranchiseHarvest)
         {
-            (coinYield, cashYield) = obj.HarvestFranchise(user.Level);
-            secureRands = user.CollectDoobersRewards(itemName, modifierGroupName: "franchise");
+            (coinYield, cashYield) = obj.HarvestFranchise(player.Level);
+            secureRands = player.CollectDoobersRewards(itemName, modifierGroupName: "franchise");
         }
         else
         {
-            (coinYield, cashYield, secureRands) = user.HarvestObject(world, obj, ServerUtils.GetActionTime(request.ClientEnqueueTime));
+            (coinYield, cashYield, secureRands) = player.HarvestObject(world, obj, ServerUtils.GetActionTime(request.ClientEnqueueTime));
         }
 
-        user.TrackHarvest(world, obj, itemName, contractName, experiments);
+        player.TrackHarvest(world, obj, itemName, contractName, experiments);
 
         logger.LogDebug("Secure rands {Join}", string.Join(",", secureRands.ToArray()));
         logger.LogDebug("Secure rands {SecureRandsCount}", secureRands.Count);
@@ -110,5 +105,5 @@ public class HarvestRequest
 
 public class BuildingHarvestRequest
 {
-    [AmfParam("position")] public PerformActionPositionRequest Position { get; set; } = new();
+    [AmfParam("id")] public int Id { get; set; }
 }

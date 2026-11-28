@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
@@ -29,13 +28,15 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         return building;
     }
 
-    private static FinishRequest CreateFinishRequest(int x, int y)
+    private const int WonderId = 1;
+
+    private static FinishRequest CreateFinishRequest(int id)
     {
         return new FinishRequest
         {
             Building = new BuildingFinishRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -51,7 +52,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var handler = new Finish(Context);
-        var request = CreateFinishRequest(10, 20);
+        var request = CreateFinishRequest(building.WorldFlatId);
 
         var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
 
@@ -80,7 +81,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var handler = new Finish(Context);
-        var request = CreateFinishRequest(10, 20);
+        var request = CreateFinishRequest(building.WorldFlatId);
 
         var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
 
@@ -108,7 +109,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var handler = new Finish(Context);
-        var request = CreateFinishRequest(10, 20);
+        var request = CreateFinishRequest(building.WorldFlatId);
 
         var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
 
@@ -134,7 +135,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var handler = new Finish(Context);
-        var request = CreateFinishRequest(10, 20);
+        var request = CreateFinishRequest(building.WorldFlatId);
 
         var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
 
@@ -162,7 +163,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(10, 20), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(building.WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         building.ItemName.Should().Be("test_corporation");
@@ -181,7 +182,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(10, 20), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(building.WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -204,7 +205,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(10, 20), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(building.WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -225,7 +226,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(56, -93), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(world.Objects.Single(o => o.TargetBuildingName == "mun_drawbridge").WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -256,7 +257,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(10, 20), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(building.WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
 
@@ -279,9 +280,9 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Finish(Context);
 
-        var response = await handler.HandlePacket(CreateFinishRequest(10, 20), user.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateFinishRequest(building.WorldFlatId), user.Id, TestContext.Current.CancellationToken);
 
-        response["errorType"].Should().Be((int)GameErrorType.InvalidState);
+        response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         (await GetOverrides(user.Id)).Should().ContainSingle(x => x.Source == "7");
     }
 
@@ -297,7 +298,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
     private async Task<Player> SaveFinishedWonderSite(params string[] coupons)
     {
-        var wonder = Faker.WorldObject(itemName: "test_wonder", className: BuildingClassType.Wonder, x: 10, y: 20);
+        var wonder = Faker.WorldObject(itemName: "test_wonder", className: BuildingClassType.Wonder, x: 10, y: 20, worldFlatId: WonderId);
         wonder.SetAsConstructionSite("construction_3x3_2stage", 2);
         wonder.AddConstructionStage();
         wonder.AddConstructionStage();
@@ -321,7 +322,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
     {
         var player = await SaveFinishedWonderSite("test_wonder", "test_wonder_coupon");
 
-        await new Finish(Context).HandlePacket(CreateFinishRequest(10, 20), player.Id, TestContext.Current.CancellationToken);
+        await new Finish(Context).HandlePacket(CreateFinishRequest(WonderId), player.Id, TestContext.Current.CancellationToken);
 
         var coupons = await Context.Set<Player>().AsNoTracking().Where(x => x.Id == player.Id).SelectMany(x => x.Coupons).ToListAsync(TestContext.Current.CancellationToken);
         coupons.Should().ContainSingle().Which.Name.Should().Be("test_wonder_coupon");
@@ -332,7 +333,7 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
     {
         var player = await SaveFinishedWonderSite();
 
-        var response = await new Finish(Context).HandlePacket(CreateFinishRequest(10, 20), player.Id, TestContext.Current.CancellationToken);
+        var response = await new Finish(Context).HandlePacket(CreateFinishRequest(WonderId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         var wonder = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.ItemName == "test_wonder" && x.X == 10 && x.Y == 20, TestContext.Current.CancellationToken);

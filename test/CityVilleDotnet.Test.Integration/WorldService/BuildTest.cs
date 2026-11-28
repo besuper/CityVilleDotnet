@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Domain.Entities;
@@ -16,13 +15,13 @@ namespace CityVilleDotnet.Test.Integration.WorldService;
 [Collection("Database")]
 public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
-    private static BuildRequest CreateBuildRequest(int x, int y)
+    private static BuildRequest CreateBuildRequest(int id)
     {
         return new BuildRequest
         {
             Building = new BuildBuildingRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -48,7 +47,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Build(Context);
 
-        var response = await handler.HandlePacket(CreateBuildRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Energy.Should().Be(energyBefore - 1);
@@ -70,8 +69,8 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Build(Context);
 
-        await handler.HandlePacket(CreateBuildRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
-        var response = await handler.HandlePacket(CreateBuildRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Energy.Should().Be(energyBefore - 2);
@@ -93,7 +92,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Build(Context);
 
-        var response = await handler.HandlePacket(CreateBuildRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateBuildRequest(building.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be((int)GameErrorType.ForceReload);
         player.Energy.Should().Be(energyBefore);
@@ -112,7 +111,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var handler = new Build(Context);
 
-        var act = () => handler.HandlePacket(CreateBuildRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var act = () => handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         (await act.Should().ThrowAsync<DomainException>()).Which.Reason.Should().Be(GameErrorType.ForceReload);
         site.Stage.Should().Be(0);

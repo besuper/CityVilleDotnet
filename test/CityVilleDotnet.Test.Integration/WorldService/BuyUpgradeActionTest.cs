@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
-using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Domain.Enums;
@@ -15,13 +14,13 @@ namespace CityVilleDotnet.Test.Integration.WorldService;
 [Collection("Database")]
 public class BuyUpgradeActionTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
-    private static BuyUpgradeActionRequest CreateBuyUpgradeActionRequest(int x, int y)
+    private static BuyUpgradeActionRequest CreateBuyUpgradeActionRequest(int id)
     {
         return new BuyUpgradeActionRequest
         {
             Building = new BuyUpgradeActionBuildingRequest
             {
-                Position = new PerformActionPositionRequest { X = x, Y = y, Z = 0 }
+                Id = id
             }
         };
     }
@@ -40,7 +39,7 @@ public class BuyUpgradeActionTest(DatabaseFixture fixture) : IntegrationTest(fix
 
         var handler = new BuyUpgradeAction(Context);
 
-        var response = await handler.HandlePacket(CreateBuyUpgradeActionRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateBuyUpgradeActionRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Cash.Should().Be(7);
@@ -61,7 +60,7 @@ public class BuyUpgradeActionTest(DatabaseFixture fixture) : IntegrationTest(fix
 
         var handler = new BuyUpgradeAction(Context);
 
-        var response = await handler.HandlePacket(CreateBuyUpgradeActionRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var response = await handler.HandlePacket(CreateBuyUpgradeActionRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Cash.Should().Be(10);
@@ -80,7 +79,7 @@ public class BuyUpgradeActionTest(DatabaseFixture fixture) : IntegrationTest(fix
 
         var handler = new BuyUpgradeAction(Context);
 
-        var act = () => handler.HandlePacket(CreateBuyUpgradeActionRequest(10, 10), player.Id, TestContext.Current.CancellationToken);
+        var act = () => handler.HandlePacket(CreateBuyUpgradeActionRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
         (await act.Should().ThrowAsync<DomainException>()).Which.Reason.Should().Be(GameErrorType.NotEnoughMoney);
         player.Cash.Should().Be(4);
