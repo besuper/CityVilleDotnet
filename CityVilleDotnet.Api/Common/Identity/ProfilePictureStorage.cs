@@ -7,10 +7,18 @@ namespace CityVilleDotnet.Api.Common.Identity;
 public class ProfilePictureStorage(IWebHostEnvironment webHost)
 {
     private const int MaxDimension = 50;
+    private const int MaxSourceDimension = 2048;
 
     public async Task<string?> SaveAsync(Stream stream, string userName, string ext)
     {
-        using var original = SKBitmap.Decode(stream);
+        using var codec = SKCodec.Create(stream);
+
+        if (codec is null || codec.Info.Width > MaxSourceDimension || codec.Info.Height > MaxSourceDimension)
+        {
+            return null;
+        }
+
+        using var original = SKBitmap.Decode(codec);
 
         if (original is null) return null;
 
