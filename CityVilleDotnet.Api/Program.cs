@@ -158,6 +158,16 @@ builder.Services.AddRateLimiter(options =>
                        ?? context.Connection.RemoteIpAddress?.ToString()
                        ?? "unknown";
 
+        if (HttpMethods.IsPost(context.Request.Method) && path.Equals("/Account/Register", StringComparison.OrdinalIgnoreCase))
+        {
+            return RateLimitPartition.GetFixedWindowLimiter($"register:{remoteIp}", _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0
+            });
+        }
+
         return RateLimitPartition.GetFixedWindowLimiter(remoteIp, _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 50,
