@@ -483,6 +483,9 @@
     <data name="LoginInvalidCredentials" xml:space="preserve">
         <value>Nombre de usuario o contraseña no válidos.</value>
     </data>
+    <data name="LoginLockedOut" xml:space="preserve">
+        <value>Demasiados intentos fallidos. Inténtalo de nuevo en unos minutos.</value>
+    </data>
     <data name="GameLanguage" xml:space="preserve">
         <value>Idioma del juego</value>
     </data>

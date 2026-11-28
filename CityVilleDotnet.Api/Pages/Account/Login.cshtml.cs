@@ -42,14 +42,14 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager, IStringLoc
         var result = await signInManager.PasswordSignInAsync(Input.Username,
             Input.Password,
             Input.RememberMe,
-            lockoutOnFailure: false);
+            lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
             return LocalRedirect(returnUrl);
         }
 
-        ModelState.AddModelError(string.Empty, localizer["LoginInvalidCredentials"].Value);
+        ModelState.AddModelError(string.Empty, localizer[result.IsLockedOut ? "LoginLockedOut" : "LoginInvalidCredentials"].Value);
         
         return Page();
     }
