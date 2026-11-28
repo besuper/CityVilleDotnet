@@ -550,6 +550,17 @@
         <item name="test_gate_material_coin" type="tool" buyable="true">
             <cost>50</cost>
         </item>
+        <item name="test_energy_gift" type="energy" consumable="true">
+            <energyRewards>3</energyRewards>
+        </item>
+        <item name="test_energy_cash" type="energy" consumable="true">
+            <cash>5</cash>
+            <energyRewards>10</energyRewards>
+        </item>
+        <item name="test_energy_coin" type="energy" consumable="true">
+            <cost>100</cost>
+            <energyRewards>4</energyRewards>
+        </item>
         <item name="test_generic_bundle" type="genericBundle" buyable="true" placeable="false" market="cash">
             <cash>20</cash>
             <itemRewards>

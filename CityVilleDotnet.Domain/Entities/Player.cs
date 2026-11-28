@@ -417,6 +417,26 @@ public partial class Player
         }
     }
 
+    public void BuyEnergy(GameItem item, bool isGift)
+    {
+        if (item.EnergyRewards is null) throw new Exception($"Game item {item.Name} doesn't have energy reward");
+
+        if (isGift)
+        {
+            RemoveItem(item.Name);
+        }
+        else if (item.Cost > 0)
+        {
+            RemoveCoins(item.Cost.Value);
+        }
+        else if (item.Cash > 0)
+        {
+            RemoveCash(item.Cash.Value);
+        }
+
+        AddEnergy(item.EnergyRewards.Value);
+    }
+
     public void AddEnergy(int amount)
     {
         StaticLogger.Current.LogDebug("Adding {Amount} energy to player {PlayerId}", amount, Id);

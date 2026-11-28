@@ -1,9 +1,7 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
-using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
-using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
 using FluorineFx;
@@ -18,21 +16,17 @@ public class BuyEnergy(CityVilleDbContext context) : AmfService<BuyEnergyRequest
         var gameItem = GameSettingsManager.Instance.GetItem(request.ItemName);
 
         if (gameItem is null) throw new Exception($"Game item {request.ItemName} not found");
-        if (gameItem.Cash is null || gameItem.EnergyRewards is null) throw new Exception($"Game item {request.ItemName} doesn't have cash or energy reward");
 
         var player = await context.Set<Player>()
             .AsSplitQuery()
+            .Include(x => x.InventoryItems.Where(i => i.Name == request.ItemName))
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x!.Objects.Where(o => o.EnergyModifier > 0))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null) throw new Exception("Can't find player");
 
-        if (player.Cash < gameItem.Cash)
-            return new CityVilleResponse().Error(GameErrorType.NotEnoughMoney);
-
-        player.RemoveCash(gameItem.Cash.Value);
-        player.AddEnergy(gameItem.EnergyRewards.Value);
+        player.BuyEnergy(gameItem, request.IsGift);
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -43,6 +37,7 @@ public class BuyEnergy(CityVilleDbContext context) : AmfService<BuyEnergyRequest
 public class BuyEnergyRequest
 {
     [AmfParam(0)] public string ItemName { get; set; } = string.Empty;
+    [AmfParam(1)] public bool IsGift { get; set; }
 }
 
 public class BuyEnergyValidator : AbstractValidator<BuyEnergyRequest>
