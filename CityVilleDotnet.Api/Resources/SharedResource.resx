@@ -660,4 +660,10 @@
     <data name="SettingsSaved" xml:space="preserve">
         <value>Settings saved.</value>
     </data>
+    <data name="SettingsDiscord" xml:space="preserve">
+        <value>Discord account</value>
+    </data>
+    <data name="SettingsDiscordDescription" xml:space="preserve">
+        <value>Link your Discord account so you never lose access to your account.</value>
+    </data>
 </root>

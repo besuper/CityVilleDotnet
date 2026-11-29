@@ -650,4 +650,10 @@
     <data name="SettingsSaved" xml:space="preserve">
         <value>Paramètres enregistrés.</value>
     </data>
+    <data name="SettingsDiscord" xml:space="preserve">
+        <value>Compte Discord</value>
+    </data>
+    <data name="SettingsDiscordDescription" xml:space="preserve">
+        <value>Liez votre compte Discord pour ne jamais perdre l'accès à votre compte.</value>
+    </data>
 </root>

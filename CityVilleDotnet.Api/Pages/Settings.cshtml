@@ -7,6 +7,13 @@
 
 @model CityVilleDotnet.Api.Pages.SettingsModel
 
+@if (Model.ErrorMessage != null)
+{
+	<div class="alert alert-danger fade show d-flex align-items-center justify-content-between" role="alert">
+		<span><i class="bi bi-exclamation-triangle-fill mr-2"></i>@Model.ErrorMessage</span>
+		<button type="button" class="btn btn-sm ml-3" data-dismiss="alert"><i class="bi bi-x-lg"></i></button>
+	</div>
+}
 @if (Model.SuccessMessage != null)
 {
 	<div class="alert alert-success fade show d-flex align-items-center justify-content-between" role="alert">
@@ -21,19 +28,39 @@
 
 <form method="post">
 	<div class="card border-0 shadow-sm mb-3">
-		<ul class="list-group list-group-flush">
-			<li class="list-group-item d-flex align-items-center justify-content-between flex-wrap py-3">
-				<div class="mr-3">
-					<div class="font-weight-bold text-dark"><i class="bi bi-play-circle mr-2 text-info"></i>@Localizer["SettingsFlashPlayer"]</div>
-					<div class="text-muted small">@Localizer["SettingsFlashPlayerDescription"]</div>
-				</div>
-				<select class="custom-select w-auto mt-2 mt-md-0" asp-for="FlashPlayer">
-					<option value="@FlashPlayerType.Ruffle">ruffle</option>
-					<option value="@FlashPlayerType.Swf2es">swf2es</option>
-				</select>
-			</li>
-		</ul>
+		<div class="card-body d-flex align-items-center justify-content-between flex-wrap">
+			<div class="mr-3">
+				<div class="font-weight-bold text-dark"><i class="bi bi-play-circle mr-2 text-info"></i>@Localizer["SettingsFlashPlayer"]</div>
+				<div class="text-muted small">@Localizer["SettingsFlashPlayerDescription"]</div>
+			</div>
+			<select class="custom-select w-auto mt-2 mt-md-0" asp-for="FlashPlayer">
+				<option value="@FlashPlayerType.Ruffle">ruffle</option>
+				<option value="@FlashPlayerType.Swf2es">swf2es</option>
+			</select>
+		</div>
 	</div>
+
+	@if (Model.DiscordEnabled)
+	{
+		<div class="card border-0 shadow-sm mb-3">
+			<div class="card-body d-flex align-items-center justify-content-between flex-wrap">
+				<div class="mr-3">
+					<div class="font-weight-bold text-dark"><i class="bi bi-discord mr-2" style="color: #5865F2;"></i>@Localizer["SettingsDiscord"]</div>
+					<div class="text-muted small">@Localizer["SettingsDiscordDescription"]</div>
+				</div>
+				@if (Model.DiscordLinked)
+				{
+					<span class="badge badge-success p-2 mt-2 mt-md-0"><i class="bi bi-discord mr-1"></i>@Localizer["DiscordLinked"]</span>
+				}
+				else
+				{
+					<button type="submit" asp-page-handler="LinkDiscord" class="btn btn-sm text-white font-weight-bold mt-2 mt-md-0" style="background-color: #5865F2;">
+						<i class="bi bi-discord mr-1"></i>@Localizer["LinkDiscord"]
+					</button>
+				}
+			</div>
+		</div>
+	}
 
 	<button type="submit" class="btn btn-primary btn-sm font-weight-bold">
 		<i class="bi bi-check-lg mr-1"></i>@Localizer["Save"]

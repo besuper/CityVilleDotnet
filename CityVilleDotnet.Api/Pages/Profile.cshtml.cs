@@ -3,7 +3,6 @@ using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +13,7 @@ using Microsoft.Extensions.Localization;
 namespace CityVilleDotnet.Api.Pages;
 
 [Authorize]
-public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, CityVilleDbContext dbContext, ProfilePictureStorage profilePictures, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
+public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, ProfilePictureStorage profilePictures, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
 {
     public string UserName { get; set; } = string.Empty;
     public int Level { get; set; }
@@ -42,9 +41,6 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
     public int NextLevelXp { get; set; }
     public int XpProgressPercent { get; set; }
     public bool IsMaxLevel { get; set; }
-
-    public bool DiscordEnabled { get; set; }
-    public bool DiscordLinked { get; set; }
 
     [BindProperty]
     public IFormFile? PictureUpload { get; set; }
@@ -115,38 +111,6 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
         return result;
     }
 
-    public IActionResult OnPostLinkDiscord()
-    {
-        var redirectUrl = Url.Page("/Profile", "LinkDiscordCallback");
-        var properties = signInManager.ConfigureExternalAuthenticationProperties(DiscordLogin.Scheme, redirectUrl, userManager.GetUserId(User));
-
-        return Challenge(properties, DiscordLogin.Scheme);
-    }
-
-    public async Task<IActionResult> OnGetLinkDiscordCallbackAsync(CancellationToken ct)
-    {
-        var info = await signInManager.GetExternalLoginInfoAsync(userManager.GetUserId(User));
-
-        if (info is null)
-        {
-            ErrorMessage = localizer["DiscordLinkFailed"];
-        }
-        else
-        {
-            var user = await userManager.GetUserAsync(User);
-            var result = await userManager.AddLoginAsync(user!, info);
-
-            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-
-            if (result.Succeeded)
-                SuccessMessage = localizer["DiscordLinked"];
-            else
-                ErrorMessage = localizer["DiscordAlreadyLinked"];
-        }
-
-        return await LoadProfileAsync(ct);
-    }
-
     private async Task<IActionResult> LoadProfileAsync(CancellationToken ct)
     {
         var currentUser = await userManager.GetUserAsync(User);
@@ -181,8 +145,6 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
         ExpansionsPurchased = player.ExpansionsPurchased;
         CreationTimestamp = player.CreationTimestamp;
         ProfilePictureUrl = player.ProfilePictureUrl;
-        DiscordEnabled = await signInManager.IsDiscordEnabledAsync();
-        DiscordLinked = (await userManager.GetLoginsAsync(currentUser)).Any(x => x.LoginProvider == DiscordLogin.Scheme);
 
         var mainWorld = player.GetWorldByType(WorldType.Main);
 

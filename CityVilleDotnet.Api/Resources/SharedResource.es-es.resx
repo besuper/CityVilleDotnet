@@ -654,4 +654,10 @@
     <data name="SettingsSaved" xml:space="preserve">
         <value>Configuración guardada.</value>
     </data>
+    <data name="SettingsDiscord" xml:space="preserve">
+        <value>Cuenta de Discord</value>
+    </data>
+    <data name="SettingsDiscordDescription" xml:space="preserve">
+        <value>Vincula tu cuenta de Discord para no perder nunca el acceso a tu cuenta.</value>
+    </data>
 </root>
