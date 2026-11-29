@@ -4,7 +4,6 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<CityVilleDotnet.Api.Resources.SharedResource> Localizer
 @{
 	Layout = "Shared/_GameLayout";
-	var useSwf2Es = Request.Query["player"] == "swf2es";
 }
 
 @model CityVilleDotnet.Api.Pages.GameModel
@@ -27,7 +26,7 @@
 		}
 	</script>
 	
-	@if (useSwf2Es)
+	@if (Model.UseSwf2Es)
 	{
 		<script type="module">
 			if (!(navigator.plugins && navigator.plugins["Shockwave Flash"])) {

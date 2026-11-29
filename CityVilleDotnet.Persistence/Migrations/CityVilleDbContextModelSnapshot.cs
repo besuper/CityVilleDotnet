@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127200858_AddWonderHarvestLoop";
+    public override string LastMigrationId => "20261129194913_AddUserFlashPlayer";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -48,6 +48,9 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("bit");
+
+                b.Property<int>("FlashPlayer")
+                    .HasColumnType("int");
 
                 b.Property<bool>("IsAdmin")
                     .HasColumnType("bit");

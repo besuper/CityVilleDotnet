@@ -641,4 +641,13 @@
     <data name="WallCrewJoined" xml:space="preserve">
         <value>You joined {0}'s crew!</value>
     </data>
+    <data name="SettingsFlashPlayer" xml:space="preserve">
+        <value>Default Flash player</value>
+    </data>
+    <data name="SettingsFlashPlayerDescription" xml:space="preserve">
+        <value>Player used to run the game. Only used when native Flash is not installed.</value>
+    </data>
+    <data name="SettingsSaved" xml:space="preserve">
+        <value>Settings saved.</value>
+    </data>
 </root>

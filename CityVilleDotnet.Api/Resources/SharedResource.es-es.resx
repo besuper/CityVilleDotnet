@@ -645,4 +645,13 @@
     <data name="WallCrewJoined" xml:space="preserve">
         <value>¡Te uniste al equipo de {0}!</value>
     </data>
+    <data name="SettingsFlashPlayer" xml:space="preserve">
+        <value>Reproductor Flash predeterminado</value>
+    </data>
+    <data name="SettingsFlashPlayerDescription" xml:space="preserve">
+        <value>Reproductor usado para ejecutar el juego. Solo se usa si Flash nativo no está instalado.</value>
+    </data>
+    <data name="SettingsSaved" xml:space="preserve">
+        <value>Configuración guardada.</value>
+    </data>
 </root>

@@ -641,4 +641,13 @@
     <data name="WallCrewJoined" xml:space="preserve">
         <value>Tu as rejoint l'équipe de {0} !</value>
     </data>
+    <data name="SettingsFlashPlayer" xml:space="preserve">
+        <value>Lecteur Flash par défaut</value>
+    </data>
+    <data name="SettingsFlashPlayerDescription" xml:space="preserve">
+        <value>Lecteur utilisé pour lancer le jeu. Uniquement utilisé que si flash natif n'est pas installé.</value>
+    </data>
+    <data name="SettingsSaved" xml:space="preserve">
+        <value>Paramètres enregistrés.</value>
+    </data>
 </root>

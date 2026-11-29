@@ -1,5 +1,6 @@
-using System.Globalization;
+﻿using System.Globalization;
 using CityVilleDotnet.Domain.Entities;
+using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -28,6 +29,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
     public int Level { get; set; } = 1;
     public long ServerTime { get; set; } = 0;
     public string PictureUrl { get; set; } = "/blank.png";
+    public bool UseSwf2Es { get; set; }
 
     public string GameLocale => LocaleUtils.GameLocales.Contains(Request.Cookies["gameLocale"] ?? "")
         ? Request.Cookies["gameLocale"]!
@@ -64,6 +66,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .FirstOrDefaultAsync(x => x.AppUser!.Id.Equals(currentUser.Id));
 
         ServerTime = ServerUtils.GetCurrentTime();
+        UseSwf2Es = Request.Query.TryGetValue("player", out var flashPlayer) ? flashPlayer == "swf2es" : currentUser.FlashPlayer == FlashPlayerType.Swf2es;
 
         if (user is not null)
         {
