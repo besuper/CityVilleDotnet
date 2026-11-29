@@ -528,6 +528,9 @@
     <data name="WallMine" xml:space="preserve">
         <value>Mis publicaciones</value>
     </data>
+    <data name="WallOnlyHelpable" xml:space="preserve">
+        <value>Solo publicaciones que puedo ayudar</value>
+    </data>
     <data name="WallHelp" xml:space="preserve">
         <value>Ayudar</value>
     </data>

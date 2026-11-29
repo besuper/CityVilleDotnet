@@ -27,9 +27,10 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
     public string Tab { get; private set; } = FriendsTab;
     public int CurrentPage { get; private set; } = 1;
     public int TotalPages { get; private set; }
+    public bool OnlyHelpable { get; private set; }
     public List<WallPost> Posts { get; private set; } = [];
 
-    public async Task<IActionResult> OnGetAsync(string? tab, int pageNumber = 1, CancellationToken ct = default)
+    public async Task<IActionResult> OnGetAsync(string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
     {
         var player = await GetCurrentPlayerAsync(ct);
 
@@ -69,6 +70,13 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             CommunityTab => query.Where(x => x.Type == SocialPostType.Feed && x.ExpiresAt > now && x.Player!.Id != player.Id && !friendIds.Contains(x.Player.Id)),
             _ => query.Where(x => (x.Type == SocialPostType.Feed || x.Type == SocialPostType.Crew) && x.ExpiresAt > now && friendIds.Contains(x.Player!.Id))
         };
+
+        OnlyHelpable = helpable && Tab is FriendsTab or CommunityTab;
+
+        if (OnlyHelpable)
+        {
+            query = query.Where(x => x.Helpers.Count < x.MaxHelpers && x.Helpers.All(h => h.Helper!.Id != player.Id));
+        }
 
         var pageSize = 12;
 
@@ -119,7 +127,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         return Page();
     }
 
-    public async Task<IActionResult> OnPostHelpAsync(int postId, string? tab, int pageNumber = 1, CancellationToken ct = default)
+    public async Task<IActionResult> OnPostHelpAsync(int postId, string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
     {
         var appUser = await userManager.GetUserAsync(User);
 
@@ -169,7 +177,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         {
             TempData["Error"] = localizer["WallHelpError"].Value;
 
-            return RedirectToPage("/Social/Wall", new { tab, pageNumber });
+            return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
         }
 
         // the crew building can be in another world than the one the author is playing
@@ -193,7 +201,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         {
             TempData["Error"] = localizer["WallHelpError"].Value;
 
-            return RedirectToPage("/Social/Wall", new { tab, pageNumber });
+            return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
         }
 
         var culture = CultureInfo.CurrentUICulture.Name;
@@ -207,7 +215,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             _ => string.IsNullOrEmpty(received) ? localizer["WallHelped"].Value : localizer["WallRewardReceived", received].Value
         };
 
-        return RedirectToPage("/Social/Wall", new { tab, pageNumber });
+        return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
     }
 
     private FeedText RenderRequest(SocialPost post, bool isMine, string culture)

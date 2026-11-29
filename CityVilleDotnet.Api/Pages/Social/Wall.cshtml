@@ -50,6 +50,15 @@
 	</li>
 </ul>
 
+@if (Model.Tab is WallModel.FriendsTab or WallModel.CommunityTab)
+{
+	<div class="mb-3">
+		<a class="btn btn-sm @(Model.OnlyHelpable ? "btn-primary" : "btn-outline-primary")" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-helpable="@(!Model.OnlyHelpable)">
+			<i class="bi bi-funnel-fill mr-1"></i>@Localizer["WallOnlyHelpable"]
+		</a>
+	</div>
+}
+
 @if (Model.Posts.Any())
 {
 	@foreach (var post in Model.Posts)
@@ -104,6 +113,7 @@
 							<form asp-page-handler="Help" method="post" class="mb-0">
 								<input type="hidden" name="postId" value="@post.Id"/>
 								<input type="hidden" name="tab" value="@Model.Tab"/>
+								<input type="hidden" name="helpable" value="@Model.OnlyHelpable.ToString()"/>
 								<input type="hidden" name="pageNumber" value="@Model.CurrentPage"/>
 								<button type="submit" class="btn btn-sm btn-primary font-weight-bold" disabled="@(!post.CanHelp)">
 									@if (post.Type == SocialPostType.Gift)
@@ -143,18 +153,18 @@
 		<nav class="mb-4">
 			<ul class="pagination pagination-sm justify-content-center">
 				<li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
-					<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-pageNumber="@(Model.CurrentPage - 1)">
+					<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-helpable="@Model.OnlyHelpable" asp-route-pageNumber="@(Model.CurrentPage - 1)">
 						<i class="bi bi-chevron-left"></i>
 					</a>
 				</li>
 				@for (var i = 1; i <= Model.TotalPages; i++)
 				{
 					<li class="page-item @(i == Model.CurrentPage ? "active" : "")">
-						<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-pageNumber="@i">@i</a>
+						<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-helpable="@Model.OnlyHelpable" asp-route-pageNumber="@i">@i</a>
 					</li>
 				}
 				<li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
-					<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-pageNumber="@(Model.CurrentPage + 1)">
+					<a class="page-link" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-helpable="@Model.OnlyHelpable" asp-route-pageNumber="@(Model.CurrentPage + 1)">
 						<i class="bi bi-chevron-right"></i>
 					</a>
 				</li>
