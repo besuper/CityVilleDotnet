@@ -31,7 +31,8 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
         var world = player.GetWorld();
         var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.GetItemName()) ?? throw new Exception($"Can't find game item for {obj.GetItemName()}");
+        var itemName = obj.GetBuildingItemName();
+        var gameItem = GameSettingsManager.Instance.GetItem(itemName) ?? throw new Exception($"Can't find game item for {itemName}");
 
         if (gameItem.SellSendsToInventory is null)
         {
@@ -43,7 +44,7 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
             throw new Exception("SellSendsToInventory is disabled");
         }
 
-        player.AddItem(obj.GetItemName());
+        player.AddItem(itemName);
 
         world.RemoveBuilding(obj);
         context.Set<WorldObject>().Remove(obj);

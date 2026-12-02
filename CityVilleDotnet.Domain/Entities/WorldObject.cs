@@ -976,6 +976,11 @@ public partial class WorldObject
         return ItemName;
     }
 
+    public string GetBuildingItemName()
+    {
+        return TargetBuildingName ?? ItemName;
+    }
+
     public BuildingClassType GetClassName()
     {
         var className = ClassName;
