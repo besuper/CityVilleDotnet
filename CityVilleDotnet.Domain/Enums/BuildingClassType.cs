@@ -80,5 +80,7 @@ public enum BuildingClassType
     MonorailStation = 77,
     MonorailTrack = 78,
     MoneyVault = 79,
-    PreFabSite = 80
+    PreFabSite = 80,
+    SantaSleigh = 81,
+    GondolaStation = 82
 }
