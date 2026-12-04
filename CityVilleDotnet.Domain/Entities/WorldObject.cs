@@ -418,10 +418,23 @@ public partial class WorldObject
         RequiredStages = maxStages;
         TargetBuildingName = ItemName;
         TargetBuildingClass = ClassName;
-        CurrentState = ConstructionState.Idle;
+        CurrentState = GameSettingsManager.Instance.GetItem(ItemName)?.GetGates().Any(x => x.Name == "pre_build") == true
+            ? ConstructionState.PreGate
+            : ConstructionState.Idle;
 
         ItemName = itemName;
         ClassName = BuildingClassType.ConstructionSite;
+    }
+
+    public bool CompletePreGate()
+    {
+        if (CurrentState != ConstructionState.PreGate)
+        {
+            return false;
+        }
+
+        CurrentState = ConstructionState.Idle;
+        return true;
     }
 
     public void AddConstructionStage()

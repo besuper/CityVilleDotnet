@@ -65,7 +65,6 @@ public class WorldObjectDto
 
     [JsonPropertyName("mechanicData")] public Dictionary<string, object?> MechanicData { get; set; } = new Dictionary<string, object?>();
 
-    // TODO: Implement Gates
     [JsonPropertyName("gates")] public List<GateDto> Gates { get; set; } = [];
 
     [JsonPropertyName("itemOwner")] public string? ItemOwner { get; set; }
@@ -402,20 +401,27 @@ public static class WorldObjectDtoMapper
         {
             var gates = effectiveItem?.GetGates() ?? [];
 
-            foreach (var buildGate in gates.Where(x => x.Name == "build"))
+            foreach (var gate in gates.Where(x => x.Name is "build" or "pre_build"))
             {
                 var keys = new Dictionary<string, int>();
+                var virals = new Dictionary<string, GateViralDto>();
 
-                foreach (var key in buildGate.Keys.OfType<GateKey>())
+                foreach (var key in gate.Keys.OfType<GateKey>())
                 {
                     keys[key.Name] = key.Amount;
+
+                    if (!string.IsNullOrEmpty(key.Viral))
+                    {
+                        virals[key.Name] = new GateViralDto { Viral = key.Viral };
+                    }
                 }
 
                 dto.Gates.Add(new GateDto
                 {
-                    Name = buildGate.Name,
-                    Type = buildGate.Type,
-                    Keys = keys
+                    Name = gate.Name,
+                    Type = gate.Type,
+                    Keys = keys,
+                    Virals = virals
                 });
             }
         }

@@ -47,6 +47,16 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
             player.RemoveEnergy(gameItem.EnergyCostPerBuild.Value);
         }
 
+        if (obj.CompletePreGate())
+        {
+            var targetItem = GameSettingsManager.Instance.GetItem(obj.TargetBuildingName!) ?? throw new Exception($"Can't find game item for {obj.TargetBuildingName}");
+
+            foreach (var consumed in player.ConsumeInventoryGate(targetItem, "pre_build"))
+            {
+                context.Set<InventoryItem>().Remove(consumed);
+            }
+        }
+
         obj.AddConstructionStage();
 
         if (obj.Stage != gameItem.NumberOfStages)

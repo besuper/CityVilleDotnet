@@ -79,6 +79,50 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         site.CurrentState.Should().Be(ConstructionState.AtGate);
     }
 
+    // test_pre_build_building: pre_build gate needs test_gate_material x2 with removeAllOnComplete
+    [Fact]
+    public async Task Build_AtPreGate_ConsumesPreBuildKeysAndAdvancesStage()
+    {
+        var site = Faker.WorldObject(itemName: "test_pre_build_building", className: BuildingClassType.Municipal, x: 10, y: 10);
+        site.SetAsConstructionSite("construction_3x3_2stage", 2);
+        var world = Faker.World(objects: [site]);
+        var player = Faker.Player(world: world);
+        player.AddItem("test_gate_material", 3);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new Build(Context);
+
+        var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        player.HasItem("test_gate_material").Should().BeFalse();
+        site.Stage.Should().Be(1);
+        site.CurrentState.Should().Be(ConstructionState.Idle);
+    }
+
+    [Fact]
+    public async Task Build_AtPreGate_MissingKeys_ThrowsAndKeepsInventory()
+    {
+        var site = Faker.WorldObject(itemName: "test_pre_build_building", className: BuildingClassType.Municipal, x: 10, y: 10);
+        site.SetAsConstructionSite("construction_3x3_2stage", 2);
+        var world = Faker.World(objects: [site]);
+        var player = Faker.Player(world: world);
+        player.AddItem("test_gate_material", 1);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new Build(Context);
+
+        var act = () => handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        await act.Should().ThrowAsync<Exception>();
+        player.CountInventoryItem("test_gate_material").Should().Be(1);
+        site.Stage.Should().Be(0);
+    }
+
     [Fact]
     public async Task Build_NotAConstructionSite_ReturnsForceReload()
     {

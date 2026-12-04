@@ -110,4 +110,11 @@ public class GateDto
     [JsonPropertyName("type")] public string? Type { get; set; }
 
     [JsonPropertyName("keys")] public required Dictionary<string, int> Keys { get; set; }
+
+    [JsonPropertyName("virals")] public required Dictionary<string, GateViralDto> Virals { get; set; }
+}
+
+public class GateViralDto
+{
+    [JsonPropertyName("viral")] public required string Viral { get; set; }
 }

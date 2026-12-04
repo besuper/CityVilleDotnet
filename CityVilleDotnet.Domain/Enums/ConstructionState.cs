@@ -7,4 +7,5 @@ public enum ConstructionState
     AtGate = 2,
     CanBeFinished = 3,
     Finished = 4,
+    PreGate = 5,
 }

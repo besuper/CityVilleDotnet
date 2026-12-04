@@ -543,6 +543,17 @@
                 </gate>
             </gates>
         </item>
+        <item name="test_pre_build_building" type="municipal" buyable="true">
+            <construction>construction_3x3_2stage</construction>
+            <gates>
+                <gate name="pre_build" loadType="dynamic">
+                    <key name="test_gate_material" viral="grindable" amount="2" removeAllOnComplete="true"/>
+                </gate>
+                <gate name="build">
+                    <key name="test_gate_material_coin" amount="1"/>
+                </gate>
+            </gates>
+        </item>
         <item name="test_gate_material" type="tool" buyable="false" market="cash" requestable="true">
             <cash>3</cash>
             <inventoryLimit>7</inventoryLimit>
