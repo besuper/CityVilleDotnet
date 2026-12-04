@@ -177,4 +177,32 @@ public class PingFeedQuestsTest(DatabaseFixture fixture) : IntegrationTest(fixtu
         quest.QuestType.Should().Be(QuestType.Active);
         quest.Progress.Should().Equal(1, 0, 0);
     }
+
+    // qm_test_player_state: countTicketObjectsByType, getFlag, testSeenFlag
+    [Fact]
+    public async Task PingFeedQuests_TicketsFlagsAndSeenFlags_CompletesPlayerStateQuest()
+    {
+        var user = Faker.Player(world: Faker.World(objects: [Faker.WorldObject(itemName: "test_filler")]));
+        user.Quests.Add(Faker.Quest(name: "qm_test_player_state", length: 3));
+
+        for (var i = 0; i < 4; i++)
+        {
+            user.AddItem("test_ticket_add");
+        }
+
+        user.SetFlag("test_quest_flag", 5);
+        user.SetSeenFlag("test_quest_seen");
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new PingFeedQuests(Context).HandlePacket([], user.Id, TestContext.Current.CancellationToken);
+
+        Context.ChangeTracker.Clear();
+
+        var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_player_state", TestContext.Current.CancellationToken);
+        quest.QuestType.Should().Be(QuestType.Completed);
+        quest.Progress.Should().Equal(12, 5, 1);
+    }
 }

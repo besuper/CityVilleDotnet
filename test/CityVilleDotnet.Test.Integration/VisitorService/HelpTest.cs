@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.VisitorService;
+using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
@@ -18,9 +19,9 @@ public class HelpTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     private const int TargetId = 160;
 
-    private async Task<(Player Visitor, Player Owner)> SeedFriends()
+    private async Task<(Player Visitor, Player Owner)> SeedFriends(WorldObject? target = null)
     {
-        var plot = Faker.WorldObject(itemName: "plot_crop", className: BuildingClassType.Plot, contractName: "plot_strawberries", state: WorldObjectState.Planted, worldFlatId: TargetId);
+        var plot = target ?? Faker.WorldObject(itemName: "plot_crop", className: BuildingClassType.Plot, contractName: "plot_strawberries", state: WorldObjectState.Planted, worldFlatId: TargetId);
         var owner = Faker.Player(world: Faker.World(objects: [plot]));
         var visitor = Faker.Player();
         visitor.SendFriendRequest(owner);
@@ -138,6 +139,58 @@ public class HelpTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         friend.EnergyLeft.Should().Be(energyBefore - 1);
         visitor.VisitorHelpOrders.Should().ContainSingle(x => x.TransmissionStatus == TransmissionStatus.Sent && x.HelpTargets.SequenceEqual(new[] { TargetId }));
         owner.VisitorHelpOrders.Should().ContainSingle(x => x.TransmissionStatus == TransmissionStatus.Received && x.HelpTargets.SequenceEqual(new[] { TargetId }));
+    }
+
+    // qm_test_neighbor_help: harvestNeighborPlotByName, harvestNeighborResidenceByName, harvestNeighborResidenceByRegEx, sendTourNeighborBusinessByRegEx
+    [Fact]
+    public async Task Help_PlotHarvest_ProgressesNeighborPlotQuestWithContractName()
+    {
+        var (visitor, owner) = await SeedFriends(Faker.WorldObject(itemName: "plot_crop", className: BuildingClassType.Plot, contractName: "test_neighbor_crop", state: WorldObjectState.Planted, worldFlatId: TargetId));
+        var quest = Faker.Quest(name: "qm_test_neighbor_help", length: 4);
+        visitor.Quests.Add(quest);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        await new Help(Context, NullLogger<Help>.Instance).HandlePacket(CreateRequest("plotHarvest", visitor, owner), visitor.Id, TestContext.Current.CancellationToken);
+
+        quest.Progress.Should().Equal(1, 0, 0, 0);
+    }
+
+    [Fact]
+    public async Task Help_ResidenceCollectRent_ProgressesNeighborResidenceQuests()
+    {
+        var (visitor, owner) = await SeedFriends(Faker.WorldObject(itemName: "test_neighbor_res", className: BuildingClassType.Residence, worldFlatId: TargetId));
+        var quest = Faker.Quest(name: "qm_test_neighbor_help", length: 4);
+        visitor.Quests.Add(quest);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        await new Help(Context, NullLogger<Help>.Instance).HandlePacket(CreateRequest("residenceCollectRent", visitor, owner), visitor.Id, TestContext.Current.CancellationToken);
+
+        quest.Progress.Should().Equal(0, 1, 1, 0);
+    }
+
+    [Fact]
+    public async Task Help_BusinessSendTour_ProgressesNeighborBusinessRegExQuest()
+    {
+        var (visitor, owner) = await SeedFriends(Faker.WorldObject(itemName: "test_neighbor_bus", className: BuildingClassType.Business, worldFlatId: TargetId));
+        var quest = Faker.Quest(name: "qm_test_neighbor_help", length: 4);
+        visitor.Quests.Add(quest);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        await new Help(Context, NullLogger<Help>.Instance).HandlePacket(CreateRequest("businessSendTour", visitor, owner), visitor.Id, TestContext.Current.CancellationToken);
+
+        quest.Progress.Should().Equal(0, 0, 0, 1);
+    }
+
+    [Fact]
+    public async Task Help_ResidenceCollectRent_UnknownTarget_ReturnsInvalidData()
+    {
+        var (visitor, owner) = await SeedFriends();
+        var request = CreateRequest("residenceCollectRent", visitor, owner);
+        request.HelpParams.HelpTargets = [TargetId + 1];
+
+        var response = await new Help(Context, NullLogger<Help>.Instance).HandlePacket(request, visitor.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be((int)GameErrorType.InvalidData);
     }
 
     [Fact]

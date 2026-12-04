@@ -1536,6 +1536,29 @@
             </randomModifiers>
             <gates/>
         </item>
+        <item name="test_truck" type="truck" buyable="false">
+            <keyword>test_truck_dock</keyword>
+            <useMultiplierForContract>true</useMultiplierForContract>
+            <harvestMultiplier>200</harvestMultiplier>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlant">
+                    <mechanic type="contractPlant" className="PlantContractMechanic" priority="1" data="contract"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_contract_truck" type="contract" buyable="true">
+            <contractPlaceableOn>test_truck_dock</contractPlaceableOn>
+            <cost>100</cost>
+            <growTime>0.5</growTime>
+            <gates/>
+        </item>
+        <item name="test_ticket_add" type="decoration" buyable="false" placeable="false">
+            <inventoryChecks>
+                <inventoryCheck type="add" callback="onTicketAdd">
+                    <params quantity="3" theme="test_ticket_theme"/>
+                </inventoryCheck>
+            </inventoryChecks>
+        </item>
     </items>
 
     <validators>

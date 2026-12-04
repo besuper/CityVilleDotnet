@@ -76,6 +76,13 @@ public partial class Player
                             }
 
                             break;
+                        case "plantMechanicByClass":
+                            if (taskType == className)
+                            {
+                                quest.Progress[index] += amount;
+                            }
+
+                            break;
                         case "harvestByClass":
                         case "startContractByClass":
                         case "placeByClass":
@@ -104,6 +111,8 @@ public partial class Player
                         case "harvestBusinessByName":
                         case "placeBuildingByName":
                         case "sendTourNeighborBusinessByName":
+                        case "harvestNeighborResidenceByName":
+                        case "harvestNeighborPlotByName":
                         case "finishConstructionByName":
                         case "openBusinessByCommodityType":
                         case "transferFromStorageToDisplay":
@@ -128,6 +137,8 @@ public partial class Player
                             break;
                         }
                         case "harvestResidenceByRegEx":
+                        case "harvestNeighborResidenceByRegEx":
+                        case "sendTourNeighborBusinessByRegEx":
                         {
                             if (itemName is null)
                                 throw new Exception("Can't validate byRegEx action without itemName");
@@ -196,6 +207,11 @@ public partial class Player
                 }
 
                 if (actionType == "harvestItemByName" && actionTask == "harvestItemByNameAtNight" && NightModeActive && itemName is not null && (taskType == itemName || splitType?.Contains(itemName) == true))
+                {
+                    quest.Progress[index] += 1;
+                }
+
+                if (actionType == "upgradeItemByName" && actionTask == "upgradeItemByRootName" && itemName is not null && (splitType ?? [taskType]).Any(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Contains(itemName)))
                 {
                     quest.Progress[index] += 1;
                 }
@@ -439,6 +455,26 @@ public partial class Player
                     // TODO: Implement quest extra data
                     case "numberOfCarParts":
                         quest.Progress[index] = Math.Max(quest.Progress[index], (splitType ?? [taskType]).Sum(GetCraftingPartAmount));
+                        continue;
+                    case "countUniqueWorldObjectsByName":
+                    {
+                        var groups = taskType.Split('|').Select(group => group.Split(',').Sum(GetWorld().CountBuildingByName) > 0).ToList();
+
+                        quest.Progress[index] = groups[0] ? 3 : groups.Skip(1).Count(owned => owned);
+                        continue;
+                    }
+                    case "countTicketObjectsByType":
+                        quest.Progress[index] = Math.Max(quest.Progress[index], Tickets.FirstOrDefault(x => x.Theme == taskType)?.Count ?? 0);
+                        continue;
+                    case "getFlag":
+                        quest.Progress[index] = Math.Max(quest.Progress[index], Flags.FirstOrDefault(x => x.Name == taskType)?.Value ?? 0);
+                        continue;
+                    case "testSeenFlag":
+                        if (HasSeenFlag(taskType))
+                        {
+                            quest.Progress[index] = 1;
+                        }
+
                         continue;
                     case "couponObtained":
                         if (HasCoupon(taskType))

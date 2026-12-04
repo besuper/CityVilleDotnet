@@ -128,6 +128,7 @@ public class GameItem
     [XmlArray("itemRewards"), XmlArrayItem("itemName")] public List<ItemRewardItem> ItemRewards { get; set; } = [];
     [XmlElement("harvestMultiplier")] public int? HarvestMultiplier { get; set; }
     [XmlElement("useHarvestMultForCost")] public bool UseHarvestMultForCost { get; set; }
+    [XmlElement("useMultiplierForContract")] public bool UseMultiplierForContract { get; set; }
     [XmlElement("commodity")] public required List<CommodityItem> Commodity { get; set; }
     [XmlElement("randomModifiers")] public List<RandomModifiers> RandomModifiersList { get; set; } = [];
     [XmlElement("randomModifierGroups")] public RandomModifierGroupsContainer? RandomModifierGroups { get; set; }
@@ -186,6 +187,12 @@ public class GameItem
     public bool HasKeyword(string keyword)
     {
         return Keywords.Contains(keyword);
+    }
+
+    // GameQuestUtility::countActionByClassTypeSubHelper
+    public int GetContractQuestMultiplier()
+    {
+        return UseMultiplierForContract && HarvestMultiplier > 0 ? 1 + HarvestMultiplier.Value / 100 : 1;
     }
 
     // Item::parsePointVector: "x|y;x|y"

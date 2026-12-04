@@ -90,7 +90,16 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
 
         var world = targetFriend.FriendPlayer.GetWorldByType(WorldType.Main) ?? throw new Exception("Main world not loaded");
 
-        if (request.Type == "businessSendTour")
+        // GameQuestUtility::countNeighborVisitActionHelper
+        string[] questActions = request.Type switch
+        {
+            "residenceCollectRent" => ["harvestNeighborResidenceByName", "harvestNeighborResidenceByRegEx"],
+            "plotHarvest" or "shipHarvest" => ["harvestNeighborPlotByName"],
+            "businessSendTour" => ["sendTourNeighborBusinessByName", "sendTourNeighborBusinessByRegEx"],
+            _ => []
+        };
+
+        if (questActions.Length > 0)
         {
             foreach (var targetId in request.HelpParams.HelpTargets)
             {
@@ -102,7 +111,10 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
                     return new CityVilleResponse().Error(GameErrorType.InvalidData);
                 }
 
-                currentUser.HandleQuestsProgress("sendTourNeighborBusinessByName", obj.ItemName, obj.ItemName);
+                foreach (var questAction in questActions)
+                {
+                    currentUser.HandleQuestsProgress(questAction, itemName: obj.GetItemName());
+                }
             }
         }
 

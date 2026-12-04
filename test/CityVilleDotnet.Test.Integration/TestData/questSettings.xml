@@ -313,4 +313,49 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <quest name="qm_test_neighbor_help" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="harvestNeighborPlotByName" type="test_neighbor_crop,test_neighbor_ship" total="5"/>
+            <task action="harvestNeighborResidenceByName" type="test_neighbor_res" total="5"/>
+            <task action="harvestNeighborResidenceByRegEx" type="test_neighbor_.*" total="5"/>
+            <task action="sendTourNeighborBusinessByRegEx" type="test_neighbor_bus.*" total="5"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_upgrade_root" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="upgradeItemByRootName" type="test_bus_upgradable" total="5"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_plant_mechanic" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="plantMechanicByClass" type="Truck" total="10"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_player_state" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countTicketObjectsByType" type="test_ticket_theme" total="10"/>
+            <task action="getFlag" type="test_quest_flag" total="5"/>
+            <task action="testSeenFlag" type="test_quest_seen" total="1"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_unique_objects" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countUniqueWorldObjectsByName" type="test_unique_a|test_unique_b,test_unique_b2|test_unique_c" total="3"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
 </quests>

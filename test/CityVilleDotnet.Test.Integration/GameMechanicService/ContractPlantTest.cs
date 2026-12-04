@@ -78,6 +78,43 @@ public class ContractPlantTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         storedBuilding.ContractName.Should().Be("test_contract_space");
     }
 
+    // test_truck: useMultiplierForContract with harvestMultiplier 200, each plant counts 3
+    [Fact]
+    public async Task ContractPlant_UseMultiplierForContract_ProgressesPlantMechanicByClassWithMultiplier()
+    {
+        var truck = Faker.WorldObject(itemName: "test_truck", className: BuildingClassType.Truck, state: WorldObjectState.Plowed, worldFlatId: 5);
+        var player = Faker.Player(world: Faker.World(objects: [truck]));
+        player.SetGold(2000);
+        player.Quests.Add(Faker.Quest(name: "qm_test_plant_mechanic", length: 1));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new ContractPlant(Context).HandlePacket(CreateRequest(5, "GMPlant", "test_contract_truck"), player.Id, TestContext.Current.CancellationToken);
+
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().Include(x => x.Quests).FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Quests.First(x => x.Name == "qm_test_plant_mechanic").Progress.Should().Equal(3);
+    }
+
+    [Fact]
+    public async Task ContractPlant_OtherClass_KeepsPlantMechanicByClassProgress()
+    {
+        var building = Faker.WorldObject(itemName: "test_stockexchange", className: BuildingClassType.PeepCapacityResource, state: WorldObjectState.Plowed, worldFlatId: 5);
+        var player = Faker.Player(world: Faker.World(objects: [building]));
+        player.SetGold(2000);
+        player.Quests.Add(Faker.Quest(name: "qm_test_plant_mechanic", length: 1));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new ContractPlant(Context).HandlePacket(CreateRequest(5, "GMPlant", "test_contract_stock"), player.Id, TestContext.Current.CancellationToken);
+
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().Include(x => x.Quests).FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Quests.First(x => x.Name == "qm_test_plant_mechanic").Progress.Should().Equal(0);
+    }
+
     [Fact]
     public async Task ContractPlant_GameModeWithoutContractPlant_ThrowsAndKeepsBuildingPlowed()
     {

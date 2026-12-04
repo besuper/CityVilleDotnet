@@ -36,6 +36,7 @@ public class ContractPlant(CityVilleDbContext context) : AmfService<ContractPlan
 
         player.PlantMechanicContract(obj, gameItem, contract);
         player.HandleQuestsProgress("startContractByName", itemName: contract.Name);
+        player.HandleQuestsProgress("plantMechanicByClass", className: obj.GetClassName().ToString(), amount: gameItem.GetContractQuestMultiplier());
 
         await context.SaveChangesAsync(cancellationToken);
 
