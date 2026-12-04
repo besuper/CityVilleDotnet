@@ -167,6 +167,26 @@ public class SlotsObjectStorageTest(DatabaseFixture fixture) : IntegrationTest(f
     }
 
     [Fact]
+    public async Task Slots_RemoveObject_ContainerSentByTempId_LoadsStoredObjects()
+    {
+        const int hoodTempId = 16777295;
+        var hood = Faker.WorldObject(itemName: "test_storage_hood", className: BuildingClassType.Neighborhood, tempId: hoodTempId, x: 1, y: 1, worldFlatId: HoodId);
+        var house = Faker.WorldObject(itemName: "test_family_house", x: 10, y: 10, worldFlatId: FirstHouseId);
+        house.StoreIn(HoodId, 0);
+        var player = Faker.Player(world: Faker.World(objects: [hood, house]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var request = new SlotsRequest { ObjectId = hoodTempId, Action = new SlotsActionRequest { Operation = "removeObject", SlotId = 0, NewX = 20, NewY = 22, Dir = 2 } };
+        var response = await new Slots(Context).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        (await LoadObjects()).Single(x => x.WorldFlatId == FirstHouseId).StoredInId.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Slots_RemoveObject_EmptySlot_ThrowsException()
     {
         var player = await SeedHood(null, "test_family_house");

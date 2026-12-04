@@ -20,9 +20,11 @@ public class SupplyTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     private const int MallId = 1;
 
+    private const int MallTempId = 16777295;
+
     private async Task<(Player Player, WorldObject Mall)> SeedMall(int goods, int premiumGoods, Quest? quest = null)
     {
-        var mall = Faker.WorldObject(itemName: "test_supply_mall", className: BuildingClassType.Mall, x: 1, y: 1, worldFlatId: MallId);
+        var mall = Faker.WorldObject(itemName: "test_supply_mall", className: BuildingClassType.Mall, tempId: MallTempId, x: 1, y: 1, worldFlatId: MallId);
         var shopA = Faker.WorldObject(itemName: "test_mall_shop_a", className: BuildingClassType.Business, worldFlatId: 10);
         var shopB = Faker.WorldObject(itemName: "test_mall_shop_b", className: BuildingClassType.Business, worldFlatId: 11);
         shopA.StoreIn(MallId, 0);
@@ -60,6 +62,17 @@ public class SupplyTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         Context.ChangeTracker.Clear();
 
         return await Context.Set<WorldObject>().AsNoTracking().Include(x => x.SupplyResources).SingleAsync(x => x.Id == mall.Id, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Supply_MallSentByTempId_LoadsStoredShops()
+    {
+        var (player, mall) = await SeedMall(goods: 100, premiumGoods: 100);
+
+        var response = await new Supply(Context).HandlePacket(new SupplyRequest { ObjectId = MallTempId }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        (await LoadMall(mall)).GetSupplyResourceNames().Should().Equal("test_mall_shop_a", "test_mall_shop_b");
     }
 
     [Fact]
