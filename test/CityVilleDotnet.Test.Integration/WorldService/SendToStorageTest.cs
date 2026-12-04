@@ -1,0 +1,84 @@
+using AwesomeAssertions;
+using CityVilleDotnet.Api.Services.WorldService;
+using CityVilleDotnet.Api.Services.WorldService.Common;
+using CityVilleDotnet.Domain.Entities;
+using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.World;
+using CityVilleDotnet.Factory.WorldObject;
+using CityVilleDotnet.Test.Integration.Fixtures;
+using Microsoft.EntityFrameworkCore;
+
+namespace CityVilleDotnet.Test.Integration.WorldService;
+
+[Collection("Database")]
+public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixture)
+{
+    private const int BusinessId = 1;
+    private const int PlacedTempId = 16777300;
+
+    private async Task<Player> SeedFullBusiness()
+    {
+        var business = Faker.WorldObject(itemName: "test_bus_goods", className: BuildingClassType.Business, state: WorldObjectState.Closed, worldFlatId: BusinessId);
+        business.OpenBusiness(1);
+        business.UpdateVisits(15);
+        var player = Faker.Player(world: Faker.World(objects: [business]));
+        player.SetGoods(100);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        return player;
+    }
+
+    private Task SendBusinessToStorage(Player player)
+    {
+        var request = new SendToStorageRequest
+        {
+            Building = new BuildingSendToStorageRequest { Id = BusinessId },
+            Storage = [new StorageDetails { Key = "business", Origin = "store" }]
+        };
+
+        return new SendToStorage(Context).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task SendToStorage_ClosedHarvestableBusiness_StoresItClosedWithoutVisits()
+    {
+        var player = await SeedFullBusiness();
+
+        await SendBusinessToStorage(player);
+
+        Context.ChangeTracker.Clear();
+        var stored = await Context.Set<InventoryItem>().AsNoTracking().Include(x => x.StoredObject).SingleAsync(x => x.Name == "test_bus_goods", TestContext.Current.CancellationToken);
+        stored.StoredObject!.State.Should().Be(WorldObjectState.Closed);
+        stored.StoredObject.Visits.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task SendToStorage_ThenPlaceFromStorage_BusinessCanBeOpenedAgain()
+    {
+        var player = await SeedFullBusiness();
+        await SendBusinessToStorage(player);
+        Context.ChangeTracker.Clear();
+
+        var placeRequest = new PlaceFromStorageRequest
+        {
+            Building = new BuildingPlaceFromStorageRequest
+            {
+                ItemName = "test_bus_goods",
+                Id = PlacedTempId,
+                ClassName = BuildingClassType.Business,
+                State = WorldObjectState.Closed,
+                Position = new PerformActionPositionRequest { X = 20, Y = 20 }
+            }
+        };
+        await new PlaceFromStorage(Context).HandlePacket(placeRequest, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new OpenBusiness(Context).HandlePacket(new OpenBusinessRequest { Building = new BuildingOpenBusiness { Id = PlacedTempId } }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+    }
+}

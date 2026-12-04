@@ -187,6 +187,28 @@ public class SlotsObjectStorageTest(DatabaseFixture fixture) : IntegrationTest(f
     }
 
     [Fact]
+    public async Task Slots_StoreObject_OpenBusinessInMall_StoresItClosedWithoutVisits()
+    {
+        const int shopId = 10;
+        var mall = Faker.WorldObject(itemName: "test_storage_mall", className: BuildingClassType.Mall, x: 1, y: 1, worldFlatId: HoodId);
+        var shop = Faker.WorldObject(itemName: "test_mall_shop_a", className: BuildingClassType.Business, state: WorldObjectState.Closed, x: 10, y: 10, worldFlatId: shopId);
+        shop.OpenBusiness(1);
+        shop.UpdateVisits(5);
+        var player = Faker.Player(world: Faker.World(objects: [mall, shop]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await Store(player, shopId);
+
+        var stored = (await LoadObjects()).Single(x => x.WorldFlatId == shopId);
+        stored.StoredInId.Should().Be(HoodId);
+        stored.State.Should().Be(WorldObjectState.Closed);
+        stored.Visits.Should().Be(0);
+    }
+
+    [Fact]
     public async Task Slots_RemoveObject_EmptySlot_ThrowsException()
     {
         var player = await SeedHood(null, "test_family_house");

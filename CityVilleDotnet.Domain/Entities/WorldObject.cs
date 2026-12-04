@@ -725,10 +725,29 @@ public partial class WorldObject
 
     public void CountBusinessUpgradeAction(GameItem? gameItem, int playerLevel)
     {
-        if (gameItem?.Upgrade?.CanCountUpgradeActions() != true) return;
-        if (playerLevel < GameSettingsManager.Instance.GetSettings().BusinessUpgradesRequiredLevel) return;
+        if (!CanCountBusinessUpgradeActions(gameItem, playerLevel)) return;
 
         UpgradeActionCount = (UpgradeActionCount ?? 0) + 1;
+    }
+
+    private static bool CanCountBusinessUpgradeActions(GameItem? gameItem, int playerLevel)
+    {
+        return gameItem?.Upgrade?.CanCountUpgradeActions() == true && playerLevel >= GameSettingsManager.Instance.GetSettings().BusinessUpgradesRequiredLevel;
+    }
+
+    // Business::prepareForStoragePreDetach
+    public void PrepareBusinessForStorage(int playerLevel)
+    {
+        if (!ClassName.IsBusiness()) return;
+
+        if ((State == WorldObjectState.Open && CanCountBusinessUpgradeActions(GameSettingsManager.Instance.GetItem(ItemName), playerLevel)) || State == WorldObjectState.ClosedHarvestable)
+        {
+            UpgradeActionCount = Math.Max((UpgradeActionCount ?? 0) - 1, 0);
+        }
+
+        State = WorldObjectState.Closed;
+        Visits = 0;
+        PlantTime = ServerUtils.GetCurrentTime();
     }
 
     public bool IsFranchiseSupplied()
