@@ -709,7 +709,7 @@ public partial class WorldObject
         var gameItem = GameSettingsManager.Instance.GetItem(ItemName);
 
         if (!ClassName.IsBusiness() && gameItem?.GetSupplyStateMechanicClass() is null) throw new Exception("Can't open other than business building, class name is: " + ClassName + "");
-        if (State == WorldObjectState.Open || State == WorldObjectState.ClosedHarvestable) throw new Exception("Building is already open");
+        if (State == WorldObjectState.Open || State == WorldObjectState.ClosedHarvestable) throw new Exception($"Building {WorldFlatId} is already open (state {State}, visits {Visits})");
 
         Visits = 0;
         PlantTime = ServerUtils.GetCurrentTime();

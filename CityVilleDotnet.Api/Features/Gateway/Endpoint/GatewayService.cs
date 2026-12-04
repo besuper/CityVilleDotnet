@@ -156,7 +156,7 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
                 }
                 catch (DomainException de)
                 {
-                    logger.LogError("Domain exception for {FunctionName} Reason: {Errors} Message: {Message}", functionName, de.Reason, de.ClientMessage);
+                    logger.LogError("Domain exception for {FunctionName} Reason: {Errors} Message: {Message} with params {@Params}", functionName, de.Reason, de.ClientMessage, parameters);
 
                     context.ChangeTracker.Clear();
 

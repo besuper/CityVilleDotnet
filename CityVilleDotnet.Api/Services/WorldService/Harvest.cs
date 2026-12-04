@@ -52,7 +52,7 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
 
         if (!isFranchiseHarvest && !obj.CanHarvest())
         {
-            throw new Exception("Building is not harvestable");
+            throw new Exception($"Building {obj.WorldFlatId} is not harvestable (state {obj.State}, visits {obj.Visits}, plant time {obj.PlantTime})");
         }
 
         if (!isFranchiseHarvest && !obj.IsTaxiReady && gameItem.EnergyCost?.Harvest is not null)
