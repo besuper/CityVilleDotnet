@@ -37,6 +37,7 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
         builder.HasMany(x => x.SubLicenses).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.Cars).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.CraftingParts).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.Tickets).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.Collections)
             .WithOne()
             .OnDelete(DeleteBehavior.Cascade);

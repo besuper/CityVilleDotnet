@@ -136,6 +136,7 @@ public class EditModel(CityVilleDbContext dbContext, UserManager<ApplicationUser
             .Include(x => x.InventoryItems)
             .Include(x => x.Cars)
             .Include(x => x.CraftingParts.Where(p => p.Name == itemName))
+            .Include(x => x.Tickets)
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
         if (player is null)

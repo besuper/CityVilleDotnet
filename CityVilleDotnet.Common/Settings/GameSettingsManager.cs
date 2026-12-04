@@ -40,6 +40,7 @@ public class GameSettingsManager
     private List<GameItem> _giftableItems = [];
     private List<GrantItemSetting> _grantItems = [];
     private Dictionary<string, SunsetSetting> _sunsets = [];
+    private Dictionary<string, TicketSetting> _tickets = [];
     private bool _isInitialized;
 
     private GameSettingsManager()
@@ -222,6 +223,7 @@ public class GameSettingsManager
             _virals = gameSettings.Virals.DistinctBy(x => x.Name).ToDictionary(x => x.Name);
             _grantItems = gameSettings.GrantItems;
             _sunsets = gameSettings.Sunsets.GroupBy(x => x.Theme).ToDictionary(x => x.Key, x => x.Last());
+            _tickets = gameSettings.Tickets.GroupBy(x => x.Name).ToDictionary(x => x.Key, x => x.Last());
 
             var globalTableMechanics = _items.Values
                 .SelectMany(x => x?.Mechanics?.GameEventMechanics ?? [])
@@ -542,6 +544,11 @@ public class GameSettingsManager
     public SunsetSetting? GetSunset(string theme)
     {
         return _sunsets.GetValueOrDefault(theme);
+    }
+
+    public TicketSetting? GetTicket(string theme)
+    {
+        return _tickets.GetValueOrDefault(theme);
     }
 
     public bool IsValidatorSatisfied(string? validatorName, int playerLevel)

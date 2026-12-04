@@ -215,6 +215,12 @@ public partial class Player
                 return;
             }
 
+            if (GameSettingsManager.Instance.GetItem(itemName)?.GetTicketAddParams() is { Theme: { } theme } ticketParams)
+            {
+                AddTickets(theme, ticketParams.Quantity ?? 0, ticketParams.IgnoreCapacity);
+                return;
+            }
+
             switch (GameSettingsManager.Instance.GetItem(itemName)?.GetAddFeatureDataKey())
             {
                 case "crafting":

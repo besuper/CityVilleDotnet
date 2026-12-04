@@ -19,6 +19,7 @@ public class BuyConsumable(CityVilleDbContext context) : AmfService<BuyConsumabl
             .Include(x => x.InventoryItems)
             .Include(x => x.Cars)
             .Include(x => x.CraftingParts.Where(p => p.Name == request.ItemName))
+            .Include(x => x.Tickets)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))

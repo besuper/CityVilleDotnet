@@ -36,4 +36,5 @@ public class GameSettings
     [XmlArray("virals"), XmlArrayItem("viral")] public List<ViralSetting> Virals { get; set; } = [];
     [XmlArray("grantItems"), XmlArrayItem("item")] public List<GrantItemSetting> GrantItems { get; set; } = [];
     [XmlArray("sunsets"), XmlArrayItem("sunset")] public List<SunsetSetting> Sunsets { get; set; } = [];
+    [XmlArray("tickets"), XmlArrayItem("ticket")] public List<TicketSetting> Tickets { get; set; } = [];
 }

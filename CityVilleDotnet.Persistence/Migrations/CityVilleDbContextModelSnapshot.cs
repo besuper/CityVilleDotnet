@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129194913_AddUserFlashPlayer";
+    public override string LastMigrationId => "20261204160450_AddPlayerTickets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1201,6 +1201,38 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SubLicense");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Ticket", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("Count")
+                    .HasColumnType("int");
+
+                b.Property<int>("LastCount")
+                    .HasColumnType("int");
+
+                b.Property<int>("LastLevel")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Theme")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("Ticket");
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.TrainOrder", b =>
             {
                 var id = b.Property<int>("Id")
@@ -2132,6 +2164,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Ticket", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("Tickets")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.TrainOrder", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.World", null)
@@ -2333,6 +2374,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SocialPosts");
 
                 b.Navigation("SubLicenses");
+
+                b.Navigation("Tickets");
 
                 b.Navigation("VisitorHelpOrders");
 

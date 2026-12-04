@@ -233,6 +233,12 @@ public class GameItem
         return InventoryChecks?.Checks.FirstOrDefault(x => x is { Type: "add", Callback: "onRegenerableResourceAdd" })?.Params;
     }
 
+    // InventoryCheckManager::onTicketAdd
+    public InventoryCheckParams? GetTicketAddParams()
+    {
+        return InventoryChecks?.Checks.FirstOrDefault(x => x is { Type: "add", Callback: "onTicketAdd" })?.Params;
+    }
+
     public int? GetCapacitySetQuantity()
     {
         return InventoryChecks?.Checks.FirstOrDefault(x => x is { Type: "add", Callback: "onCapacitySet" })?.Params?.Quantity;
@@ -498,6 +504,9 @@ public class InventoryCheckParams
     }
 
     [XmlAttribute("featureDataKey")] public string? FeatureDataKey { get; set; }
+    [XmlAttribute("theme")] public string? Theme { get; set; }
+    [XmlAttribute("ignoreCapacity")] public string? IgnoreCapacityString { get; set; }
+    [XmlIgnore] public bool IgnoreCapacity => IgnoreCapacityString == "true";
     [XmlAttribute("regenerableResource")] public string? RegenerableResource { get; set; }
     [XmlAttribute("isPopulationItem")] public string? IsPopulationItemString { get; set; }
     [XmlIgnore] public bool IsPopulationItem => IsPopulationItemString == "true";

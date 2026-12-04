@@ -98,6 +98,15 @@ public class XpromoMetaDataDto
     [JsonPropertyName("level")] public int Level { get; set; }
 }
 
+public class TicketFeatureDto
+{
+    [JsonPropertyName("count")] public int Count { get; set; }
+
+    [JsonPropertyName("lastLevel")] public int LastLevel { get; set; }
+
+    [JsonPropertyName("lastCount")] public int LastCount { get; set; }
+}
+
 public class SocialInventoryFeatureDto
 {
     [JsonPropertyName("samObjectIds")] public required Dictionary<string, int> SamObjectIds { get; set; }
@@ -165,6 +174,7 @@ public static class FeatureDataDtoMapper
             // FarmVille 2 (game id 118), max level to unlocks every checkFarmville2LevelX quest task
             ["xpromoMetaData"] = new Dictionary<string, XpromoMetaDataDto> { ["118"] = new() { Level = 20 } },
             ["socialInventory"] = new SocialInventoryFeatureDto { SamObjectIds = [] },
+            ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
             ["globalTable"] = model.ToGlobalTableDto()
         };
 
