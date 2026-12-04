@@ -561,6 +561,11 @@ public partial class Player
         SetFlag("completed_bridge", 1);
     }
 
+    public void ActivateEnergyModifierBar()
+    {
+        SetFlag("show_energy_modifier", 1);
+    }
+
     private void ComputeSocialLevel()
     {
         foreach (var item in GameSettingsManager.Instance.GetSocialLevels())

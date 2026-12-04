@@ -35,7 +35,7 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             .ThenInclude(x => x.Items)
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.Coupons)
-            .Include(x => x.Flags.Where(f => f.Name == "completed_bridge" || f.Name.StartsWith("flag_")))
+            .Include(x => x.Flags.Where(f => f.Name == "completed_bridge" || f.Name == "show_energy_modifier" || f.Name.StartsWith("flag_")))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var world = player.GetWorld();
@@ -86,6 +86,11 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
         if (obj.GetClassName() == BuildingClassType.Bridge)
         {
             player.CompleteBridge();
+        }
+
+        if (obj.GetClassName() == BuildingClassType.PowerStation)
+        {
+            player.ActivateEnergyModifierBar();
         }
 
         world.CalculatePopulation();
