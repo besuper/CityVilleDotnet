@@ -27,7 +27,7 @@ public class HarvestCar(CityVilleDbContext context) : AmfService<HarvestCarReque
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => globalTableProviders.Contains(o.ItemName)))
+            .ThenInclude(x => x.Objects.Where(o => globalTableProviders.Contains(o.ItemName) || o.EnergyModifier > 0))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var settings = GameSettingsManager.Instance.GetSettings();

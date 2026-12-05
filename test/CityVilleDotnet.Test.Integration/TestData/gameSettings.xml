@@ -273,6 +273,10 @@
             <sizeY>18</sizeY>
             <gates/>
         </item>
+        <item name="test_xp_decoration" type="decoration" buyable="true">
+            <cost>10</cost>
+            <xpYield>1</xpYield>
+        </item>
         <item name="expand_12_12_special" type="expansion" height="12" width="12">
             <cost>100</cost>
         </item>

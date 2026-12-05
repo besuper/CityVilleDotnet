@@ -543,12 +543,11 @@ public partial class Player
         if (reachedLevel is null || reachedLevel.Num <= Level) return;
 
         var levelsGained = reachedLevel.Num - Level;
-        var energyMax = reachedLevel.EnergyMax;
 
         // TODO: Add heldEnergy
-        Energy = energyMax + Math.Max(Energy - energyMax, 0);
+        EnergyMax = Math.Max(EnergyMax, reachedLevel.EnergyMax);
+        Energy = Math.Max(Energy, GetEnergyMax());
         Level = reachedLevel.Num;
-        EnergyMax = energyMax;
         TimeBeforeNextEnergy = ServerUtils.GetCurrentTime();
         AddCash(GameSettingsManager.Instance.GetSettings().CashGainedPerLevel * levelsGained);
 

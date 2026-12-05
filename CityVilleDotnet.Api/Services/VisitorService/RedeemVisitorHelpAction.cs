@@ -20,8 +20,8 @@ public sealed class RedeemVisitorHelpAction(CityVilleDbContext context, ILogger<
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.VisitorHelpOrders.Where(o => o.SenderId == request.SenderId))
-            .Include(x => x.Worlds.Where(w => w.Type == WorldType.Main)) // TODO: Friends can only help main world?
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.WorldObjectId || o.ClassName == BuildingClassType.Pier || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName)))
+            .Include(x => x.Worlds.Where(w => w.Type == WorldType.Main || w.Type == w.Player!.LastPlayedWorldType)) // TODO: Friends can only help main world?
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.WorldObjectId || o.ClassName == BuildingClassType.Pier || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.EnergyModifier > 0))
             .Include(x => x.InventoryItems)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)

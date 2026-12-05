@@ -35,6 +35,7 @@ internal sealed class UpdateResources(UserManager<ApplicationUser> userManager, 
             .AsSplitQuery()
             .Include(x => x.AppUser)
             .Include(x => x.Worlds)
+            .ThenInclude(x => x.Objects.Where(o => o.EnergyModifier > 0))
             .FirstOrDefaultAsync(x => x.AppUser!.Id == currentUser.Id, ct);
 
         if (player is null)

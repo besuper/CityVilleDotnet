@@ -23,7 +23,7 @@ internal sealed class BuyCapturePrey(CityVilleDbContext context) : AmfService<Bu
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => hubNames.Contains(o.ItemName)))
+            .ThenInclude(x => x.Objects.Where(o => hubNames.Contains(o.ItemName) || o.EnergyModifier > 0))
             .Include(x => x.PreyGroups.Where(g => g.GroupId == request.GroupId))
             .ThenInclude(x => x.Hunters)
             .Include(x => x.PreyGroups.Where(g => g.GroupId == request.GroupId))

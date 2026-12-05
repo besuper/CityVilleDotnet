@@ -14,8 +14,11 @@ public class BuyMasteryGoal(CityVilleDbContext context) : AmfService<BuyMasteryG
     public override async Task<ASObject> HandlePacket(BuyMasteryGoalRequest request, Guid playerId, CancellationToken cancellationToken)
     {
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Masteries)
             .Include(x => x.InventoryItems)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects.Where(o => o.EnergyModifier > 0))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var levels = GameSettingsManager.Instance.GetItem(request.MasteryName)?.MasteryItems.OrderBy(x => x.Level).ToList() ?? throw new Exception($"Can't find game item {request.MasteryName}");

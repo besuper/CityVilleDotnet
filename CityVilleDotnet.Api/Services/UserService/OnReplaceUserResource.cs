@@ -24,7 +24,7 @@ public class OnReplaceUserResource(CityVilleDbContext context) : AmfService<OnRe
             .ThenInclude(x => x.Locations)
             .Include(x => x.InventoryItems)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.OldResourceId || o.TempId == request.OldResourceId))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.OldResourceId || o.TempId == request.OldResourceId || o.EnergyModifier > 0))
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == userId, cancellationToken) ?? throw new Exception("Player not found");
 

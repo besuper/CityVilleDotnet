@@ -16,7 +16,7 @@ internal sealed class Plow(CityVilleDbContext context) : AmfService<PlowRequest>
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x!.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id))
+            .ThenInclude(x => x!.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id || o.EnergyModifier > 0))
             .ThenInclude(x => x.Workers)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");

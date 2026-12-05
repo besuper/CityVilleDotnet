@@ -1,6 +1,8 @@
 using AwesomeAssertions;
 using Bogus;
 using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.World;
+using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Domain.Fixtures;
 
 namespace CityVilleDotnet.Test.Domain.Progression;
@@ -37,6 +39,22 @@ public class PlayerProgressionTest
         player.EnergyMax.Should().Be(13);
         player.Energy.Should().Be(13);
         player.Cash.Should().Be(cashBefore + 1);
+    }
+
+    [Fact]
+    public void Player_AddXp_ReachesNextLevelWithEnergyModifier_RefillsUpToModifiedMax()
+    {
+        var faker = new Faker();
+        var powerPlant = faker.WorldObject();
+        powerPlant.Supply(0, [5], 0);
+        var player = faker.Player(world: faker.World(objects: [powerPlant]));
+        player.AddXp(1);
+        player.SetEnergy(3);
+
+        player.AddXp(3);
+
+        player.EnergyMax.Should().Be(13);
+        player.Energy.Should().Be(18);
     }
 
     [Fact]
