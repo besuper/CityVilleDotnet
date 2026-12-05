@@ -14,12 +14,12 @@ namespace CityVilleDotnet.Test.Integration.WorldService;
 [Collection("Database")]
 public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
-    private const int BusinessId = 1;
+    private const int ObjectId = 1;
     private const int PlacedTempId = 16777300;
 
     private async Task<Player> SeedFullBusiness()
     {
-        var business = Faker.WorldObject(itemName: "test_bus_goods", className: BuildingClassType.Business, state: WorldObjectState.Closed, worldFlatId: BusinessId);
+        var business = Faker.WorldObject(itemName: "test_bus_goods", className: BuildingClassType.Business, state: WorldObjectState.Closed, worldFlatId: ObjectId);
         business.OpenBusiness(1);
         business.UpdateVisits(15);
         var player = Faker.Player(world: Faker.World(objects: [business]));
@@ -32,11 +32,11 @@ public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         return player;
     }
 
-    private Task SendBusinessToStorage(Player player)
+    private Task SendObjectToStorage(Player player)
     {
         var request = new SendToStorageRequest
         {
-            Building = new BuildingSendToStorageRequest { Id = BusinessId },
+            Building = new BuildingSendToStorageRequest { Id = ObjectId },
             Storage = [new StorageDetails { Key = "business", Origin = "store" }]
         };
 
@@ -48,7 +48,7 @@ public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixtur
     {
         var player = await SeedFullBusiness();
 
-        await SendBusinessToStorage(player);
+        await SendObjectToStorage(player);
 
         Context.ChangeTracker.Clear();
         var stored = await Context.Set<InventoryItem>().AsNoTracking().Include(x => x.StoredObject).SingleAsync(x => x.Name == "test_bus_goods", TestContext.Current.CancellationToken);
@@ -57,10 +57,27 @@ public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixtur
     }
 
     [Fact]
+    public async Task SendToStorage_PlantedFactory_StoresItPlowed()
+    {
+        var factory = Faker.WorldObject(className: BuildingClassType.Factory, contractName: "test_contract", state: WorldObjectState.Planted, worldFlatId: ObjectId);
+        var player = Faker.Player(world: Faker.World(objects: [factory]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await SendObjectToStorage(player);
+
+        Context.ChangeTracker.Clear();
+        var stored = await Context.Set<InventoryItem>().AsNoTracking().Include(x => x.StoredObject).SingleAsync(x => x.Name == factory.ItemName, TestContext.Current.CancellationToken);
+        stored.StoredObject!.State.Should().Be(WorldObjectState.Plowed);
+    }
+
+    [Fact]
     public async Task SendToStorage_ThenPlaceFromStorage_BusinessCanBeOpenedAgain()
     {
         var player = await SeedFullBusiness();
-        await SendBusinessToStorage(player);
+        await SendObjectToStorage(player);
         Context.ChangeTracker.Clear();
 
         var placeRequest = new PlaceFromStorageRequest

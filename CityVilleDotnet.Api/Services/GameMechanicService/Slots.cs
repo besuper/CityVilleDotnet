@@ -95,7 +95,7 @@ internal sealed class Slots(CityVilleDbContext context) : AmfService<SlotsReques
                 if (gameItem.ThemeParkStorage is null)
                 {
                     world.StoreObject(obj, gameItem, stored);
-                    stored.PrepareBusinessForStorage(player.Level);
+                    stored.PrepareForStorage(player.Level);
                 }
                 else
                 {

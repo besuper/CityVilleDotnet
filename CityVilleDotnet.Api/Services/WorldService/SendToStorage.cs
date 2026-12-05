@@ -34,7 +34,7 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
         var storageRequest = request.Storage[0];
         var isStackable = obj.GetClassName().IsStackable();
 
-        obj.PrepareBusinessForStorage(player.Level);
+        obj.PrepareForStorage(player.Level);
         player.AddItem(obj.GetItemName(), 1, storageRequest.Key, isStackable ? null : obj);
 
         world.RemoveBuilding(obj);
