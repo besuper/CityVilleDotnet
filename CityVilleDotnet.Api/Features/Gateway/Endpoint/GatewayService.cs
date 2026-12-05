@@ -140,6 +140,8 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
                     handler = $"{packageName}.{upperClassName}";
 
+                    context.ChangeTracker.Clear();
+
                     using var worldUpdateTracker = new WorldUpdateTracker(context);
 
                     response = await InvokeHandlePacketAsync($"CityVilleDotnet.Api.Services.{packageName}.{upperClassName}", parameters, playerId, ct);
@@ -158,8 +160,6 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
                 {
                     logger.LogError("Domain exception for {FunctionName} Reason: {Errors} Message: {Message} with params {@Params}", functionName, de.Reason, de.ClientMessage, parameters);
 
-                    context.ChangeTracker.Clear();
-
                     response = new CityVilleResponse().Error(de.Reason).ErrorMessage(de.ClientMessage).ToObject();
                 }
                 catch (ValidationException ve)
@@ -177,8 +177,6 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
                 catch (Exception e)
                 {
                     logger.LogError(e, "Error processing request for function {FunctionName} with params {@Params}", functionName, parameters);
-
-                    context.ChangeTracker.Clear();
 
                     response = new CityVilleResponse().Error(GameErrorType.InvalidData).ToObject();
                 }
