@@ -36,7 +36,9 @@ internal sealed class StartContract(CityVilleDbContext context) : AmfService<Sta
         if (obj.ClassName is BuildingClassType.Plot or BuildingClassType.Factory)
         {
             if (obj.ClassName == BuildingClassType.Plot && obj.State != WorldObjectState.Plowed)
-                throw new DomainException(GameErrorType.InvalidState);
+            {
+                throw new DomainException(GameErrorType.InvalidState, $"Plot {obj.WorldFlatId} (temp {obj.TempId}) is not plowed: state {obj.State}, contract {obj.ContractName}, plant time {obj.PlantTime}, requested {request.Building.ContractName}");
+            }
 
             player.PayContract(contractItem);
         }
