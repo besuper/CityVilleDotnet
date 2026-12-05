@@ -22,8 +22,7 @@ public sealed class OnSupply(CityVilleDbContext context) : AmfService<OnSupplyRe
 
         if (user is null) throw new Exception("Player not found");
 
-        var franchise = user.Franchises.FirstOrDefault();
-        if (franchise is null) throw new Exception($"Can't find franchise {request.FranchiseType}");
+        var franchise = user.GetFranchise(request.FranchiseType);
 
         var location = franchise.Locations.FirstOrDefault(l => l.Uid == request.NeighborUid);
         if (location is null) throw new Exception($"Can't find franchise location for neighbor {request.NeighborUid}");

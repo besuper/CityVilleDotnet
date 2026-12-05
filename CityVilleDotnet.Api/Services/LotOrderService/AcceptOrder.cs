@@ -62,10 +62,7 @@ public class AcceptOrder(CityVilleDbContext context) : AmfService<AcceptOrderReq
         if (senderLotOrder is null)
             throw new Exception($"Can't find sender's pending sent order to recipient {lotOrder.RecipientId}");
 
-        var senderFranchise = senderPlayer.Franchises.FirstOrDefault();
-
-        if (senderFranchise is null)
-            throw new Exception("Can't find sender franchise");
+        var senderFranchise = senderPlayer.GetFranchise(lotOrder.ResourceType);
 
         var newBuilding = receiveUser.GetWorld().Objects.FirstOrDefault(x => x.WorldFlatId == request.LotId);
 

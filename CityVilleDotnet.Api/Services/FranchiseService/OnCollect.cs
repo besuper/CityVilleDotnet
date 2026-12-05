@@ -20,8 +20,7 @@ public sealed class OnCollect(CityVilleDbContext context) : AmfService<OnCollect
 
         if (player is null) throw new Exception("Player not found");
 
-        var franchise = player.Franchises.FirstOrDefault();
-        if (franchise is null) throw new Exception($"Can't find franchise {request.FranchiseType}");
+        var franchise = player.GetFranchise(request.FranchiseType);
 
         var location = franchise.Locations.FirstOrDefault(l => l.Uid == request.NeighborUid);
         if (location is null) throw new Exception($"Can't find franchise location for neighbor {request.NeighborUid}");

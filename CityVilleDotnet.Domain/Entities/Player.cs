@@ -1227,11 +1227,14 @@ public partial class Player
         }
     }
 
+    public Franchise GetFranchise(string franchiseType)
+    {
+        return Franchises.FirstOrDefault(x => x.FranchiseType == franchiseType) ?? throw new DomainException(GameErrorType.InvalidData, $"Can't find franchise with type {franchiseType}");
+    }
+
     public void CollectFranchisesDailyBonus(string franchiseType)
     {
-        var franchise = Franchises.FirstOrDefault(x => x.FranchiseType == franchiseType);
-
-        if (franchise is null) throw new Exception($"Can't find franchise with type {franchiseType}");
+        var franchise = GetFranchise(franchiseType);
 
         // TODO: Implement bonus based on index 1 => 25 coins, 2 => 50 coins ...
         var baseBonus = GameSettingsManager.Instance.GetSettings().Franchise1DailyBonus;

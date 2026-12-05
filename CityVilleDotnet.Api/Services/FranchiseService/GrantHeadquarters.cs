@@ -25,8 +25,7 @@ public sealed class GrantHeadquarters(CityVilleDbContext context) : AmfService<G
 
         if (player is null) throw new Exception("Player not found");
 
-        if (player.Franchises.FirstOrDefault() is null)
-            throw new Exception($"Can't find franchise {request.FranchiseType}");
+        player.GetFranchise(request.FranchiseType);
 
         if (!player.HasItem(hqName) && !player.GetWorld().Objects.Any(x => x.GetItemName() == hqName))
             player.AddItem(hqName);

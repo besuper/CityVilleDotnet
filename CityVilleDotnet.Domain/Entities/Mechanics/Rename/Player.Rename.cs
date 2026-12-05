@@ -72,11 +72,6 @@ public partial class Player
         return name;
     }
 
-    private Franchise GetFranchise(string franchiseType)
-    {
-        return Franchises.FirstOrDefault(x => x.FranchiseType == franchiseType) ?? throw new DomainException(GameErrorType.InvalidData);
-    }
-
     private void ConsumeSignatures(string inventoryName, int required)
     {
         var signatures = RequestInventoryItems.FirstOrDefault(x => x.InventoryName == inventoryName && x.ItemName == "signature");
