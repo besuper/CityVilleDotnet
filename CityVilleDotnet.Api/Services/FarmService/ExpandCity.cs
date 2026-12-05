@@ -16,6 +16,8 @@ public class ExpandCity(CityVilleDbContext context, ILogger<ExpandCity> logger) 
 {
     private const string PermitName = "permits";
     private const string FreeExpansionName = "free_expansions";
+    private const string SpecialExpansionName = "expand_12_12_special";
+    private const string CruiseExpansionName = "expand_12_12_cruise";
 
     public override async Task<ASObject> HandlePacket(ExpandCityRequest request, Guid playerId, CancellationToken cancellationToken)
     {
@@ -50,7 +52,11 @@ public class ExpandCity(CityVilleDbContext context, ILogger<ExpandCity> logger) 
 
         var tier = player.GetExpansionTier();
         var isFree = player.CountInventoryItem(FreeExpansionName) > 0;
-        var requiredPermit = isFree ? 0 : player.GetRequiredExpansionPermits(tier);
+        
+        // GMExpand::onConfirmationDialogClose, pier and cruise expansions don't use permits
+        var isSpecialExpansion = request.ItemName is SpecialExpansionName or CruiseExpansionName;
+        
+        var requiredPermit = isFree || isSpecialExpansion ? 0 : player.GetRequiredExpansionPermits(tier);
 
         if (player.CountInventoryItem(PermitName) < requiredPermit)
             throw new DomainException(GameErrorType.ForceReload, $"You need {requiredPermit} {PermitName} to expand this city");

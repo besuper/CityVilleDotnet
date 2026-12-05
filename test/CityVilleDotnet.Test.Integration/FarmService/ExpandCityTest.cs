@@ -287,6 +287,29 @@ public class ExpandCityTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         (await Context.Set<InventoryItem>().AnyAsync(i => i.Name == "free_expansions", TestContext.Current.CancellationToken)).Should().BeFalse();
     }
 
+    [Fact]
+    public async Task ExpandCity_PierExpansion_SkipsPermits()
+    {
+        var user = Faker.Player();
+        user.SetGold(150);
+        user.InventoryItems.Add(Faker.InventoryItem(itemName: "permits", amount: 1));
+        IncrementExpansions(user, 2);
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new ExpandCity(Context, NullLogger<ExpandCity>.Instance);
+        var response = await handler.HandlePacket(CreateRequest("expand_12_12_special"), user.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var updatedPlayer = await Context.Set<Player>().Include(x => x.InventoryItems).FirstAsync(u => u.Id == user.Id, TestContext.Current.CancellationToken);
+
+        updatedPlayer.CountInventoryItem("permits").Should().Be(1);
+        updatedPlayer.Gold.Should().Be(50);
+        updatedPlayer.ExpansionsPurchased.Should().Be(3);
+    }
+
     private static ExpandCityRequest CreateRequest(string itemName)
     {
         return new ExpandCityRequest
