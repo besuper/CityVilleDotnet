@@ -388,9 +388,12 @@ public partial class Player
         
         var availableEnergy = Math.Max(Energy, currentEnergy.CurrentNewEnergy);
         
-        if (availableEnergy < amount) throw new DomainException(GameErrorType.ForceReload);
-
         var maxEnergy = GetEnergyMax();
+
+        if (availableEnergy < amount)
+        {
+            throw new DomainException(GameErrorType.ForceReload, $"Not enough energy: {availableEnergy}/{maxEnergy} (stored {Energy}, modifiers {GetEnergyModifierTotal()}), cost {amount}");
+        }
         var wasAtMax = availableEnergy >= maxEnergy;
 
         Energy = availableEnergy - amount;

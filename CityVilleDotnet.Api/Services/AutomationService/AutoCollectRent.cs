@@ -22,7 +22,7 @@ public class AutoCollectRent(CityVilleDbContext context, IConfiguration configur
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => request.MapResourceIds.Contains(o.WorldFlatId) || request.MapResourceIds.Contains(o.TempId) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse))
+            .ThenInclude(x => x.Objects.Where(o => request.MapResourceIds.Contains(o.WorldFlatId) || request.MapResourceIds.Contains(o.TempId) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse || o.EnergyModifier > 0))
             .ThenInclude(x => x.Workers)
             .Include(x => x.InventoryItems)
             .Include(x => x.SeenFlags)
