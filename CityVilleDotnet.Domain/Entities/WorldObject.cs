@@ -1104,7 +1104,9 @@ public partial class WorldObject
 
     public WorldObject Clone(int tempId, int x, int y, int z, int id)
     {
-        return new WorldObject(ItemName, ClassName, ContractName, Deleted, tempId, State, Direction, ServerUtils.GetCurrentTime(), ServerUtils.GetCurrentTime(), x, y, z, id);
+        var state = GetConstructedState(ClassName) == WorldObjectState.Planted ? WorldObjectState.Planted : State;
+
+        return new WorldObject(ItemName, ClassName, ContractName, Deleted, tempId, state, Direction, ServerUtils.GetCurrentTime(), ServerUtils.GetCurrentTime(), x, y, z, id);
     }
 
     private double GetHoursUntilReady()
