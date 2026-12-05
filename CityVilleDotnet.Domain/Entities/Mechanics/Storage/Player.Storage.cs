@@ -7,6 +7,20 @@ namespace CityVilleDotnet.Domain.Entities;
 
 public partial class Player
 {
+    // road -> road-2
+    public InventoryItem? FindStoredItem(string itemName)
+    {
+        var storageItemName = GetStorageItemName(itemName);
+
+        return InventoryItems.FirstOrDefault(x => x.StorageType is not null && x.Name == itemName) ?? InventoryItems.FirstOrDefault(x => x.StorageType is not null && x.Name == storageItemName);
+    }
+
+    // BaseStorageUnit::add avoid storing road-2 -4 ...
+    private static string GetStorageItemName(string itemName)
+    {
+        return GameSettingsManager.Instance.GetItem(itemName)?.Type == "road" ? "road" : itemName;
+    }
+
     public int GetDecoStorageCapacity()
     {
         return InventoryItems

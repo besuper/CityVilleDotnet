@@ -74,6 +74,24 @@ public class SendToStorageTest(DatabaseFixture fixture) : IntegrationTest(fixtur
     }
 
     [Fact]
+    public async Task SendToStorage_ReshapedRoad_StacksOnStoredRoad()
+    {
+        var road = Faker.WorldObject(itemName: "test_road-2", className: BuildingClassType.Road, state: WorldObjectState.Static, worldFlatId: ObjectId);
+        var player = Faker.Player(world: Faker.World(objects: [road]));
+        player.AddItem("road", 15, "business");
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await SendObjectToStorage(player);
+
+        Context.ChangeTracker.Clear();
+        var stored = await Context.Set<InventoryItem>().AsNoTracking().Where(x => x.StorageType != null).ToListAsync(TestContext.Current.CancellationToken);
+        stored.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Name = "road", Amount = 16 });
+    }
+
+    [Fact]
     public async Task SendToStorage_ThenPlaceFromStorage_BusinessCanBeOpenedAgain()
     {
         var player = await SeedFullBusiness();

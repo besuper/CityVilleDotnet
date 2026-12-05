@@ -67,6 +67,10 @@
             <sizeY>1</sizeY>
             <gates/>
         </item>
+        <item name="test_road-2" type="road" buyable="true">
+            <sizeX>2</sizeX>
+            <sizeY>3</sizeY>
+        </item>
         <item name="road" type="road" buyable="true">
             <requiredLevel>1</requiredLevel>
             <cost>10</cost>

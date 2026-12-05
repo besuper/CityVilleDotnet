@@ -249,6 +249,10 @@ public partial class Player
                 amount = Math.Min(amount, inventoryLimit - currentAmount);
             }
         }
+        else
+        {
+            itemName = GetStorageItemName(itemName);
+        }
 
         var item = InventoryItems.FirstOrDefault(x => x.Name == itemName && x.StorageType == storageKey);
 
