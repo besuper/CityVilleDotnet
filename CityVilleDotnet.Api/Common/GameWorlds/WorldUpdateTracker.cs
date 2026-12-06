@@ -81,6 +81,11 @@ public sealed class WorldUpdateTracker : IDisposable
         {
             _storageContainerFlatIds.UnionWith(new[] { (int?)storedIn.OriginalValue, (int?)storedIn.CurrentValue }.OfType<int>());
         }
+
+        if (entry.State != EntityState.Deleted && obj.HasStoredObjectsHarvest())
+        {
+            _storageContainerFlatIds.Add(obj.WorldFlatId);
+        }
     }
 
     private static int? GetForeignKey(EntityEntry entry, string name)

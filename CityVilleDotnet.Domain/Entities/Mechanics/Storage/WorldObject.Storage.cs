@@ -1,6 +1,7 @@
 using CityVilleDotnet.Common.Global;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Settings.GameSettings;
+using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
@@ -166,5 +167,75 @@ public partial class WorldObject
         SupplyResources.Clear();
         State = WorldObjectState.Static;
         Visits = 0;
+    }
+
+    public bool HasStoredObjectsHarvest()
+    {
+        return ClassName is BuildingClassType.Neighborhood or BuildingClassType.SuperNeighborhood or BuildingClassType.MunicipalCenter;
+    }
+
+    public void Replant()
+    {
+        State = WorldObjectState.Planted;
+        PlantTime = ServerUtils.GetCurrentTime();
+    }
+
+    public List<WorldObject> GetStoredObjects(List<WorldObject> worldObjects)
+    {
+        return worldObjects.Where(x => x.StoredInId == WorldFlatId).OrderBy(x => x.StorageSlotIndex).ToList();
+    }
+
+    // StorageStateHarvestMechanic::processHarvest, a super neighborhood harvests the residences of its neighborhoods
+    public List<WorldObject> GetHarvestedStoredObjects(List<WorldObject> worldObjects)
+    {
+        var storedObjects = GetStoredObjects(worldObjects);
+
+        return ClassName == BuildingClassType.SuperNeighborhood ? storedObjects.SelectMany(x => x.GetStoredObjects(worldObjects)).ToList() : storedObjects;
+    }
+
+    // EnergyCostHelper::getFinalCost(owner, "harvestState"), "slots" for a super neighborhood
+    public int GetStoredObjectsHarvestEnergyCost(GameItem containerItem, List<WorldObject> worldObjects)
+    {
+        var extraCost = GetHarvestedStoredObjects(worldObjects).Sum(x => GetHarvestEnergyCost(GameSettingsManager.Instance.GetItem(x.ItemName)));
+
+        if (ClassName == BuildingClassType.SuperNeighborhood)
+        {
+            extraCost = Math.Max(1, extraCost * 2 / 3);
+        }
+
+        var cost = GetHarvestEnergyCost(containerItem) + extraCost;
+        var storedCount = GetStoredObjects(worldObjects).Count;
+        var discount = containerItem.EnergyModifier.FirstOrDefault(x => x.Amount >= storedCount)?.Discount ?? 0;
+
+        return discount > 0 ? Math.Max(1, cost - discount) : cost;
+    }
+
+    // Neighborhood/SuperNeighborhood/MunicipalCenter::calculateEndTime keep the end with the most time left
+    public long GetStoredObjectsHarvestEndTs(List<WorldObject> worldObjects)
+    {
+        var now = ServerUtils.GetCurrentTimeSeconds();
+        var endTs = -1L;
+        var timeLeft = -1L;
+
+        foreach (var storedObject in GetStoredObjects(worldObjects))
+        {
+            var storedEndTs = ClassName == BuildingClassType.SuperNeighborhood ? storedObject.GetStoredObjectsHarvestEndTs(worldObjects) : storedObject.GetGrowEndTs();
+            var storedTimeLeft = Math.Max(storedEndTs - now, 0);
+
+            if (storedTimeLeft > timeLeft)
+            {
+                endTs = storedEndTs;
+                timeLeft = storedTimeLeft;
+            }
+        }
+
+        return endTs;
+    }
+
+    private long GetGrowEndTs()
+    {
+        var growTime = GameSettingsManager.Instance.GetItem(ItemName)?.GrowTime ?? 0;
+
+        return (long)((PlantTime ?? 0) / 1000) + (long)Math.Round(growTime * 23 * 60 * 60);
     }
 }

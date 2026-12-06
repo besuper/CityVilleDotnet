@@ -82,7 +82,7 @@ public class FranchiseInfoDto
 
 public static class WorldObjectDtoMapper
 {
-    public static WorldObjectDto ToDto(this WorldObject model, IReadOnlyCollection<WorldObject>? worldObjects = null, IReadOnlyCollection<string>? coupons = null)
+    public static WorldObjectDto ToDto(this WorldObject model, List<WorldObject>? worldObjects = null, List<string>? coupons = null)
     {
         if (model.HasGrown())
             model.SetReadyToHarvest();
@@ -325,6 +325,15 @@ public static class WorldObjectDtoMapper
             dto.MechanicData["greenHouseStorage"] = new GreenHouseStorageDto { Item = model.GetGreenHousePlot().ToDto() };
 
             dto.State = WorldObjectState.Static.ToDescriptionString(); // restore to static state
+        }
+
+        if (model.HasStoredObjectsHarvest())
+        {
+            dto.MechanicData["harvestState"] = new StoredObjectsHarvestStateDto
+            {
+                Resources = model.GetStoredObjects(worldObjects ?? []).Select(x => x.ItemName).ToList(),
+                EndTs = model.GetStoredObjectsHarvestEndTs(worldObjects ?? [])
+            };
         }
 
         if (gameItem?.GetObjectStorageMechanic() is not null)

@@ -48,6 +48,13 @@ public class StreakDataDto
     [JsonPropertyName("streakLength")] public int StreakLength { get; set; }
 }
 
+public class StoredObjectsHarvestStateDto
+{
+    [JsonPropertyName("resources")] public required List<string> Resources { get; set; }
+
+    [JsonPropertyName("endTS")] public long EndTs { get; set; }
+}
+
 public class CustomerHarvestStateDto
 {
     [JsonPropertyName("customers")] public int Customers { get; set; }

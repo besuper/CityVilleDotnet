@@ -80,4 +80,22 @@ public partial class Player
             CollectDoobersRewards(resource.Name, coinMultiplier: customers * bonusPercent / 100.0);
         }
     }
+
+    // StorageStateHarvestMechanic::processHarvest
+    public void CollectStoredObjectsRewards(GameItem containerItem, List<WorldObject> harvestedObjects)
+    {
+        var itemNames = harvestedObjects.Select(x => x.ItemName).ToList();
+
+        if (containerItem.GetGameEventMechanic("harvestState")?.CountSelf == true)
+        {
+            itemNames.Add(containerItem.Name);
+        }
+
+        var coinMultiplier = 1 + (containerItem.HarvestBonuses?.Bonuses.Where(x => x.Name == "slottedContainerBonus" && x.Field == "coinYield").Sum(x => x.PercentModifier) ?? 0) / 100;
+
+        foreach (var itemName in itemNames)
+        {
+            CollectDoobersRewards(itemName, coinMultiplier: coinMultiplier);
+        }
+    }
 }

@@ -52,7 +52,11 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
                 .LoadAsync(cancellationToken);
         }
 
-        if (gameItem.IsStorageSupply())
+        if (obj.HasStoredObjectsHarvest())
+        {
+            player.RemoveEnergy(obj.GetStoredObjectsHarvestEnergyCost(gameItem, world.Objects));
+        }
+        else if (gameItem.IsStorageSupply())
         {
             player.RemoveEnergy(obj.GetStorageSupplyHarvestEnergyCost(gameItem));
         }
@@ -75,7 +79,16 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
 
         obj.Harvest();
 
-        if (gameItem.IsStorageSupply())
+        if (obj.HasStoredObjectsHarvest())
+        {
+            world.ReplantStoredObjects(obj);
+        }
+
+        if (obj.HasStoredObjectsHarvest())
+        {
+            player.CollectStoredObjectsRewards(gameItem, obj.GetHarvestedStoredObjects(world.Objects));
+        }
+        else if (gameItem.IsStorageSupply())
         {
             player.CollectStorageSupplyRewards(gameItem, supplyResourceNames);
         }

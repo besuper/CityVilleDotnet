@@ -938,6 +938,7 @@ public class MechanicItem
     [XmlAttribute("duration")] public double Duration { get; set; }
     [XmlAttribute("upgradeActionMechanic")] public bool UpgradeActionMechanic { get; set; }
     [XmlAttribute("mysteryBusinessReq")] public int MysteryBusinessReq { get; set; }
+    [XmlAttribute("countSelf")] public bool CountSelf { get; set; }
     [XmlAttribute("previousState")] public string? PreviousState { get; set; }
     [XmlAttribute("numRequired")] public int NumRequired { get; set; }
     [XmlAttribute("finishWithCash")] public int FinishWithCash { get; set; }

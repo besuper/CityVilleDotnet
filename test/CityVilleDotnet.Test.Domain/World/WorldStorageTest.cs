@@ -378,4 +378,41 @@ public class WorldStorageTest
         world.GetMaxFilledSlots(["test_theme_park"], [0]).Should().Be(0);
         world.GetMaxFilledSlots(["test_other_park"], [1]).Should().Be(0);
     }
+
+    [Fact]
+    public void World_ReplantStoredObjects_ReplantsOnlyStoredObjects()
+    {
+        var faker = new Faker();
+        var hood = faker.WorldObject(itemName: "test_storage_hood", className: BuildingClassType.Neighborhood, worldFlatId: ContainerId);
+        var stored = faker.WorldObject(itemName: "test_family_house", state: WorldObjectState.Grown, plantTime: 1000, worldFlatId: 10);
+        var outside = faker.WorldObject(itemName: "test_family_house", state: WorldObjectState.Grown, plantTime: 1000, worldFlatId: 11);
+        var world = faker.World(objects: [hood, stored, outside]);
+        world.StoreObject(hood, Item("test_storage_hood"), stored);
+
+        world.ReplantStoredObjects(hood);
+
+        stored.State.Should().Be(WorldObjectState.Planted);
+        stored.PlantTime.Should().BeGreaterThan(1000);
+        outside.State.Should().Be(WorldObjectState.Grown);
+        outside.PlantTime.Should().Be(1000);
+    }
+
+    [Fact]
+    public void World_ReplantStoredObjects_SuperNeighborhood_ReplantsResidencesOfItsNeighborhoods()
+    {
+        var faker = new Faker();
+        var superHood = faker.WorldObject(itemName: "test_storage_superhood", className: BuildingClassType.SuperNeighborhood, worldFlatId: ContainerId);
+        var hood = faker.WorldObject(itemName: "test_storage_hood", className: BuildingClassType.Neighborhood, plantTime: 1000, worldFlatId: 2);
+        var house = faker.WorldObject(itemName: "test_family_house", state: WorldObjectState.Grown, plantTime: 1000, worldFlatId: 3);
+        var world = faker.World(objects: [superHood, hood, house]);
+        world.StoreObject(hood, Item("test_storage_hood"), house);
+        world.StoreObject(superHood, Item("test_storage_superhood"), hood);
+
+        world.ReplantStoredObjects(superHood);
+
+        house.State.Should().Be(WorldObjectState.Planted);
+        house.PlantTime.Should().BeGreaterThan(1000);
+        hood.State.Should().Be(WorldObjectState.Static);
+        hood.PlantTime.Should().Be(1000);
+    }
 }

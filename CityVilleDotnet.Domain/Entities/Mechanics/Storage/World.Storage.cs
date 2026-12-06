@@ -7,7 +7,16 @@ public partial class World
 {
     public List<WorldObject> GetStoredObjects(WorldObject container)
     {
-        return Objects.Where(x => x.StoredInId == container.WorldFlatId).OrderBy(x => x.StorageSlotIndex).ToList();
+        return container.GetStoredObjects(Objects);
+    }
+
+    // Neighborhood/SuperNeighborhood/MunicipalCenterHarvestMechanic::postHarvest
+    public void ReplantStoredObjects(WorldObject container)
+    {
+        foreach (var storedObject in container.GetHarvestedStoredObjects(Objects))
+        {
+            storedObject.Replant();
+        }
     }
 
     // GameQuestUtility::countSlottedContainerObjects, getObjectsByClass also returns subclasses (SuperNeighborhood extends Neighborhood)

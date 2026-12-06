@@ -1214,6 +1214,52 @@
             </mechanics>
         </item>
         <item name="test_storage_hood_level2" derivesFrom="test_storage_hood" buyable="false"/>
+        <item name="test_harvest_hood" type="neighborhood" className="Neighborhood" buyable="true">
+            <energyCost harvest="1"/>
+            <energyModifier>
+                <slotsFilled amount="1" discount="0"/>
+                <slotsFilled amount="2" discount="1"/>
+            </energyModifier>
+            <harvestBonuses>
+                <bonus name="slottedContainerBonus" field="coinYield" percentModifier="50"/>
+            </harvestBonuses>
+            <storageUnit name="neighborhood">
+                <maxCapacity>2</maxCapacity>
+                <initialCapacity>2</initialCapacity>
+            </storageUnit>
+            <validate name="storage">
+                <allOf>
+                    <func _class="ItemValidationUtil" _name="isType" type="residence"/>
+                </allOf>
+            </validate>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestState" className="NeighborhoodHarvestMechanic" priority="5" dataSourceType="slots"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMMechanicStore">
+                    <mechanic type="slots" className="NeighborhoodStorageMechanic" priority="1" maxCapacity="2"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_harvest_center" type="municipal" className="MunicipalCenter" buyable="true">
+            <randomModifiers name="default">
+                <modifier type="coin" tableName="test_harvest_center_table"/>
+            </randomModifiers>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestState" className="MunicipalCenterHarvestMechanic" countSelf="true" priority="5" dataSourceType="slots"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_harvest_house" type="residence" className="Residence" buyable="true">
+            <energyCost harvest="2"/>
+            <randomModifiers name="default">
+                <modifier type="coin" tableName="test_harvest_house_table"/>
+            </randomModifiers>
+            <gates/>
+        </item>
         <item name="test_storage_superhood" type="superneighborhood" className="SuperNeighborhood" buyable="true">
             <storageUnit name="superneighborhood">
                 <maxCapacity>2</maxCapacity>
@@ -1306,6 +1352,11 @@
         </item>
         <item name="test_family_house" type="residence" className="Residence" buyable="true">
             <keyword>test_family</keyword>
+            <gates/>
+        </item>
+        <item name="test_growing_family_house" type="residence" className="Residence" buyable="true">
+            <keyword>test_family</keyword>
+            <growTime>0.5</growTime>
             <gates/>
         </item>
         <item name="test_banned_house" type="residence" className="Residence" buyable="true">
@@ -1692,6 +1743,16 @@
         <randomModifierTable type="item" name="test_stock_payouts">
             <roll percent="100">
                 <coin amount="100"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_harvest_house_table">
+            <roll percent="100">
+                <coin amount="100"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_harvest_center_table">
+            <roll percent="100">
+                <coin amount="7"/>
             </roll>
         </randomModifierTable>
         <randomModifierTable type="item" name="test_stock_payouts_first">
