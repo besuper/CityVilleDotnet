@@ -28,6 +28,9 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.Slots)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.CrewMembers)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.MapRects)
             .Include(x => x.InventoryItems)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
@@ -71,6 +74,13 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             foreach (var consumed in player.ConsumeInventoryGate(finishedItem, "build"))
             {
                 context.Set<InventoryItem>().Remove(consumed);
+            }
+
+            var usedCrewBonus = player.UseCrewBonus(obj, finishedItem, "build");
+
+            if (usedCrewBonus is not null)
+            {
+                context.Set<InventoryItem>().Remove(usedCrewBonus);
             }
 
             player.UseAddToWorldHarvestLoopCoupon(finishedItem);

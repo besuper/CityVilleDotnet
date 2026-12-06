@@ -483,6 +483,19 @@
                 </gate>
             </gates>
         </item>
+        <item name="test_crew_mun_upgradable" type="municipal" buyable="true">
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <gates>
+                <gate type="crew" name="pre_upgrade">
+                    <key name="required_crew" amount="3" cashCost="3"/>
+                </gate>
+            </gates>
+            <upgrade item="test_mun_cash_upgradable_2">
+                <requirements>
+                </requirements>
+            </upgrade>
+        </item>
         <item name="test_res_base" type="residence" buyable="true">
             <requiredLevel>1</requiredLevel>
             <cost>100</cost>

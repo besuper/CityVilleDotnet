@@ -273,4 +273,49 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
             .SelectMany(x => x.GlobalTableOverrides)
             .ToListAsync(TestContext.Current.CancellationToken);
     }
+
+    // test_crew_mun_upgradable: gate "pre_upgrade" needs 3 crew members, upgrades to test_mun_cash_upgradable_2
+    [Fact]
+    public async Task UpgradeBuilding_CrewGateFilledWithCrewBonus_RemovesBonusItemAndAddsCrew()
+    {
+        var municipal = Faker.WorldObject(itemName: "test_crew_mun_upgradable", className: BuildingClassType.Municipal, x: 10, y: 10);
+        municipal.AddCrewMember(null);
+        var player = Faker.Player(world: Faker.World(objects: [municipal]));
+        player.AddItem("crew_bonus", 2);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(municipal.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var crewMembers = await Context.Set<WorldObject>().AsNoTracking().Where(x => x.Id == municipal.Id).SelectMany(x => x.CrewMembers).ToListAsync(TestContext.Current.CancellationToken);
+
+        storedPlayer.GetWorld().GetBuildingById(municipal.WorldFlatId)!.ItemName.Should().Be("test_mun_cash_upgradable_2");
+        storedPlayer.HasItem("crew_bonus").Should().BeFalse();
+        crewMembers.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_NotEnoughCrewBonus_KeepsBonusAndCrew()
+    {
+        var municipal = Faker.WorldObject(itemName: "test_crew_mun_upgradable", className: BuildingClassType.Municipal, x: 10, y: 10);
+        var player = Faker.Player(world: Faker.World(objects: [municipal]));
+        player.AddItem("crew_bonus", 2);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(municipal.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var crewMembers = await Context.Set<WorldObject>().AsNoTracking().Where(x => x.Id == municipal.Id).SelectMany(x => x.CrewMembers).ToListAsync(TestContext.Current.CancellationToken);
+
+        storedPlayer.CountInventoryItem("crew_bonus").Should().Be(2);
+        crewMembers.Should().BeEmpty();
+    }
 }

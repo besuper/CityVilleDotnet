@@ -18,6 +18,9 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.MechanicCounters)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.CrewMembers)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.Collections)
             .Include(x => x.SeenFlags)
@@ -86,6 +89,13 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             foreach (var used in player.UseCouponGate(gameItem, upgradeGateName))
             {
                 context.Set<Coupon>().Remove(used);
+            }
+
+            var usedCrewBonus = player.UseCrewBonus(obj, gameItem, upgradeGateName);
+
+            if (usedCrewBonus is not null)
+            {
+                context.Set<InventoryItem>().Remove(usedCrewBonus);
             }
         }
 

@@ -340,4 +340,32 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         wonder.ClassName.Should().Be(BuildingClassType.Wonder);
         wonder.HarvestLoopStartTime.Should().BeNull();
     }
+
+    // test_crew_upgrade: gate "build" needs 4 crew members
+    [Fact]
+    public async Task Finish_CrewGateFilledWithCrewBonus_ConsumesBonusAndAddsCrew()
+    {
+        var building = Faker.WorldObject(itemName: "test_crew_upgrade", className: BuildingClassType.Municipal, x: 10, y: 20);
+        building.SetAsConstructionSite("construction_3x3_2stage", 2);
+        building.AddConstructionStage();
+        building.AddConstructionStage();
+        building.AddCrewMember(null);
+        var player = Faker.Player(world: Faker.World(objects: [building]));
+        player.AddItem("crew_bonus", 5);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new Finish(Context).HandlePacket(CreateFinishRequest(building.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        Context.ChangeTracker.Clear();
+        var crewMembers = await Context.Set<WorldObject>().AsNoTracking().Where(x => x.Id == building.Id).SelectMany(x => x.CrewMembers).ToListAsync(TestContext.Current.CancellationToken);
+        var inventory = await Context.Set<Player>().AsNoTracking().Where(x => x.Id == player.Id).SelectMany(x => x.InventoryItems).ToListAsync(TestContext.Current.CancellationToken);
+
+        crewMembers.Should().HaveCount(4);
+        inventory.Should().ContainSingle(x => x.Name == "crew_bonus").Which.Amount.Should().Be(2);
+    }
 }
