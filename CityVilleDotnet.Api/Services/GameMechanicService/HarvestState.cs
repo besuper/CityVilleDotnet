@@ -84,9 +84,11 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             world.ReplantStoredObjects(obj);
         }
 
+        var harvestedStoredObjects = obj.GetHarvestedStoredObjects(world.Objects);
+
         if (obj.HasStoredObjectsHarvest())
         {
-            player.CollectStoredObjectsRewards(gameItem, obj.GetHarvestedStoredObjects(world.Objects));
+            player.CollectStoredObjectsRewards(gameItem, harvestedStoredObjects);
         }
         else if (gameItem.IsStorageSupply())
         {
@@ -99,15 +101,15 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
 
         player.RollHarvestStatePreySpawns(world, obj, gameItem, experiments);
 
-        player.HandleQuestsProgress("harvestByClass", className: obj.GetClassName().ToString());
-        player.HandleQuestsProgress("harvestBusinessByName", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestBusinessByClass", className: obj.GetClassName().ToString());
-        player.HandleQuestsProgress("harvestMechanicByKeywords", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestByKeyword", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestBusinessByKeyword", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestItemByName", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestResidenceByName", itemName: obj.GetItemName());
-        player.HandleQuestsProgress("harvestResidenceByRegEx", itemName: obj.GetItemName());
+        player.HandleQuestsProgress("harvestByClass", className: obj.GetClassName().ToString(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestBusinessByName", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestBusinessByClass", className: obj.GetClassName().ToString(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestMechanicByKeywords", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestByKeyword", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestBusinessByKeyword", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestItemByName", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestResidenceByName", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
+        player.HandleQuestsProgress("harvestResidenceByRegEx", itemName: obj.GetItemName(), storedObjects: harvestedStoredObjects);
 
         await context.SaveChangesAsync(cancellationToken);
 

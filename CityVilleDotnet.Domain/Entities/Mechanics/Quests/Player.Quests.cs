@@ -10,7 +10,7 @@ namespace CityVilleDotnet.Domain.Entities;
 
 public partial class Player
 {
-    public void HandleQuestsProgress(string actionType, string? className = null, string? itemName = null, int amount = 0)
+    public void HandleQuestsProgress(string actionType, string? className = null, string? itemName = null, int amount = 0, List<WorldObject>? storedObjects = null)
     {
         if (StaticLogger.IsReady()) StaticLogger.Current.LogDebug("Handle quest actionType = {ActionType}, className = {ClassName}, itemName = {ItemName}, amount = {Amount}", actionType, className, itemName, amount);
 
@@ -99,8 +99,7 @@ public partial class Player
                             if (className is null)
                                 throw new Exception("Can't validate byClass action without className");
 
-                            if (taskType.Equals(className) || (splitType is not null && splitType.Contains(className)))
-                                quest.Progress[index] += 1;
+                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, className, storedObjects, x => x.GetClassName().ToString());
 
                             break;
                         }
@@ -131,8 +130,7 @@ public partial class Player
                             if (itemName is null)
                                 throw new Exception("Can't validate byName action without itemName");
 
-                            if (taskType.Equals(itemName) || (splitType is not null && splitType.Contains(itemName)))
-                                quest.Progress[index] += 1;
+                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName);
 
                             break;
                         }
@@ -143,8 +141,7 @@ public partial class Player
                             if (itemName is null)
                                 throw new Exception("Can't validate byRegEx action without itemName");
 
-                            if (Regex.IsMatch(itemName, taskType))
-                                quest.Progress[index] += 1;
+                            quest.Progress[index] += CountWithStoredObjects(Regex.IsMatch(itemName, taskType) ? 1 : 0, storedObjects, x => Regex.IsMatch(x.ItemName, taskType) ? 1 : 0);
 
                             break;
                         }
@@ -162,7 +159,8 @@ public partial class Player
                             if (gameItem is null)
                                 throw new Exception("Can't validate byKeyword action without gameItem");
 
-                            quest.Progress[index] += (splitType ?? [taskType]).Count(gameItem.HasKeyword);
+                            quest.Progress[index] += CountWithStoredObjects((splitType ?? [taskType]).Count(gameItem.HasKeyword), storedObjects,
+                                x => GameSettingsManager.Instance.GetItem(x.ItemName) is { } storedItem ? (splitType ?? [taskType]).Count(storedItem.HasKeyword) : 0);
 
                             break;
                         case "storeItemInMechanicUser":
@@ -206,9 +204,9 @@ public partial class Player
                     }
                 }
 
-                if (actionType == "harvestItemByName" && actionTask == "harvestItemByNameAtNight" && NightModeActive && itemName is not null && (taskType == itemName || splitType?.Contains(itemName) == true))
+                if (actionType == "harvestItemByName" && actionTask == "harvestItemByNameAtNight" && NightModeActive && itemName is not null)
                 {
-                    quest.Progress[index] += 1;
+                    quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName);
                 }
 
                 if (actionType == "upgradeItemByName" && actionTask == "upgradeItemByRootName" && itemName is not null && (splitType ?? [taskType]).Any(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Contains(itemName)))
@@ -511,6 +509,24 @@ public partial class Player
                 }
             }
         }
+    }
+
+    // GameQuestUtility::countActionBy*SubHelper
+    private static int CountWithStoredObjects(int ownerCount, List<WorldObject>? storedObjects, Func<WorldObject, int> storedCount)
+    {
+        if (ownerCount > 0 || storedObjects is null)
+        {
+            return ownerCount;
+        }
+
+        return storedObjects.Sum(storedCount);
+    }
+
+    private static int CountTaskTypeMatches(string taskType, string[]? splitType, string value, List<WorldObject>? storedObjects, Func<WorldObject, string> storedValue)
+    {
+        var ownerCount = taskType.Equals(value) || splitType?.Contains(value) == true ? 1 : 0;
+        
+        return CountWithStoredObjects(ownerCount, storedObjects, x => taskType.Equals(storedValue(x)) || splitType?.Contains(storedValue(x)) == true ? 1 : 0);
     }
 
     public List<InventoryItem> CheckCompletedQuests()

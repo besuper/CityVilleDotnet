@@ -218,4 +218,50 @@ public class HarvestStateTest(DatabaseFixture fixture) : IntegrationTest(fixture
         objects.Single(x => x.Id == house.Id).State.Should().Be(WorldObjectState.Planted);
         objects.Single(x => x.Id == hood.Id).State.Should().Be(WorldObjectState.Static);
     }
+
+    [Fact]
+    public async Task HarvestState_Neighborhood_ProgressesHarvestQuestTasksWithStoredResidences()
+    {
+        var hood = Faker.WorldObject(itemName: "test_harvest_hood", className: BuildingClassType.Neighborhood, worldFlatId: 5);
+        var first = Faker.WorldObject(itemName: "test_family_house", className: BuildingClassType.Residence, worldFlatId: 10);
+        var second = Faker.WorldObject(itemName: "test_family_house", className: BuildingClassType.Residence, worldFlatId: 11);
+        var world = Faker.World(objects: [hood, first, second]);
+        world.StoreObject(hood, GameSettingsManager.Instance.GetItem("test_harvest_hood")!, first);
+        world.StoreObject(hood, GameSettingsManager.Instance.GetItem("test_harvest_hood")!, second);
+        var player = Faker.Player(world: world);
+        var quest = Faker.Quest(name: "qm_test_stored_harvest", length: 5);
+        player.Quests.Add(quest);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new HarvestState(Context, new ConfigurationBuilder().Build());
+
+        await handler.HandlePacket(new HarvestStateRequest { ObjectId = 5 }, player.Id, TestContext.Current.CancellationToken);
+
+        quest.Progress.Should().Equal(2, 2, 2, 2, 1);
+    }
+
+    [Fact]
+    public async Task HarvestState_SuperNeighborhood_ProgressesHarvestQuestTasksWithResidencesOfItsNeighborhoods()
+    {
+        var superHood = Faker.WorldObject(itemName: "test_storage_superhood", className: BuildingClassType.SuperNeighborhood, worldFlatId: 5);
+        var hood = Faker.WorldObject(itemName: "test_storage_hood", className: BuildingClassType.Neighborhood, worldFlatId: 6);
+        var house = Faker.WorldObject(itemName: "test_family_house", className: BuildingClassType.Residence, worldFlatId: 10);
+        var world = Faker.World(objects: [superHood, hood, house]);
+        world.StoreObject(hood, GameSettingsManager.Instance.GetItem("test_storage_hood")!, house);
+        world.StoreObject(superHood, GameSettingsManager.Instance.GetItem("test_storage_superhood")!, hood);
+        var player = Faker.Player(world: world);
+        var quest = Faker.Quest(name: "qm_test_stored_harvest", length: 5);
+        player.Quests.Add(quest);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new HarvestState(Context, new ConfigurationBuilder().Build());
+
+        await handler.HandlePacket(new HarvestStateRequest { ObjectId = 5 }, player.Id, TestContext.Current.CancellationToken);
+
+        quest.Progress.Should().Equal(1, 1, 1, 1, 0);
+    }
 }

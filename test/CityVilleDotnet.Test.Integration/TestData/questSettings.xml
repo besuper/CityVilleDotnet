@@ -358,4 +358,16 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <quest name="qm_test_stored_harvest" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="harvestResidenceByName" type="test_family_house" total="5"/>
+            <task action="harvestByClass" type="Residence" total="5"/>
+            <task action="harvestByKeyword" type="test_family" total="5"/>
+            <task action="harvestResidenceByRegEx" type="^test_family_" total="5"/>
+            <task action="harvestResidenceByName" type="test_harvest_hood" total="5"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
 </quests>
