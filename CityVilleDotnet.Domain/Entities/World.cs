@@ -385,24 +385,9 @@ public partial class World
         return MacroObjects.FirstOrDefault(x => x.Name == name);
     }
 
-    public List<WorldObject> GetMacroObjectChildrenByClientIds(MacroObject macroObject, IEnumerable<int> clientIds)
+    public List<WorldObject> GetMacroObjectChildren(MacroObject macroObject)
     {
-        var children = new List<WorldObject>();
-
-        foreach (var clientId in clientIds)
-        {
-            var child = FindBuildingByClientId(clientId);
-
-            // Already removed by a previous transaction (TSendToInventory sent by the child itself)
-            if (child is null) continue;
-
-            if (child.ParentMacroObjectId != macroObject.Name)
-                throw new DomainException(GameErrorType.InvalidData);
-
-            children.Add(child);
-        }
-
-        return children;
+        return Objects.Where(x => x.ParentMacroObjectId == macroObject.Name).ToList();
     }
 
     public void RemoveMacroObject(MacroObject macroObject, List<WorldObject> children)

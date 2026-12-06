@@ -31,7 +31,7 @@ public class MacroObjectSellTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var goldBefore = player.Gold;
         var handler = new MacroObjectSell(Context);
-        var request = new MacroObjectSellRequest { MacroObjectName = "test_island_macro_0", SoldObjects = [1, 2, 3] };
+        var request = new MacroObjectSellRequest { MacroObjectName = "test_island_macro_0" };
 
         var response = await handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
@@ -64,7 +64,7 @@ public class MacroObjectSellTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var goldBefore = player.Gold;
         var handler = new MacroObjectSell(Context);
-        var request = new MacroObjectSellRequest { MacroObjectName = "test_lagoon_macro_0", SoldObjects = [1, 2, 3, 4] };
+        var request = new MacroObjectSellRequest { MacroObjectName = "test_lagoon_macro_0" };
 
         var response = await handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
@@ -91,8 +91,7 @@ public class MacroObjectSellTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         var goldBefore = player.Gold;
         var handler = new MacroObjectSell(Context);
-        // 2 was the kiosk, removed by its own TSendToInventory just before the macro object sell
-        var request = new MacroObjectSellRequest { MacroObjectName = "test_lagoon_macro_0", SoldObjects = [1, 2] };
+        var request = new MacroObjectSellRequest { MacroObjectName = "test_lagoon_macro_0" };
 
         var response = await handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
@@ -100,26 +99,6 @@ public class MacroObjectSellTest(DatabaseFixture fixture) : IntegrationTest(fixt
         player.Gold.Should().Be(goldBefore + 3965);
         world.Objects.Should().BeEmpty();
         world.MacroObjects.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task MacroObjectSell_ObjectOutsideMacroObject_ThrowsInvalidData()
-    {
-        var house = Faker.WorldObject(itemName: "test_island_house", className: BuildingClassType.Residence, worldFlatId: 1);
-        var cottage = Faker.WorldObject(itemName: "res_cottage3", className: BuildingClassType.Residence, worldFlatId: 10);
-        var world = Faker.World(objects: [house, cottage]);
-        world.CreateMacroObject("test_island_macro", "test_island_macro", [house]);
-        var player = Faker.Player(world: world);
-
-        await Context.AddAsync(player, TestContext.Current.CancellationToken);
-        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
-
-        var handler = new MacroObjectSell(Context);
-        var request = new MacroObjectSellRequest { MacroObjectName = "test_island_macro_0", SoldObjects = [1, 10] };
-
-        var act = () => handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
-
-        (await act.Should().ThrowAsync<DomainException>()).Which.Reason.Should().Be(GameErrorType.InvalidData);
     }
 
     [Fact]
@@ -134,7 +113,7 @@ public class MacroObjectSellTest(DatabaseFixture fixture) : IntegrationTest(fixt
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var handler = new MacroObjectSell(Context);
-        var request = new MacroObjectSellRequest { MacroObjectName = "test_island_macro_1", SoldObjects = [1] };
+        var request = new MacroObjectSellRequest { MacroObjectName = "test_island_macro_1" };
 
         var act = () => handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
