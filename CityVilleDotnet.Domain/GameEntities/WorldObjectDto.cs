@@ -382,7 +382,8 @@ public static class WorldObjectDtoMapper
             }
         }
 
-        if (model.ClassName == BuildingClassType.ZooEnclosure)
+        // ZooEnclosure, CustomResidence, Garden load slots
+        if (model.ClassName is BuildingClassType.ZooEnclosure or BuildingClassType.CustomResidence or BuildingClassType.Garden)
         {
             var numSlots = gameItem?.Mechanics?.GetMechanicByGameMode("all")?.GetMechanicItemByType("slots")?.NumSlots ?? 3;
             var slots = new List<object?>();
@@ -392,8 +393,12 @@ public static class WorldObjectDtoMapper
                 slots.Add(model.Slots.FirstOrDefault(x => x.SlotIndex == i)?.ItemName);
             }
 
-            dto.MechanicData["storage"] = model.StorageItems.ToDictionary(x => x.Name, x => x.Amount);
             dto.MechanicData["slots"] = slots;
+        }
+
+        if (model.ClassName == BuildingClassType.ZooEnclosure)
+        {
+            dto.MechanicData["storage"] = model.StorageItems.ToDictionary(x => x.Name, x => x.Amount);
             dto.MechanicData["giftSenders"] = new EmptyDto();
         }
 
