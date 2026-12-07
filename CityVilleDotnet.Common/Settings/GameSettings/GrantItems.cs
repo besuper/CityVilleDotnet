@@ -28,7 +28,7 @@ public class SunsetSetting
         return ParseDate(EndDate) is not { } endDate || endDate < now;
     }
 
-    private static DateTimeOffset? ParseDate(string? value)
+    internal static DateTimeOffset? ParseDate(string? value)
     {
         var parts = value?.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 

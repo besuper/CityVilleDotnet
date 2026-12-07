@@ -27,6 +27,13 @@ public class ValidateItem
     {
         return AllOf.All(x => x.IsAllValid(isFuncValid)) && (AnyOf.Count == 0 || AnyOf.Any(x => x.IsAnyValid(isFuncValid)));
     }
+
+    public bool? IsDateValid(DateTimeOffset now)
+    {
+        if (!AllOf.Concat(AnyOf).SelectMany(x => x.GetFunctions()).All(x => x.Name == "isAfterDate")) return null;
+
+        return IsValid(x => x.IsAfterDate(now));
+    }
 }
 
 [Serializable]
@@ -50,6 +57,11 @@ public class ValidateGroup
                || AllOf.Any(x => x.IsAllValid(isFuncValid))
                || AnyOf.Any(x => x.IsAnyValid(isFuncValid));
     }
+
+    public IEnumerable<ValidateFunc> GetFunctions()
+    {
+        return Functions.Concat(AllOf.Concat(AnyOf).SelectMany(x => x.GetFunctions()));
+    }
 }
 
 [Serializable]
@@ -66,6 +78,12 @@ public class ValidateFunc
     [XmlAttribute("variant")] public int Variant { get; set; }
     [XmlAttribute("discardZero")] public bool DiscardZero { get; set; }
     [XmlAttribute("forTheme")] public string? ForTheme { get; set; }
+    [XmlAttribute("date")] public string? Date { get; set; }
+
+    public bool IsAfterDate(DateTimeOffset now)
+    {
+        return SunsetSetting.ParseDate(Date) is { } date && now > date;
+    }
 
     public bool IsValid(int playerLevel)
     {

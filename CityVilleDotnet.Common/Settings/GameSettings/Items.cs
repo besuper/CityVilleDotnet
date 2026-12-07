@@ -136,6 +136,7 @@ public class GameItem
     [XmlArray("energyModifier"), XmlArrayItem("slotsFilled")] public List<EnergySlotsFilled> EnergyModifier { get; set; } = [];
     [XmlElement("mechanics")] public MechanicsContainer? Mechanics { get; set; }
     [XmlAttribute("mechanicPack")] public string? MechanicPack { get; set; }
+    [XmlElement("mechanicPacks")] public MechanicPacksContainer? MechanicPacks { get; set; }
     [XmlElement("gates")] public required GatesContainer? Gates { get; set; }
     [XmlElement("sizeX")] public int? SizeX { get; set; }
     [XmlElement("sizeY")] public int? SizeY { get; set; }
@@ -356,6 +357,33 @@ public class GameItem
     public ValidateItem? GetValidation(string name)
     {
         return Validations.FirstOrDefault(x => x.Name == name);
+    }
+
+    // Item::getAvailableMechanicPackData
+    public string? GetDateMechanicPackName(DateTimeOffset now)
+    {
+        var packs = MechanicPacks?.Packs ?? [];
+        var defaultPack = packs.FirstOrDefault(x => x.IsDefault);
+
+        if (defaultPack?.Validator is not null)
+        {
+            var isDefaultValid = GetValidation(defaultPack.Validator)?.IsDateValid(now);
+
+            if (isDefaultValid is null) return null;
+            if (isDefaultValid.Value) return defaultPack.Name;
+        }
+
+        foreach (var pack in packs.Where(x => !x.IsDefault))
+        {
+            if (pack.Validator is null) return pack.Name;
+
+            var isValid = GetValidation(pack.Validator)?.IsDateValid(now);
+
+            if (isValid is null) return null;
+            if (isValid.Value) return pack.Name;
+        }
+
+        return null;
     }
 
     public MechanicItem? GetGameEventMechanic(string type)
@@ -885,6 +913,8 @@ public class MechanicPacksContainer
 public class MechanicPackItem
 {
     [XmlAttribute("name")] public string? Name { get; set; }
+    [XmlAttribute("validator")] public string? Validator { get; set; }
+    [XmlAttribute("default")] public bool IsDefault { get; set; }
     [XmlElement("mechanics")] public MechanicsContainer? Mechanics { get; set; }
 }
 

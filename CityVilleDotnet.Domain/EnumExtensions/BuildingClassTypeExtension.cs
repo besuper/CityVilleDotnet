@@ -5,7 +5,7 @@ namespace CityVilleDotnet.Domain.EnumExtensions;
 
 public static class BuildingClassTypeExtension
 {
-    private static readonly List<BuildingClassType> AllowedBusiness = [BuildingClassType.Business, BuildingClassType.SocialBusiness, BuildingClassType.Hotel, BuildingClassType.TimedBusiness, BuildingClassType.MonorailStation];
+    private static readonly List<BuildingClassType> AllowedBusiness = [BuildingClassType.Business, BuildingClassType.SocialBusiness, BuildingClassType.Hotel, BuildingClassType.TimedBusiness, BuildingClassType.MonorailStation, BuildingClassType.GondolaStation];
     private static readonly List<BuildingClassType> IsStackableList = [BuildingClassType.Decoration, BuildingClassType.Road, BuildingClassType.ParkingLot , BuildingClassType.Sidewalk, BuildingClassType.GreenHouse, BuildingClassType.Airplane, BuildingClassType.Ship, BuildingClassType.HarvestableShip, BuildingClassType.Amphitheater];
 
     private static readonly List<BuildingClassType> HarvestableResources =
@@ -109,6 +109,11 @@ public static class BuildingClassTypeExtension
     public static bool IsBusiness(this BuildingClassType type)
     {
         return AllowedBusiness.Contains(type);
+    }
+
+    public static bool HasStaticStateOnly(this BuildingClassType type)
+    {
+        return type is BuildingClassType.TimedBusiness or BuildingClassType.Party or BuildingClassType.MonorailStation or BuildingClassType.GondolaStation;
     }
 
     public static bool IsHarvestableResource(this BuildingClassType type)

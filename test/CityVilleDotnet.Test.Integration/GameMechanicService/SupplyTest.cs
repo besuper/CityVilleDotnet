@@ -128,4 +128,22 @@ public class SupplyTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var storedMall = await LoadMall(mall);
         storedMall.IsStorageSupplied().Should().BeFalse();
     }
+
+    // See test_gondola_station in TestData/gameSettings.xml (80 goods)
+    [Fact]
+    public async Task Supply_GondolaStation_PaysGoodsAndOpens()
+    {
+        var station = Faker.WorldObject(itemName: "test_gondola_station", className: BuildingClassType.GondolaStation, worldFlatId: 2);
+        var player = Faker.Player(world: Faker.World(objects: [station]));
+        player.SetGoods(100);
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new Supply(Context).HandlePacket(new SupplyRequest { ObjectId = 2 }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        (await LoadPlayer(player)).Goods.Should().Be(20);
+        (await LoadMall(station)).State.Should().Be(WorldObjectState.Open);
+    }
 }

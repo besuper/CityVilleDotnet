@@ -121,6 +121,17 @@ public class GameSettingsManager
                     if (mechanicPacks.TryGetValue(item.MechanicPack, out var mechanics))
                         item.Mechanics = mechanics;
                 }
+
+                // MechanicPackSwapMechanic replaces the item mechanics by its available pack
+                foreach (var item in _items.Values)
+                {
+                    var packName = item?.GetDateMechanicPackName(DateTimeOffset.UtcNow);
+
+                    if (packName is not null && mechanicPacks.TryGetValue(packName, out var mechanics))
+                    {
+                        item!.Mechanics = mechanics;
+                    }
+                }
             }
 
             derivedItemsCount = GameItemInheritance.Resolve(_items);

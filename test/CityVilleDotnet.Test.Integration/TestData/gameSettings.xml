@@ -1634,7 +1634,68 @@
                 </inventoryCheck>
             </inventoryChecks>
         </item>
+        <item name="test_party" type="party">
+            <commodity name="goods" default="1"/>
+            <commodityReq>40</commodityReq>
+            <mechanicPacks>
+                <mechanicPack name="test_party_biz" validator="test_party_biz_validation"/>
+                <mechanicPack name="test_party_prebiz"/>
+            </mechanicPacks>
+            <validate name="test_party_biz_validation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="isAfterDate" date="01/01/2020 00:00:00 PST"/>
+                </anyOf>
+            </validate>
+        </item>
+        <item name="test_party_future" type="party">
+            <mechanicPacks>
+                <mechanicPack name="test_party_biz" validator="test_party_biz_validation"/>
+                <mechanicPack name="test_party_prebiz"/>
+            </mechanicPacks>
+            <validate name="test_party_biz_validation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="isAfterDate" date="01/01/2099 00:00:00 PST"/>
+                </anyOf>
+            </validate>
+        </item>
+        <item name="test_party_level" type="party">
+            <mechanicPacks>
+                <mechanicPack name="test_party_biz" validator="test_party_level_validation"/>
+                <mechanicPack name="test_party_prebiz"/>
+            </mechanicPacks>
+            <validate name="test_party_level_validation">
+                <anyOf>
+                    <func _class="PlayerValidationUtil" _name="isLevelAtLeast" level="5"/>
+                </anyOf>
+            </validate>
+        </item>
+        <item name="test_gondola_station" type="gondolastation" className="GondolaStation">
+            <commodity name="goods" default="1"/>
+            <commodityReq>80</commodityReq>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supply" className="CustomerSupplyMechanic" harvestStateName="harvestState"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
     </items>
+
+    <mechanicPacks>
+        <mechanicPack name="test_party_biz">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supplyState" className="CustomerSupplyMechanic" harvestStateName="supplyState"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_party_prebiz">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" className="UpgradeMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+    </mechanicPacks>
 
     <validators>
         <validate name="globalNeighborhoodStorageValidate">

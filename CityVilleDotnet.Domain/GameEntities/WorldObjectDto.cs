@@ -135,6 +135,11 @@ public static class WorldObjectDtoMapper
             Gates = []
         };
 
+        if (model.ClassName.HasStaticStateOnly())
+        {
+            dto.State = WorldObjectState.Static.ToDescriptionString();
+        }
+
         foreach (var counter in model.MechanicCounters)
         {
             dto.MechanicData[counter.MechanicType] = counter.Count;
@@ -199,7 +204,7 @@ public static class WorldObjectDtoMapper
             }
         }
 
-        if (model.ClassName == BuildingClassType.SocialBusiness || model.ClassName == BuildingClassType.Hotel)
+        if (model.ClassName is BuildingClassType.SocialBusiness or BuildingClassType.Hotel or BuildingClassType.MonorailStation or BuildingClassType.GondolaStation)
         {
             var item = GameSettingsManager.Instance.GetItem(model.ItemName);
 
@@ -207,7 +212,8 @@ public static class WorldObjectDtoMapper
                 ? new CustomerHarvestStateDto
                 {
                     Customers = model.Visits ?? 0,
-                    CustomersReq = item?.CustomerCapacity ?? 0
+                    // BaseSupplyMechanic::getCustomerCapacity
+                    CustomersReq = item?.CustomerCapacity ?? item?.CommodityRequired ?? 0
                 }
                 : null;
         }
@@ -259,11 +265,6 @@ public static class WorldObjectDtoMapper
         
         if (gameItem?.IsTimedSupplyState() == true)
         {
-            if (model.ClassName == BuildingClassType.TimedBusiness)
-            {
-                dto.State = WorldObjectState.Static.ToDescriptionString(); // timed businesses only have a static image
-            }
-
             if (model.State == WorldObjectState.Open && model.PlantTime is not null)
             {
                 var timestamp = (long)(model.PlantTime.Value / 1000);
