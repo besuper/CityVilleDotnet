@@ -23,6 +23,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
     public const string CommunityTab = "community";
     public const string MineTab = "mine";
     public const string ReceivedTab = "received";
+    private const int PageSize = 12;
 
     public string Tab { get; private set; } = FriendsTab;
     public int CurrentPage { get; private set; } = 1;
@@ -78,11 +79,9 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             query = query.Where(x => x.Helpers.Count < x.MaxHelpers && x.Helpers.All(h => h.Helper!.Id != player.Id));
         }
 
-        var pageSize = 12;
-
         var totalCount = await query.CountAsync(ct);
 
-        TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        TotalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
 
         var posts = await query
             .AsSplitQuery()
@@ -91,8 +90,8 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Include(x => x.Helpers.OrderBy(h => h.HelpedAt))
             .ThenInclude(x => x.Helper)
             .OrderByDescending(x => x.CreatedAt)
-            .Skip((CurrentPage - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize)
             .ToListAsync(ct);
 
         var culture = CultureInfo.CurrentUICulture.Name;
@@ -136,44 +135,8 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Account/Login");
         }
 
-        var helper = await dbContext.Set<Player>()
-            .AsSplitQuery()
-            .Include(x => x.InventoryItems)
-            .Include(x => x.Cars)
-            .Include(x => x.CraftingParts)
-            .Include(x => x.Tickets)
-            .Include(x => x.Collections)
-            .ThenInclude(x => x.Items)
-            .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
-            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects)
-            .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
-            .ThenInclude(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == appUser.Id, ct);
-
-        var post = await dbContext.Set<SocialPost>()
-            .AsSplitQuery()
-            .Include(x => x.TargetPlayer)
-            .Include(x => x.Helpers)
-            .ThenInclude(x => x.Helper)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.InventoryItems)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.Cars)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.CraftingParts)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.Tickets)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.Collections)
-            .ThenInclude(x => x.Items)
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.Quests.Where(q => q.QuestType == QuestType.Active))
-            .Include(x => x.Player)
-            .ThenInclude(x => x!.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects)
-            .FirstOrDefaultAsync(x => x.Id == postId, ct);
-
+        var helper = await LoadHelperAsync(appUser.Id, ct);
+        var post = await LoadPostAsync(postId, ct);
         var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
 
         if (helper is null || post is null || !post.CanHelp(helper.Id, now))
@@ -181,16 +144,6 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             TempData["Error"] = localizer["WallHelpError"].Value;
 
             return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
-        }
-
-        // the crew building can be in another world than the one the author is playing
-        if (post.Type == SocialPostType.Crew)
-        {
-            await dbContext.Set<World>()
-                .Where(w => w.Player!.Id == post.Player!.Id && w.Type == post.TargetWorld)
-                .Include(w => w.Objects.Where(o => o.WorldFlatId == post.TargetObjectId))
-                .ThenInclude(o => o.CrewMembers)
-                .LoadAsync(ct);
         }
 
         List<ViralReward> rewards;
@@ -219,6 +172,112 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         };
 
         return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
+    }
+
+    public async Task<IActionResult> OnPostHelpAllAsync(List<int> postIds, string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
+    {
+        var appUser = await userManager.GetUserAsync(User);
+
+        if (appUser is null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var helper = await LoadHelperAsync(appUser.Id, ct);
+
+        if (helper is null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var helped = 0;
+
+        foreach (var postId in postIds.Distinct().Take(PageSize))
+        {
+            var post = await LoadPostAsync(postId, ct);
+            var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
+
+            if (post is null || !post.CanHelp(helper.Id, now))
+            {
+                continue;
+            }
+
+            try
+            {
+                post.Help(helper, now);
+                await dbContext.SaveChangesAsync(ct);
+            }
+            catch (Exception e) when (e is DomainException or DbUpdateException)
+            {
+                TempData["Error"] = localizer["WallHelpError"].Value;
+                break;
+            }
+
+            helped++;
+        }
+
+        if (helped > 0)
+        {
+            TempData["Success"] = localizer["WallHelpAllDone", helped].Value;
+        }
+
+        return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
+    }
+
+    private async Task<Player?> LoadHelperAsync(string appUserId, CancellationToken ct)
+    {
+        return await dbContext.Set<Player>()
+            .AsSplitQuery()
+            .Include(x => x.InventoryItems)
+            .Include(x => x.Cars)
+            .Include(x => x.CraftingParts)
+            .Include(x => x.Tickets)
+            .Include(x => x.Collections)
+            .ThenInclude(x => x.Items)
+            .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
+            .ThenInclude(x => x.FriendPlayer)
+            .FirstOrDefaultAsync(x => x.AppUser!.Id == appUserId, ct);
+    }
+
+    private async Task<SocialPost?> LoadPostAsync(int postId, CancellationToken ct)
+    {
+        var post = await dbContext.Set<SocialPost>()
+            .AsSplitQuery()
+            .Include(x => x.TargetPlayer)
+            .Include(x => x.Helpers)
+            .ThenInclude(x => x.Helper)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.InventoryItems)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Cars)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.CraftingParts)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Tickets)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Collections)
+            .ThenInclude(x => x.Items)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Quests.Where(q => q.QuestType == QuestType.Active))
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .FirstOrDefaultAsync(x => x.Id == postId, ct);
+
+        // the crew building can be in another world than the one the author is playing
+        if (post?.Type == SocialPostType.Crew)
+        {
+            await dbContext.Set<World>()
+                .Where(w => w.Player!.Id == post.Player!.Id && w.Type == post.TargetWorld)
+                .Include(w => w.Objects.Where(o => o.WorldFlatId == post.TargetObjectId))
+                .ThenInclude(o => o.CrewMembers)
+                .LoadAsync(ct);
+        }
+
+        return post;
     }
 
     private FeedText RenderRequest(SocialPost post, bool isMine, string culture)

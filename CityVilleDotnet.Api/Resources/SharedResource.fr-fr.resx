@@ -548,6 +548,12 @@
     <data name="WallHelpError" xml:space="preserve">
         <value>Tu ne peux plus aider sur cette publication.</value>
     </data>
+    <data name="WallHelpAll" xml:space="preserve">
+        <value>Tout aider</value>
+    </data>
+    <data name="WallHelpAllDone" xml:space="preserve">
+        <value>{0} publication(s) aidée(s) !</value>
+    </data>
     <data name="WallHelped" xml:space="preserve">
         <value>Merci pour ton aide !</value>
     </data>
