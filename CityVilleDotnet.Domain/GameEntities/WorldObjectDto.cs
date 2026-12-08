@@ -263,7 +263,22 @@ public static class WorldObjectDtoMapper
             };
         }
         
-        if (gameItem?.IsTimedSupplyState() == true)
+        if (gameItem?.IsOpenSupplyState() == true)
+        {
+            // SimpleOpenResource::isOpen
+            if (model.HarvestEndTime > ServerUtils.GetCurrentUtcDateTime())
+            {
+                var endTimestamp = ServerUtils.ToUnixTimeSeconds(model.HarvestEndTime.Value);
+
+                dto.MechanicData["harvestState"] = new TimedHarvestStateDto
+                {
+                    State = "open",
+                    Timestamp = endTimestamp - gameItem.GetOpenDuration(),
+                    EndTimestamp = endTimestamp
+                };
+            }
+        }
+        else if (gameItem?.IsTimedSupplyState() == true)
         {
             if (model.State == WorldObjectState.Open && model.PlantTime is not null)
             {

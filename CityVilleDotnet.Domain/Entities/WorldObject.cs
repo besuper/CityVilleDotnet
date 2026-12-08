@@ -103,6 +103,24 @@ public partial class WorldObject
         counter.Increment();
     }
 
+    public int GetMechanicCounter(string mechanicType)
+    {
+        return MechanicCounters.FirstOrDefault(x => x.MechanicType == mechanicType)?.Count ?? 0;
+    }
+
+    public void SetMechanicCounter(string mechanicType, int count)
+    {
+        var counter = MechanicCounters.FirstOrDefault(x => x.MechanicType == mechanicType);
+
+        if (counter is null)
+        {
+            counter = new WorldObjectMechanicCounter(mechanicType);
+            MechanicCounters.Add(counter);
+        }
+
+        counter.Add(count - counter.Count);
+    }
+
     public void Rename(string name)
     {
         CustomName = name;

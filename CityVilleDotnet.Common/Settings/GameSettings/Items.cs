@@ -424,6 +424,19 @@ public class GameItem
         return GetGameEventMechanic("supplyState")?.ClassName;
     }
 
+    public bool IsOpenSupplyState()
+    {
+        return GetSupplyStateMechanicClass() == "BaseOpenMechanic";
+    }
+
+    // BaseOpenMechanic::duration
+    public int GetOpenDuration()
+    {
+        var duration = (int)(GetGameEventMechanic("supplyState")?.Duration ?? 0);
+
+        return duration > 0 ? duration : HarvestLoopConfig?.TimerDuration ?? 0;
+    }
+
     public bool IsCustomerSupplyState()
     {
         return GetSupplyStateMechanicClass() == "CustomerSupplyMechanic";
@@ -970,6 +983,7 @@ public class MechanicItem
     [XmlAttribute("mysteryBusinessReq")] public int MysteryBusinessReq { get; set; }
     [XmlAttribute("countSelf")] public bool CountSelf { get; set; }
     [XmlAttribute("previousState")] public string? PreviousState { get; set; }
+    [XmlAttribute("counter")] public string? Counter { get; set; }
     [XmlAttribute("numRequired")] public int NumRequired { get; set; }
     [XmlAttribute("finishWithCash")] public int FinishWithCash { get; set; }
     [XmlAttribute("terminalKeyword")] public string? TerminalKeyword { get; set; }

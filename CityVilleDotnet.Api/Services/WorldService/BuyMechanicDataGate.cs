@@ -1,6 +1,7 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
 using CityVilleDotnet.Common.Settings;
+using CityVilleDotnet.Common.Settings.GameSettings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
@@ -15,14 +16,42 @@ internal sealed class BuyMechanicDataGate(CityVilleDbContext context) : AmfServi
     {
         var player = await context.Set<Player>()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id))
+            .ThenInclude(x => x.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id || o.ItemName == "deco_farmers_1"))
+            .ThenInclude(x => x.MechanicCounters)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        var obj = player.GetWorld().GetBuildingByClientId(request.Building.Id);
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
-        var gate = gameItem.GetGates().FirstOrDefault(x => x.Name == request.Params[1]) ?? throw new Exception($"Can't find gate {request.Params[1]} for {obj.ItemName}");
+        var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        player.BuyInvestmentGate(obj, gate);
+        var itemName = request.Params[0];
+
+        if (itemName != obj.ItemName && itemName != obj.TargetBuildingName)
+        {
+            throw new Exception($"Item {itemName} doesn't match {obj.ItemName}");
+        }
+
+        var gameItem = GameSettingsManager.Instance.GetItem(itemName) ?? throw new Exception($"Can't find game item for {itemName}");
+        var gate = gameItem.GetGates().FirstOrDefault(x => x.Name == request.Params[1]) ?? throw new Exception($"Can't find gate {request.Params[1]} for {itemName}");
+
+        if (gate.Data == "masterHarvestCount")
+        {
+            var stand = world.Objects.FirstOrDefault(x => x.ItemName == "deco_farmers_1") ?? throw new Exception("Can't find deco farmers");
+            var totalAmount = gate.Keys.OfType<GateKey>().Sum(x => x.Amount);
+            var currentAmount = Math.Min(stand.GetMechanicCounter("harvestCount"), totalAmount);
+
+            if (gate.CashCost > 0 && totalAmount > 0 && currentAmount < totalAmount)
+            {
+                var progress = 1 - (double)(totalAmount - currentAmount) / totalAmount;
+                
+                player.RemoveCash(Math.Max((int)Math.Floor((1 - progress) * gate.CashCost), 1));
+            }
+
+            stand.SetMechanicCounter("harvestCount", totalAmount);
+        }
+        else
+        {
+            player.BuyInvestmentGate(obj, gate);
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

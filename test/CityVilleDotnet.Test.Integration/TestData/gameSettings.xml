@@ -1678,6 +1678,26 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_farmers_market" type="farmers_market" className="SimpleOpenResource">
+            <harvestLoopConfig>
+                <timerDuration>3600</timerDuration>
+            </harvestLoopConfig>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supplyState" className="BaseOpenMechanic" harvestStateName="supplyState" supplyStateName="harvestState" counter="harvestCount"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_farmers_market_duration" type="farmers_market" className="SimpleOpenResource">
+            <harvestLoopConfig>
+                <timerDuration>3600</timerDuration>
+            </harvestLoopConfig>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supplyState" className="BaseOpenMechanic" harvestStateName="supplyState" supplyStateName="harvestState" duration="600"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
     </items>
 
     <mechanicPacks>

@@ -196,6 +196,15 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <quest name="qm_test_farmers_market" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countFarmersMarketOpenings" type="test_farmers_market" total="2"/>
+            <task action="countFarmersMarketOpenings" type="test_farmers_market_duration" total="2"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
     <quest name="qm_test_mall_supply" delay="1" visible="true" spawns_from="_manual">
         <tasks>
             <task action="openBusinessByClass" type="Mall" total="5"/>

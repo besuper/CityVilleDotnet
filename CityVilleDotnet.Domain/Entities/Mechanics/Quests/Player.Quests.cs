@@ -107,6 +107,7 @@ public partial class Player
                         case "harvestPlotByName":
                         case "openBusinessByName":
                         case "countSupplyItemByName":
+                        case "countFarmersMarketOpenings":
                         case "harvestBusinessByName":
                         case "placeBuildingByName":
                         case "sendTourNeighborBusinessByName":
