@@ -711,7 +711,6 @@ public partial class WorldObject
         }
 
         CountBusinessUpgradeAction(gameItem, playerLevel);
-        Close();
 
         return (coinYield, cashYield);
     }

@@ -3,6 +3,7 @@ using Bogus;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.FranchiseLocation;
 using CityVilleDotnet.Factory.WorldObject;
 
 namespace CityVilleDotnet.Test.Domain.WorldObject;
@@ -148,6 +149,23 @@ public class WorldObjectHarvestCycleTest
         business.State.Should().Be(WorldObjectState.Closed);
         business.Visits.Should().Be(0);
         business.CanHarvest().Should().BeFalse();
+    }
+
+    [Fact]
+    public void WorldObject_HarvestFranchise_ClosedHarvestableBusiness_KeepsOwnHarvest()
+    {
+        var faker = new Faker();
+        var business = faker.WorldObject(itemName: "test_bus_goods", className: BuildingClassType.Business, state: WorldObjectState.Closed);
+        business.OpenBusiness(playerLevel: 1);
+        business.UpdateVisits(15);
+        business.SetFranchiseLocation(faker.FranchiseLocation(commodityLeft: 10), faker.Random.String2(64));
+
+        business.HarvestFranchise(playerLevel: 1);
+
+        business.IsFranchiseSupplied().Should().BeFalse();
+        business.State.Should().Be(WorldObjectState.ClosedHarvestable);
+        business.Visits.Should().Be(15);
+        business.CanHarvest().Should().BeTrue();
     }
 
     [Fact]
