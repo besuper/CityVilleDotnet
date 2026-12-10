@@ -41,6 +41,7 @@ public class GameSettingsManager
     private List<GrantItemSetting> _grantItems = [];
     private Dictionary<string, SunsetSetting> _sunsets = [];
     private Dictionary<string, TicketSetting> _tickets = [];
+    private Dictionary<string, CorporationSetting> _corporations = [];
     private bool _isInitialized;
 
     private GameSettingsManager()
@@ -235,6 +236,7 @@ public class GameSettingsManager
             _grantItems = gameSettings.GrantItems;
             _sunsets = gameSettings.Sunsets.GroupBy(x => x.Theme).ToDictionary(x => x.Key, x => x.Last());
             _tickets = gameSettings.Tickets.GroupBy(x => x.Name).ToDictionary(x => x.Key, x => x.Last());
+            _corporations = gameSettings.Corporations.ToDictionary(x => x.Name);
 
             var globalTableMechanics = _items.Values
                 .SelectMany(x => x?.Mechanics?.GameEventMechanics ?? [])
@@ -560,6 +562,12 @@ public class GameSettingsManager
     public TicketSetting? GetTicket(string theme)
     {
         return _tickets.GetValueOrDefault(theme);
+    }
+
+    // CorporationManager::initializeFromXml
+    public List<string> GetCorporationProfitTables(string corporationType)
+    {
+        return _corporations.GetValueOrDefault(corporationType)?.ProfitTables?.Names?.Split(',').ToList() ?? [];
     }
 
     public bool IsValidatorSatisfied(string? validatorName, int playerLevel)

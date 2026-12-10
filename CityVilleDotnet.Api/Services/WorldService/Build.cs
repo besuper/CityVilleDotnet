@@ -31,6 +31,11 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
             return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"No builds element in object {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
         }
 
+        if (obj.IsConstructionComplete())
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Construction is already complete! {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+        }
+
         var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.NumberOfStages is null)

@@ -117,6 +117,11 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
 
         player.CollectDoobersRewards(constructionItemName);
 
+        if (obj.GetClassName() == BuildingClassType.Corporation && finishedItem is not null)
+        {
+            player.OnAddCorporation(finishedItem);
+        }
+
         if (finishedItem?.GetGameEventMechanic("finish")?.ClassName == "CityAtNightMechanic")
         {
             player.OpenCityAtNight(finishedItem.Name);

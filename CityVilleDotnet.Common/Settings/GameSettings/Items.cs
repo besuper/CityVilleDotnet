@@ -176,6 +176,8 @@ public class GameItem
     [XmlElement("harvestBonuses")] public HarvestBonusesContainer? HarvestBonuses { get; set; }
     [XmlElement("harvestMechanicData")] public HarvestMechanicDataItem? HarvestMechanicData { get; set; }
     [XmlElement("harvestLoopConfig")] public HarvestLoopConfigItem? HarvestLoopConfig { get; set; }
+    [XmlElement("corporationType")] public string? CorporationType { get; set; }
+    [XmlElement("corporationLevel")] public int CorporationLevel { get; set; }
     [XmlIgnore] public int? NumCrop { get; set; }
 
     [XmlElement("numCrop")]

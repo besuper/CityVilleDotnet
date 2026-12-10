@@ -98,6 +98,11 @@ public class XpromoMetaDataDto
     [JsonPropertyName("level")] public int Level { get; set; }
 }
 
+public class CorporationFeatureDto
+{
+    [JsonPropertyName("level")] public int Level { get; set; }
+}
+
 public class TicketFeatureDto
 {
     [JsonPropertyName("count")] public int Count { get; set; }
@@ -175,8 +180,17 @@ public static class FeatureDataDtoMapper
             ["xpromoMetaData"] = new Dictionary<string, XpromoMetaDataDto> { ["118"] = new() { Level = 20 } },
             ["socialInventory"] = new SocialInventoryFeatureDto { SamObjectIds = [] },
             ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
-            ["globalTable"] = model.ToGlobalTableDto()
+            ["globalTable"] = model.ToGlobalTableDto(),
+            ["corporation"] = new Dictionary<string, CorporationFeatureDto>()
         };
+
+        if (model.CorporationLevel > 0)
+        {
+            featureData["corporation"] = new Dictionary<string, CorporationFeatureDto>
+            {
+                ["Showbiz"] = new() { Level = model.CorporationLevel }
+            };
+        }
 
         // The client reads featureData[groupId] for every prey group of the settings
         foreach (var setting in GameSettingsManager.Instance.GetPreyGroups())

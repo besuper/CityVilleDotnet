@@ -100,6 +100,12 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
         }
 
         obj.UpgradeBuilding(gameItem.GetFirstDeriveItem(gameItem), newItemName);
+
+        if (obj.ClassName == BuildingClassType.Corporation)
+        {
+            player.OnAddCorporation(GameSettingsManager.Instance.GetItem(newItemName) ?? throw new Exception($"Can't find game item for {newItemName}"));
+        }
+
         player.HandleQuestsProgress("upgradeItemByName", itemName: gameItem.Name);
         player.RemoveObjectTableOverrides(obj.WorldFlatId);
         world.CalculatePopulation();
