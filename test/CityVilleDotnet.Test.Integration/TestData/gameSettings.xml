@@ -423,6 +423,8 @@
             <growTime>1</growTime>
         </item>
         <item name="test_corporation" type="corporation" buyable="false">
+            <corporationType>Showbiz</corporationType>
+            <corporationLevel>1</corporationLevel>
             <sizeX>3</sizeX>
             <sizeY>3</sizeY>
             <harvestLoopConfig>

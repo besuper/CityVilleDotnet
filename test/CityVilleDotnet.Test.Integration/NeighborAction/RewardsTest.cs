@@ -9,12 +9,13 @@ using CityVilleDotnet.Test.Integration.Fixtures;
 namespace CityVilleDotnet.Test.Integration.NeighborAction;
 
 // test_hotel floor 2 randomModifier test_hotel_floor2 -> test_hotel_gift (77 coins)
+// floor 1 has none: Player::selectLocalRandomModifiers falls back to the first randomModifiers (test_hotel_floor0, 300 coins)
 [Collection("Database")]
 public class RewardsTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     [Theory]
     [InlineData(2, 77)]
-    [InlineData(1, 0)]
+    [InlineData(1, 300)]
     public async Task Rewards_HotelFloor_GivesFloorRandomModifierRewards(int floorId, int coins)
     {
         var hotel = Faker.WorldObject(itemName: "test_hotel", className: BuildingClassType.Hotel, state: WorldObjectState.Open, worldFlatId: 42);

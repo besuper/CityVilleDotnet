@@ -20,7 +20,7 @@ internal sealed class ReportUserMessage(CityVilleDbContext context) : AmfService
             .Include(x => x.HotelGuests.Where(g => g.GuestSnuid == request.GuestId))
             .FirstOrDefaultAsync(x => x.Snuid == request.OwnerId, cancellationToken) ?? throw new Exception($"Hotel owner {request.OwnerId} not found");
         
-        foreach (var guest in owner.HotelGuests)
+        foreach (var guest in owner.HotelGuests.Where(x => x.GuestSnuid == request.GuestId))
         {
             guest.Report(reporterSnuid);
         }
