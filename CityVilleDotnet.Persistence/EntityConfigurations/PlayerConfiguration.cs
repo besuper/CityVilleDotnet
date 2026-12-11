@@ -49,6 +49,10 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
             .WithOne()
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.PartyPeeps)
+            .WithOne()
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(x => x.Flags)
             .WithOne()
             .IsRequired()

@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210201122_AddHotelGuests";
+    public override string LastMigrationId => "20261211175318_AddPartyPeeps";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -774,6 +774,34 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PlayerId");
 
                 b.ToTable("Mastery");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PartyPeep", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("PartyType")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("PartyPeep");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Player", b =>
@@ -2152,6 +2180,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PartyPeep", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("PartyPeeps")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Player", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.ApplicationUser", "AppUser")
@@ -2464,6 +2501,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("LotOrders");
 
                 b.Navigation("Masteries");
+
+                b.Navigation("PartyPeeps");
 
                 b.Navigation("PreyGroups");
 

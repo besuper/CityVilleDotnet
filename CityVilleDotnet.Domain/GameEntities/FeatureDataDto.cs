@@ -112,6 +112,11 @@ public class TicketFeatureDto
     [JsonPropertyName("lastCount")] public int LastCount { get; set; }
 }
 
+public class PartyFeatureDto
+{
+    [JsonPropertyName("peepList")] public required Dictionary<string, int> PeepList { get; set; }
+}
+
 public class SocialInventoryFeatureDto
 {
     [JsonPropertyName("samObjectIds")] public required Dictionary<string, int> SamObjectIds { get; set; }
@@ -181,6 +186,9 @@ public static class FeatureDataDtoMapper
             ["socialInventory"] = new SocialInventoryFeatureDto { SamObjectIds = [] },
             ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
             ["globalTable"] = model.ToGlobalTableDto(),
+            ["party"] = model.PartyPeeps
+                .GroupBy(x => x.PartyType)
+                .ToDictionary(x => x.Key, x => new PartyFeatureDto { PeepList = x.ToDictionary(p => p.ItemName, _ => 1) }),
             ["corporation"] = new Dictionary<string, CorporationFeatureDto>()
         };
 

@@ -109,6 +109,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .ThenInclude(x => x.Workers)
             .Include(x => x.SeenFlags)
             .Include(x => x.FeatureRollCounters)
+            .Include(x => x.PartyPeeps)
             .Include(x => x.Flags)
             .Include(x => x.Coupons)
             .Include(x => x.Wishlist)

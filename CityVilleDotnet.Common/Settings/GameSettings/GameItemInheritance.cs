@@ -107,6 +107,10 @@ internal static class GameItemInheritance
 
         if (element is not null) return element.ElementName;
 
+        var array = property.GetCustomAttribute<XmlArrayAttribute>();
+
+        if (array is not null) return array.ElementName;
+
         return property.GetCustomAttribute<XmlAttributeAttribute>()?.AttributeName;
     }
 }

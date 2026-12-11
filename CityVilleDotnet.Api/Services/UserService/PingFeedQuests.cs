@@ -35,6 +35,7 @@ internal sealed class PingFeedQuests(CityVilleDbContext context) : AmfService
             .Include(x => x.Flags)
             .Include(x => x.Tickets)
             .Include(x => x.Coupons)
+            .Include(x => x.PartyPeeps)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         context.Set<InventoryItem>().RemoveRange(user.ConsumeQuestInitItems());

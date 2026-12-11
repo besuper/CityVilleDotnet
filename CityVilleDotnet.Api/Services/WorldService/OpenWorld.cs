@@ -55,6 +55,7 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
             .Include(x => x.Tickets)
             .Include(x => x.Coupons)
             .Include(x => x.HotelGuests)
+            .Include(x => x.PartyPeeps)
             .FirstOrDefaultAsync(x => x.Snuid == request.OwnerId, cancellationToken);
 
         if (playerToLoad is null)

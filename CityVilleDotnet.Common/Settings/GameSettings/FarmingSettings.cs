@@ -92,6 +92,8 @@ public class FarmingSettings
     [XmlAttribute("wishlistSize")] public int WishlistSize { get; set; } = 5;
     [XmlAttribute("maxVisitingEnergy")] public int MaxVisitingEnergy { get; set; } = 5;
     [XmlAttribute("HotelGuestAmount")] public int HotelGuestAmount { get; set; } = 50;
+    [XmlAttribute("galaBuy3CashCost")] public int GalaBuy3CashCost { get; set; } = 8;
+    [XmlAttribute("openingCeremonyBuy3CashCost")] public int OpeningCeremonyBuy3CashCost { get; set; } = 8;
     [XmlAnyAttribute] public XmlAttribute[]? OtherAttributes { get; set; }
 
     public int GetCityAtNightUnlockPrice(int variant)

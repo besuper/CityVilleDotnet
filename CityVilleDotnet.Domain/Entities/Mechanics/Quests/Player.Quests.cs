@@ -466,6 +466,12 @@ public partial class Player
                     case "countTicketObjectsByType":
                         quest.Progress[index] = Math.Max(quest.Progress[index], Tickets.FirstOrDefault(x => x.Theme == taskType)?.Count ?? 0);
                         continue;
+                    case "countOpeningCeremonyPeepsPerLevel":
+                        quest.Progress[index] = Math.Max(quest.Progress[index], CountPartyPeepsForLevel("openingCeremony", int.Parse(taskType)));
+                        continue;
+                    case "countGalaPeepsPerLevel":
+                        quest.Progress[index] = Math.Max(quest.Progress[index], CountPartyPeepsForLevel("Gala", int.Parse(taskType)));
+                        continue;
                     case "getFlag":
                         quest.Progress[index] = Math.Max(quest.Progress[index], Flags.FirstOrDefault(x => x.Name == taskType)?.Value ?? 0);
                         continue;
