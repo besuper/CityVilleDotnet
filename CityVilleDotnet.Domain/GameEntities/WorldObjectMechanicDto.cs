@@ -68,6 +68,10 @@ public class CustomerHarvestStateDto
     [JsonPropertyName("filledSlotCount")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? FilledSlotCount { get; set; }
+
+    [JsonPropertyName("customerSources")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? CustomerSources { get; set; }
 }
 
 public class TimedHarvestStateDto

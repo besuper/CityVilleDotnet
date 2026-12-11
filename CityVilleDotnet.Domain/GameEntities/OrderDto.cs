@@ -44,10 +44,34 @@ public class VisitorHelpOrderDto : OrderDto
     [JsonPropertyName("status")] public required string Status { get; set; }
 }
 
+public class UgcDto
+{
+    [JsonPropertyName("sender")] public required string Sender { get; set; }
+
+    [JsonPropertyName("payload")] public required string Payload { get; set; }
+}
+
+public class HotelOrderDto
+{
+    [JsonPropertyName("hotelId")] public int HotelId { get; set; }
+
+    [JsonPropertyName("floorId")] public int FloorId { get; set; }
+
+    [JsonPropertyName("timestamp")] public long Timestamp { get; set; }
+
+    [JsonPropertyName("vipStatus")] public int VipStatus { get; set; }
+
+    [JsonPropertyName("gotGift")] public int GotGift { get; set; }
+
+    [JsonPropertyName("ugcId")] public int UgcId { get; set; }
+
+    [JsonPropertyName("reported")] public required int[] Reported { get; set; }
+}
+
 public static class OrderDtoMapper
 {
     // orderType -> transmissionStatus -> orderState -> other user id -> order
-    public static Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, OrderDto>>>> ToOrdersDto(this Player model)
+    public static Dictionary<string, object> ToOrdersDto(this Player model)
     {
         var root = new Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, OrderDto>>>>();
 
@@ -74,7 +98,60 @@ public static class OrderDtoMapper
             });
         }
 
-        return root;
+        var orders = root.ToDictionary(x => x.Key, object (x) => x.Value);
+
+        foreach (var (orderType, hotelOrders) in model.ToHotelOrdersDto(model.LastPlayedWorldType))
+        {
+            orders[orderType] = hotelOrders;
+        }
+
+        return orders;
+    }
+
+    // order_hotel -> received -> accepted -> h<hotelId> -> guest uid -> order
+    public static Dictionary<string, object> ToHotelOrdersDto(this Player model, WorldType world)
+    {
+        var guests = model.HotelGuests.Where(x => x.World == world).ToList();
+
+        if (guests.Count == 0)
+        {
+            return [];
+        }
+
+        var byHotel = guests
+            .GroupBy(x => x.HotelId)
+            .ToDictionary(g => $"h{g.Key}", g => g.ToDictionary(x => x.GuestSnuid.ToString(), x => new HotelOrderDto
+            {
+                HotelId = x.HotelId,
+                FloorId = x.Floor,
+                Timestamp = x.Timestamp,
+                VipStatus = (int)x.VipStatus,
+                GotGift = x.GotGift,
+                UgcId = x.UgcId,
+                Reported = x.Reported
+            }));
+
+        return new Dictionary<string, object>
+        {
+            [OrderType.Hotel.ToDescriptionString()] = new Dictionary<string, object>
+            {
+                [TransmissionStatus.Received.ToDescriptionString()] = new Dictionary<string, object>
+                {
+                    [OrderState.Accepted.ToDescriptionString()] = byHotel
+                }
+            }
+        };
+    }
+
+    public static Dictionary<string, object> ToUgcMapDto(this Player model)
+    {
+        var map = model.HotelGuests
+            .Where(x => x.UgcId >= 0 && x.Message is not null)
+            .ToDictionary(x => x.UgcId.ToString(), object (x) => new UgcDto { Sender = x.GuestSnuid.ToString(), Payload = x.Message! });
+
+        map["nextUGCObjID"] = model.GetNextUgcObjId();
+
+        return map;
     }
 
     private static void AddOrder(Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, OrderDto>>>> root, CommonOrder order, OrderDto dto)

@@ -126,7 +126,7 @@ public partial class Player
         var since = now.Add(-ViralAckLifetime);
 
         return SocialPosts
-            .Where(x => x.TargetObjectId is not null && x.TargetWorld == world)
+            .Where(x => x.TargetObjectId is not null && x.TargetWorld == world && x.Type != SocialPostType.HotelVip)
             .SelectMany(x => x.Helpers
                 .Where(h => !h.AckSeen && h.HelpedAt > since)
                 .Select(h => (x.TargetObjectId!.Value, x.TargetObjectName, x.TargetItemName, h.Helper!.Snuid, h.HelpedAt, x.Type == SocialPostType.Crew)))

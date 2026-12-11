@@ -32,6 +32,7 @@ public class WorldObjectConfiguration : IEntityTypeConfiguration<WorldObject>
         builder.HasOne(x => x.FranchiseLocation);
         builder.HasMany(x => x.CrewMembers).WithOne().IsRequired();
         builder.HasMany(x => x.MechanicCounters).WithOne().IsRequired();
+        builder.HasMany(x => x.CustomerSources).WithOne().IsRequired();
         builder.HasMany(x => x.StorageItems).WithOne().IsRequired();
         builder.HasMany(x => x.Slots).WithOne().IsRequired();
         builder.HasMany(x => x.SupplyResources).WithOne().IsRequired();

@@ -111,6 +111,7 @@ public partial class Player
                         case "harvestBusinessByName":
                         case "placeBuildingByName":
                         case "sendTourNeighborBusinessByName":
+                        case "hotelCheckIn":
                         case "harvestNeighborResidenceByName":
                         case "harvestNeighborPlotByName":
                         case "finishConstructionByName":

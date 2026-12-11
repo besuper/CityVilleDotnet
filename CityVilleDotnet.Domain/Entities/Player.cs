@@ -59,6 +59,7 @@ public partial class Player
     public List<Friend> Friends { get; } = [];
     public ApplicationUser? AppUser { get; private set; }
     public WorldType LastPlayedWorldType { get; private set; } = WorldType.Main;
+    public WorldType VisitedWorldType { get; private set; } = WorldType.Main;
 
     public Player()
     {
@@ -1433,5 +1434,10 @@ public partial class Player
             
             StaticLogger.Current.LogDebug("Added upgrade reward {Type} {Amount}", reward.Type, reward.Value);
         }
+    }
+    
+    public void VisitWorld(WorldType worldType)
+    {
+        VisitedWorldType = worldType;
     }
 }

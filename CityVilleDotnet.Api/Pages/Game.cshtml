@@ -252,6 +252,18 @@
 					xhr.send(JSON.stringify({ objectId: parseInt(objectId[1], 10), gateName: gateName ? decodeURIComponent(gateName[1]) : null }));
 				}
 			}
+
+			if (/^hotel\.php\?action=requestVIP/i.test(url)) {
+				const hotelId = /[?&]hid=(\d+)/.exec(url);
+				const ownerId = /[?&]uid=(\d+)/.exec(url);
+
+				if (hotelId && ownerId) {
+					const xhr = new XMLHttpRequest();
+					xhr.open("POST", "/social/hotel-vip-request");
+					xhr.setRequestHeader("Content-Type", "application/json");
+					xhr.send(JSON.stringify({ hotelId: parseInt(hotelId[1], 10), ownerId: parseInt(ownerId[1], 10) }));
+				}
+			}
 		},
 		"openTab": function (a, b, c) {
 			console.log("Open Tab" + a + " - " + b + " - " + c);

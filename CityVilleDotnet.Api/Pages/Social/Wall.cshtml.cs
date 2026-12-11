@@ -168,6 +168,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             SocialPostType.Gift => localizer["WallGiftAccepted", received].Value,
             SocialPostType.Request => localizer["WallRequestGiven", feedTextRenderer.ItemName(post.Key, culture), post.Player!.Username].Value,
             SocialPostType.Crew => localizer["WallCrewJoined", post.Player!.Username].Value,
+            SocialPostType.HotelVip => localizer["WallHotelVipGranted", post.Player!.Username].Value,
             _ => string.IsNullOrEmpty(received) ? localizer["WallHelped"].Value : localizer["WallRewardReceived", received].Value
         };
 
@@ -239,6 +240,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .ThenInclude(x => x.Objects)
             .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
             .ThenInclude(x => x.FriendPlayer)
+            .Include(x => x.HotelGuests)
             .FirstOrDefaultAsync(x => x.AppUser!.Id == appUserId, ct);
     }
 
@@ -291,6 +293,8 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         {
             (SocialPostType.Gift, true) => "WallGiftSentText",
             (SocialPostType.Gift, false) => "WallGiftText",
+            (SocialPostType.HotelVip, true) => "WallHotelVipSentText",
+            (SocialPostType.HotelVip, false) => "WallHotelVipText",
             (_, true) => "WallRequestSentText",
             _ => "WallRequestText"
         };

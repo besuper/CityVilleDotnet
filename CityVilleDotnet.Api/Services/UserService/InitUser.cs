@@ -94,6 +94,9 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .ThenInclude(x => x.MechanicCounters)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.CustomerSources)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.StorageItems)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
@@ -124,6 +127,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .ThenInclude(x => x.Locations)
             .Include(x => x.LotOrders) // FIXME: Limit orders
             .Include(x => x.VisitorHelpOrders) // FIXME: Limit orders
+            .Include(x => x.HotelGuests)
             .Include(x => x.Masteries)
             .Include(x => x.SocialPosts.Where(p => p.CreatedAt > recentPostsSince || (p.TargetObjectId != null && p.Helpers.Any(h => !h.AckSeen && h.HelpedAt > viralAckSince))))
             .ThenInclude(x => x.TargetPlayer)

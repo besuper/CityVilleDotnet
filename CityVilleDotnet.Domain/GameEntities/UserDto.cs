@@ -119,6 +119,7 @@ public static class UserDtoMapper
                     CurrentBonusDay = currentBonusDay,
                     PreviousBonusDay = previousBonusDay,
                     Orders = model.ToOrdersDto(),
+                    UgcMap = model.ToUgcMapDto(),
                     LightLevel = model.LightLevel,
                     PaidEnergy = 0, // TODO
                     EnergyModifiers = energyModifiers,

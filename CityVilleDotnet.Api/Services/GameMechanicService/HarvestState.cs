@@ -26,6 +26,9 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.StoredInId != null || o.EnergyModifier > 0))
             .ThenInclude(x => x.SupplyResources)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.StoredInId != null || o.EnergyModifier > 0))
+            .ThenInclude(x => x.CustomerSources)
             .Include(x => x.InventoryItems)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
@@ -33,6 +36,7 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.PreyGroups)
+            .Include(x => x.HotelGuests.Where(g => g.HotelId == request.ObjectId))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null) throw new Exception("Player not found");
@@ -78,6 +82,11 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
         var supplyResourceNames = obj.GetSupplyResourceNames();
 
         obj.Harvest();
+
+        if (obj.IsHotel())
+        {
+            player.CheckOutHotel(world.Type, obj);
+        }
 
         if (obj.HasStoredObjectsHarvest())
         {

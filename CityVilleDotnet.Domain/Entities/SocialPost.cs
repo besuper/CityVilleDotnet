@@ -66,6 +66,14 @@ public class SocialPost
         };
     }
 
+    public static SocialPost CreateHotelVipRequest(Player guest, Player owner, WorldType world, WorldObject hotel, DateTime now)
+    {
+        return new SocialPost(guest, SocialPostType.HotelVip, hotel.GetItemName(), "{}", null, owner, hotel.WorldFlatId, hotel.GetItemName(), null, now)
+        {
+            TargetWorld = world
+        };
+    }
+
     public bool CanHelp(Guid helperId, DateTime now)
     {
         return helperId != Player!.Id
@@ -94,6 +102,12 @@ public class SocialPost
         }
 
         Helpers.Add(new SocialPostHelper(helper, now));
+
+        if (Type == SocialPostType.HotelVip)
+        {
+            helper.GrantHotelVip(TargetWorld!.Value, TargetObjectId!.Value, Player.Snuid);
+            return [];
+        }
 
         if (Type == SocialPostType.Gift)
         {

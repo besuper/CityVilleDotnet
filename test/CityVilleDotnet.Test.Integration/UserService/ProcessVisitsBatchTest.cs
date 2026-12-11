@@ -166,4 +166,27 @@ public class ProcessVisitsBatchTest(DatabaseFixture fixture) : IntegrationTest(f
         storedMall.Visits.Should().BeNull();
         storedMall.State.Should().Be(WorldObjectState.Open);
     }
+
+    [Fact]
+    public async Task ProcessVisitsBatch_TrackingHotel_StoresMultipliedCustomerSources()
+    {
+        // TestData: NPCMultipliers_residence_hotel=3, business has no multiplier
+        var hotel = Faker.WorldObject(itemName: "test_hotel", className: BuildingClassType.Hotel, state: WorldObjectState.Open, worldFlatId: 5);
+        var player = Faker.Player(world: Faker.World(objects: [hotel]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var visit = CreateVisit(5);
+        visit["npcBreakDown"] = new ASObject { ["residence"] = 2, ["business"] = 3 };
+        var request = new ProcessVisitsBatchRequest { Content = new ASObject { ["5"] = new ASObject { ["customers"] = visit } } };
+
+        var response = await new ProcessVisitsBatch(Context, NullLogger<ProcessVisitsBatch>.Instance).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        Context.ChangeTracker.Clear();
+        var saved = await Context.Set<WorldObject>().Include(x => x.CustomerSources).SingleAsync(x => x.Id == hotel.Id, TestContext.Current.CancellationToken);
+        saved.Visits.Should().Be(5);
+        saved.CustomerSources.ToDictionary(x => x.Source, x => x.Count).Should().BeEquivalentTo(new Dictionary<string, int> { ["residence"] = 6, ["business"] = 3 });
+    }
 }

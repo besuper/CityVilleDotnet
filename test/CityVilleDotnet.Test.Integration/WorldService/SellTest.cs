@@ -6,6 +6,7 @@ using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.GlobalTableOverride;
+using CityVilleDotnet.Factory.HotelGuest;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
@@ -153,5 +154,24 @@ public class SellTest(DatabaseFixture fixture) : IntegrationTest(fixture)
             .Where(x => x.Id == playerId)
             .SelectMany(x => x.GlobalTableOverrides)
             .ToListAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Sell_Hotel_ChecksOutItsGuestsOnly()
+    {
+        var hotel = Faker.WorldObject(itemName: "test_hotel", className: BuildingClassType.Hotel, state: WorldObjectState.Open, worldFlatId: 42);
+        var player = Faker.Player(world: Faker.World(objects: [hotel]));
+        var otherHotelGuest = Faker.HotelGuest(hotelId: 43);
+        player.HotelGuests.AddRange([Faker.HotelGuest(hotelId: 42), Faker.HotelGuest(hotelId: 42), otherHotelGuest]);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var response = await new Sell(Context).HandlePacket(new SellRequest { Building = new SellBuildingRequest { Id = 42 } }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        Context.ChangeTracker.Clear();
+        var guests = await Context.Set<Player>().Where(x => x.Id == player.Id).SelectMany(x => x.HotelGuests).ToListAsync(TestContext.Current.CancellationToken);
+        guests.Should().ContainSingle().Which.Id.Should().Be(otherHotelGuest.Id);
     }
 }

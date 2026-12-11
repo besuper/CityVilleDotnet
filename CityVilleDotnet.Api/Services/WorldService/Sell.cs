@@ -26,6 +26,7 @@ internal sealed class Sell(CityVilleDbContext context) : AmfService<SellRequest>
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.Slots)
             .Include(x => x.InventoryItems)
+            .Include(x => x.HotelGuests.Where(g => g.HotelId == request.Building.Id))
             .Include(x => x.GlobalTableOverrides)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
@@ -40,6 +41,11 @@ internal sealed class Sell(CityVilleDbContext context) : AmfService<SellRequest>
         if (gameItem is null) throw new Exception($"Can't find item with name {obj.ItemName}");
 
         world.RemoveBuilding(obj);
+
+        if (obj.IsHotel())
+        {
+            user.CheckOutHotel(world.Type, obj);
+        }
         user.RemoveObjectTableOverrides(obj.WorldFlatId);
 
         if (obj.FranchiseLocation is not null && obj.ItemOwner is not null)

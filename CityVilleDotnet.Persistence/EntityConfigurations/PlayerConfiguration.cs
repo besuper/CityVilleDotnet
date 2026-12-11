@@ -68,5 +68,9 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
             .WithOne()
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.HotelGuests)
+            .WithOne()
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

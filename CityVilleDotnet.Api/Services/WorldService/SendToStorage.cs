@@ -23,8 +23,12 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x!.Objects)
             .ThenInclude(x => x.MechanicCounters)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x!.Objects)
+            .ThenInclude(x => x.CustomerSources)
             .Include(x => x.InventoryItems)
             .ThenInclude(x => x.StoredObject)
+            .Include(x => x.HotelGuests.Where(g => g.HotelId == request.Building.Id))
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
         
@@ -38,6 +42,11 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
         player.AddItem(obj.GetItemName(), 1, storageRequest.Key, isStackable ? null : obj);
 
         world.RemoveBuilding(obj);
+
+        if (obj.IsHotel())
+        {
+            player.CheckOutHotel(world.Type, obj);
+        }
 
         if (isStackable)
         {

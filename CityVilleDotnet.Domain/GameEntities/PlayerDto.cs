@@ -81,7 +81,9 @@ public class PlayerDto
 
     [JsonPropertyName("sublicenses")] public Dictionary<string, string> SubLicenses { get; set; } = [];
 
-    [JsonPropertyName("Orders")] public Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, OrderDto>>>> Orders { get; set; } = [];
+    [JsonPropertyName("Orders")] public Dictionary<string, object> Orders { get; set; } = [];
+
+    [JsonPropertyName("UGCMap")] public Dictionary<string, object> UgcMap { get; set; } = [];
 
     [JsonPropertyName("rollCounter")] public int RollCounter { get; set; } = 0;
     [JsonPropertyName("rollCounterMap")] public Dictionary<string, int> RollCounterMap { get; set; } = [];

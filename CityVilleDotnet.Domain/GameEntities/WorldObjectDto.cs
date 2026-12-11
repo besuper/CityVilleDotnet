@@ -213,7 +213,8 @@ public static class WorldObjectDtoMapper
                 {
                     Customers = model.Visits ?? 0,
                     // BaseSupplyMechanic::getCustomerCapacity
-                    CustomersReq = item?.CustomerCapacity ?? item?.CommodityRequired ?? 0
+                    CustomersReq = item?.CustomerCapacity ?? item?.CommodityRequired ?? 0,
+                    CustomerSources = model.CustomerSources.Count > 0 ? model.CustomerSources.ToDictionary(x => x.Source, x => x.Count) : null
                 }
                 : null;
         }

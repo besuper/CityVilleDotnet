@@ -51,6 +51,7 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
                 coins = settings.FriendHelpDefaultCoinReward;
                 break;
             case "businessSendTour":
+            case "hotelCheckIn":
                 reputation = settings.FriendVisitBusinessRepGain;
                 coins = settings.FriendHelpDefaultCoinReward;
                 break;
@@ -96,6 +97,7 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
             "residenceCollectRent" => ["harvestNeighborResidenceByName", "harvestNeighborResidenceByRegEx"],
             "plotHarvest" or "shipHarvest" => ["harvestNeighborPlotByName"],
             "businessSendTour" => ["sendTourNeighborBusinessByName", "sendTourNeighborBusinessByRegEx"],
+            "hotelCheckIn" => ["hotelCheckIn"],
             _ => []
         };
 

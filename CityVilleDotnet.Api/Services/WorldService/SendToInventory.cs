@@ -26,6 +26,7 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
             .ThenInclude(x => x!.Objects)
             .ThenInclude(x => x.Slots)
             .Include(x => x.InventoryItems)
+            .Include(x => x.HotelGuests.Where(g => g.HotelId == request.Building.Id))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
         
         var world = player.GetWorld();
@@ -47,6 +48,11 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
         player.AddItem(itemName);
 
         world.RemoveBuilding(obj);
+
+        if (obj.IsHotel())
+        {
+            player.CheckOutHotel(world.Type, obj);
+        }
         context.Set<WorldObject>().Remove(obj);
 
         world.CalculatePopulation();

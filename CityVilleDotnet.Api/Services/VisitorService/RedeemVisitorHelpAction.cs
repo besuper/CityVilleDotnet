@@ -107,6 +107,10 @@ public sealed class RedeemVisitorHelpAction(CityVilleDbContext context, ILogger<
                 player.RollPreySpawns(world, businessItem, experiments);
                 obj.CountBusinessUpgradeAction(businessItem, player.Level);
             }
+            else if (!obj.IsHotel())
+            {
+                // no visitReplayAction mechanic
+            }
             else
             {
                 logger.LogError("Not supported help type {RequestAction}", action);

@@ -12,6 +12,7 @@ internal sealed class ProcessVisitsBatch(CityVilleDbContext context, ILogger<Pro
     {
         // TODO: Add offline simulation
         var visits = new Dictionary<int, int>();
+        var npcBreakDowns = new Dictionary<int, Dictionary<string, int>>();
 
         foreach (var (key, value) in request.Content)
         {
@@ -27,6 +28,20 @@ internal sealed class ProcessVisitsBatch(CityVilleDbContext context, ILogger<Pro
 
                 if (!visits.TryAdd(id, count))
                     visits[id] += count;
+
+                if (dict.TryGetValue("npcBreakDown", out var breakDown) && breakDown is ASObject sources)
+                {
+                    if (!npcBreakDowns.TryGetValue(id, out var npcBreakDown))
+                    {
+                        npcBreakDown = [];
+                        npcBreakDowns[id] = npcBreakDown;
+                    }
+
+                    foreach (var (source, npcCount) in sources)
+                    {
+                        npcBreakDown[source] = npcBreakDown.GetValueOrDefault(source) + Convert.ToInt32(npcCount);
+                    }
+                }
             }
         }
 
@@ -37,6 +52,9 @@ internal sealed class ProcessVisitsBatch(CityVilleDbContext context, ILogger<Pro
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x!.Objects.Where(w => ids.Contains(w.WorldFlatId) || ids.Contains(w.TempId)))
             .ThenInclude(x => x.SupplyResources)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x!.Objects.Where(w => ids.Contains(w.WorldFlatId) || ids.Contains(w.TempId)))
+            .ThenInclude(x => x.CustomerSources)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var world = player.GetWorld();
@@ -52,6 +70,10 @@ internal sealed class ProcessVisitsBatch(CityVilleDbContext context, ILogger<Pro
             if (!obj.UpdateVisits(visits[id]))
             {
                 logger.LogWarning("Visits refused for player {PlayerId} on building {ObjectId} (flat id {FlatId}) {ItemName} {ClassName} {State}", playerId, obj.Id, id, obj.ItemName, obj.ClassName, obj.State);
+            }
+            else if (npcBreakDowns.TryGetValue(id, out var npcBreakDown))
+            {
+                obj.TrackCustomerSources(npcBreakDown);
             }
         }
 

@@ -9,5 +9,7 @@ public enum OrderType
     [Description("order_lot")]
     Lot = 1,
     [Description("order_visitor_help")]
-    VisitorHelp = 2
+    VisitorHelp = 2,
+    [Description("order_hotel")]
+    Hotel = 3
 }

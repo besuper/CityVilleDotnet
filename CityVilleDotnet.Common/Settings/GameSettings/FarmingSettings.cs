@@ -91,6 +91,7 @@ public class FarmingSettings
     [XmlAttribute("coinsForCash")] public int CoinsForCash { get; set; } = 1000;
     [XmlAttribute("wishlistSize")] public int WishlistSize { get; set; } = 5;
     [XmlAttribute("maxVisitingEnergy")] public int MaxVisitingEnergy { get; set; } = 5;
+    [XmlAttribute("HotelGuestAmount")] public int HotelGuestAmount { get; set; } = 50;
     [XmlAnyAttribute] public XmlAttribute[]? OtherAttributes { get; set; }
 
     public int GetCityAtNightUnlockPrice(int variant)
@@ -98,6 +99,16 @@ public class FarmingSettings
         var value = OtherAttributes?.FirstOrDefault(x => x.Name == $"cityAtNightUnlockPrice_{variant}")?.Value;
 
         return int.TryParse(value, out var price) ? price : 90;
+    }
+
+    public int GetNpcMultiplier(string source, string destinationType)
+    {
+        return Math.Max(GetIntAttribute($"NPCMultipliers_{source}_{destinationType}"), Math.Max(GetIntAttribute($"NPCMultipliers_any_{destinationType}"), GetIntAttribute($"NPCMultipliers_{source}_any")));
+    }
+
+    private int GetIntAttribute(string name, int defaultValue = 1)
+    {
+        return int.TryParse(OtherAttributes?.FirstOrDefault(x => x.Name == name)?.Value, out var value) ? value : defaultValue;
     }
 
     public int GetZooDonationNpcPrice(string enclosureItemName)

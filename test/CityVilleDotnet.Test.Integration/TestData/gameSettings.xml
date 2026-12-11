@@ -18,7 +18,8 @@
              instantReadyCropCostConstant3="0.25" instantReadyResidenceCostConstant5="2.0"
              witherMultiplier="3.0" witherRefundMultiplier="0.5" businessUpgradesRequiredLevel="15"
              boostGrowMultiplier="0.1" boostGrowInstantHourLimit="1" dailyCollectCycleTimeSeconds="86400"
-             highestLevel="5" />
+             highestLevel="5"
+             HotelGuestAmount="4" NPCMultipliers_residence_hotel="3" NPCMultipliers_harvest_ship_any="2" />
 
     <citysim>
         <populations>
@@ -1698,6 +1699,28 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_hotel" type="hotel" className="Hotel" buyable="false">
+            <commodityReq>100</commodityReq>
+            <guestFillCost>10</guestFillCost>
+            <maxFloors>2</maxFloors>
+            <floors>
+                <floor id="0" roomCount="3" upgradeCost="0" upgradeCash="20" guestUpgradeBonus="30" randomModifier="test_hotel_floor0"/>
+                <floor id="1" roomCount="3" upgradeCost="0" upgradeCash="0" guestUpgradeBonus="10"/>
+                <floor id="2" roomCount="3" upgradeCost="500" upgradeCash="0" guestUpgradeBonus="20" randomModifier="test_hotel_floor2"/>
+            </floors>
+            <randomModifiers name="test_hotel_floor0">
+                <modifier type="coin" tableName="test_hotel_vip_gift"/>
+            </randomModifiers>
+            <randomModifiers name="test_hotel_floor2">
+                <modifier type="coin" tableName="test_hotel_gift"/>
+            </randomModifiers>
+            <mechanics>
+                <gameEventMechanics gameMode="NPCEnterAction">
+                    <mechanic type="harvestState" trackCustomerSources="true" className="MerchantCustomerMechanic" priority="1"/>
+                </gameEventMechanics>
+            </mechanics>
+            <gates/>
+        </item>
     </items>
 
     <mechanicPacks>
@@ -1892,6 +1915,16 @@
         <randomModifierTable type="mixed" name="test_vip_plane_first">
             <roll percent="100">
                 <not_spawnable type="coupon" name="test_vip_coupon_a"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_hotel_gift">
+            <roll percent="100">
+                <coin amount="77"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_hotel_vip_gift">
+            <roll percent="100">
+                <coin amount="300"/>
             </roll>
         </randomModifierTable>
     </randomModifierTables>

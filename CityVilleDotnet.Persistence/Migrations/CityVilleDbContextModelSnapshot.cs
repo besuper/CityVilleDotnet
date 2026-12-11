@@ -16,13 +16,13 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209195823_AddCorporationLevel";
+    public override string LastMigrationId => "20261210201122_AddHotelGuests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -471,6 +471,56 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("GlobalTableOverride");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HotelGuest", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("Floor")
+                    .HasColumnType("int");
+
+                b.Property<int>("GotGift")
+                    .HasColumnType("int");
+
+                b.Property<int>("GuestSnuid")
+                    .HasColumnType("int");
+
+                b.Property<int>("HotelId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.PrimitiveCollection<string>("Reported")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<long>("Timestamp")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("UgcId")
+                    .HasColumnType("int");
+
+                b.Property<int>("VipStatus")
+                    .HasColumnType("int");
+
+                b.Property<int>("World")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("HotelGuest");
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.IncentivizedExpansion", b =>
             {
                 var id = b.Property<int>("Id")
@@ -856,6 +906,9 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(32)
                     .HasColumnType("nvarchar(32)");
+
+                b.Property<int>("VisitedWorldType")
+                    .HasColumnType("int");
 
                 b.Property<bool>("WeatherEffectDisabled")
                     .HasColumnType("bit");
@@ -1622,6 +1675,32 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WorldObject");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.WorldObjectCustomerSource", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("Count")
+                    .HasColumnType("int");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("WorldObjectId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorldObjectId");
+
+                b.ToTable("WorldObjectCustomerSource");
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.WorldObjectMechanicCounter", b =>
             {
                 var id = b.Property<int>("Id")
@@ -2001,6 +2080,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HotelGuest", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("HotelGuests")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.IncentivizedExpansion", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.World", null)
@@ -2232,6 +2320,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("FranchiseLocation");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.WorldObjectCustomerSource", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.WorldObject", null)
+                    .WithMany("CustomerSources")
+                    .HasForeignKey("WorldObjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.WorldObjectMechanicCounter", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.WorldObject", null)
@@ -2358,6 +2455,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("GlobalTableOverrides");
 
+                b.Navigation("HotelGuests");
+
                 b.Navigation("InventoryItems");
 
                 b.Navigation("Licenses");
@@ -2420,6 +2519,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.WorldObject", b =>
             {
                 b.Navigation("CrewMembers");
+
+                b.Navigation("CustomerSources");
 
                 b.Navigation("MechanicCounters");
 

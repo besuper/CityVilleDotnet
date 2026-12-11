@@ -121,6 +121,9 @@ public class GameItem
 
     [XmlElement("commodityReq")] public int? CommodityRequired { get; set; }
     [XmlElement("customerCapacity")] public int? CustomerCapacity { get; set; }
+    [XmlElement("guestFillCost")] public int? GuestFillCost { get; set; }
+    [XmlElement("maxFloors")] public int? MaxFloors { get; set; }
+    [XmlArray("floors"), XmlArrayItem("floor")] public List<HotelFloorItem> HotelFloors { get; set; } = [];
     [XmlElement("numberOfStages")] public int? NumberOfStages { get; set; }
     [XmlElement("energyCostPerBuild")] public int? EnergyCostPerBuild { get; set; }
     [XmlElement("energyRewards")] public int? EnergyRewards { get; set; }
@@ -351,6 +354,21 @@ public class GameItem
         return MasteryItems.Count > 0;
     }
 
+    public HotelFloorItem? GetHotelFloor(int floorId)
+    {
+        return floorId >= 0 && floorId <= (MaxFloors ?? 0) ? HotelFloors.ElementAtOrDefault(floorId) : null;
+    }
+
+    public int GetDefaultHotelFloorId()
+    {
+        return HotelFloors.LastOrDefault(x => x.UpgradeCost == 0 && x.UpgradeCash == 0)?.Id ?? 1;
+    }
+
+    public int GetHotelCustomersReq()
+    {
+        return CustomerCapacity ?? CommodityRequired ?? 0;
+    }
+
     public MechanicItem? GetObjectStorageMechanic()
     {
         return StorageUnit is null || ThemeParkStorage is not null ? null : Mechanics?.GetMechanicByGameMode("GMMechanicStore")?.GetMechanicItemByType("slots");
@@ -437,6 +455,11 @@ public class GameItem
         var duration = (int)(GetGameEventMechanic("supplyState")?.Duration ?? 0);
 
         return duration > 0 ? duration : HarvestLoopConfig?.TimerDuration ?? 0;
+    }
+
+    public bool TracksCustomerSources()
+    {
+        return Mechanics?.GetMechanicByGameMode("NPCEnterAction")?.GetMechanicItemByType("harvestState")?.TrackCustomerSources == true;
     }
 
     public bool IsCustomerSupplyState()
@@ -576,6 +599,17 @@ public class ThemeParkStorageContainer
 
         return slot.Item;
     }
+}
+
+[Serializable]
+public class HotelFloorItem
+{
+    [XmlAttribute("id")] public int Id { get; set; }
+    [XmlAttribute("roomCount")] public int RoomCount { get; set; }
+    [XmlAttribute("upgradeCost")] public int UpgradeCost { get; set; }
+    [XmlAttribute("upgradeCash")] public int UpgradeCash { get; set; }
+    [XmlAttribute("guestUpgradeBonus")] public int GuestUpgradeBonus { get; set; }
+    [XmlAttribute("randomModifier")] public string? RandomModifier { get; set; }
 }
 
 [Serializable]
@@ -982,6 +1016,7 @@ public class MechanicItem
     [XmlAttribute("validate")] public string? Validate { get; set; }
     [XmlAttribute("duration")] public double Duration { get; set; }
     [XmlAttribute("upgradeActionMechanic")] public bool UpgradeActionMechanic { get; set; }
+    [XmlAttribute("trackCustomerSources")] public bool TrackCustomerSources { get; set; }
     [XmlAttribute("mysteryBusinessReq")] public int MysteryBusinessReq { get; set; }
     [XmlAttribute("countSelf")] public bool CountSelf { get; set; }
     [XmlAttribute("previousState")] public string? PreviousState { get; set; }

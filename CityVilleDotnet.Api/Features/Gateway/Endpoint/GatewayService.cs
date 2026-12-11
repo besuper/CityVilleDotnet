@@ -138,6 +138,12 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
                         upperClassName = ResolveMechanicHandler(mechanicType);
                     }
 
+                    if (packageName == "GameMechanicService" && upperClassName == "PerformNeighborMechanicAction")
+                    {
+                        packageName = "NeighborAction";
+                        upperClassName = ((string)parameters[1]).Pascalize();
+                    }
+
                     handler = $"{packageName}.{upperClassName}";
 
                     context.ChangeTracker.Clear();

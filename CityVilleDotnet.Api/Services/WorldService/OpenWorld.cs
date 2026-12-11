@@ -28,6 +28,9 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
             .ThenInclude(o => o.MechanicCounters)
             .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
             .ThenInclude(w => w.Objects)
+            .ThenInclude(o => o.CustomerSources)
+            .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
+            .ThenInclude(w => w.Objects)
             .ThenInclude(o => o.StorageItems)
             .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
             .ThenInclude(w => w.Objects)
@@ -51,6 +54,7 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
             .Include(x => x.CraftingParts)
             .Include(x => x.Tickets)
             .Include(x => x.Coupons)
+            .Include(x => x.HotelGuests)
             .FirstOrDefaultAsync(x => x.Snuid == request.OwnerId, cancellationToken);
 
         if (playerToLoad is null)
@@ -106,6 +110,14 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
 
             await context.SaveChangesAsync(cancellationToken);
         }
+        else
+        {
+            var visitor = await context.Set<Player>().FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Unable to find player");
+
+            visitor.VisitWorld(request.WorldType);
+
+            await context.SaveChangesAsync(cancellationToken);
+        }
 
         response!["franchises"] = new List<object>();
         response["citySim"] = AmfConverter.Convert(dtoUser.UserInfo.World!.CitySim);
@@ -113,8 +125,8 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
         response["visitDeltas"] = new ASObject();
         response["firstTimeLoaded"] = firstTimeLoaded;
         response["crews"] = null;
-        response["ugc"] = null;
-        response["orders"] = new List<object>();
+        response["ugc"] = AmfConverter.Convert(playerToLoad.ToUgcMapDto());
+        response["orders"] = AmfConverter.Convert(playerToLoad.ToHotelOrdersDto(request.WorldType));
 
         return new CityVilleResponse().Data(response);
     }

@@ -45,7 +45,7 @@ public partial class World
 
     private IEnumerable<WorldObject> GetHotels()
     {
-        return Objects.Where(x => x.StoredInId is null && x.ClassName == BuildingClassType.Hotel);
+        return Objects.Where(x => x.StoredInId is null && x.IsHotel());
     }
 
     // GameObject::centerPosition

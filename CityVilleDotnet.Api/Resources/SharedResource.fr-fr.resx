@@ -647,6 +647,18 @@
     <data name="WallCrewJoined" xml:space="preserve">
         <value>Tu as rejoint l'équipe de {0} !</value>
     </data>
+    <data name="WallHotelVipText" xml:space="preserve">
+        <value>{0} demande le statut VIP dans ton {1}.</value>
+    </data>
+    <data name="WallHotelVipSentText" xml:space="preserve">
+        <value>Tu as demandé le statut VIP à {0} dans son {1}.</value>
+    </data>
+    <data name="WallGrantVip" xml:space="preserve">
+        <value>Accorder le VIP</value>
+    </data>
+    <data name="WallHotelVipGranted" xml:space="preserve">
+        <value>{0} est maintenant VIP dans ton hôtel !</value>
+    </data>
     <data name="SettingsFlashPlayer" xml:space="preserve">
         <value>Lecteur Flash par défaut</value>
     </data>
