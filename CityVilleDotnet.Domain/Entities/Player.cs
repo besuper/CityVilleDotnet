@@ -293,7 +293,8 @@ public partial class Player
     {
         var keys = gate.Keys.Where(x => x is not null).Select(x => x!).ToList();
         var totalAmount = keys.Sum(x => x.Amount);
-        var currentAmount = keys.Sum(x => obj.GetStatusGateKeyValue(x.Name));
+        var corpBusinessCount = keys.Any(x => x.Name == "corpBusinessCount") ? CountCorporationBusinesses(obj) : 0;
+        var currentAmount = keys.Sum(x => x.Name == "corpBusinessCount" ? (obj.BoughtBusinessCount ?? 0) + corpBusinessCount : obj.GetStatusGateKeyValue(x.Name));
 
         // WorldObjectStatusGate::computeTotalCost
         if (gate.CashCost > 0 && totalAmount > 0 && currentAmount < totalAmount)
@@ -304,7 +305,14 @@ public partial class Player
 
         foreach (var key in keys)
         {
-            obj.CompleteStatusGateKey(key.Name, key.Amount);
+            if (key.Name == "corpBusinessCount")
+            {
+                obj.CompleteCorpBusinessCount(key.Amount, corpBusinessCount);
+            }
+            else
+            {
+                obj.CompleteStatusGateKey(key.Name, key.Amount);
+            }
         }
     }
 

@@ -56,6 +56,9 @@ public class WorldObjectDto
     public int UpgradeActionCount2 { get; set; }
 
     [JsonPropertyName("upgradeItemName")] public string? UpgradeItemName { get; set; }
+    [JsonPropertyName("boughtBusinessCount")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? BoughtBusinessCount { get; set; }
 
     [JsonPropertyName("neverOpened")] public bool NeverOpened { get; set; }
 
@@ -121,6 +124,7 @@ public static class WorldObjectDtoMapper
             UpgradeActionCount = model.UpgradeActionCount ?? 0, // This is for Business
             UpgradeActionCount2 = model.UpgradeActionCount2 ?? 0, // This is for DockHouse and TrainStation
             UpgradeItemName = model.UpgradeItemName,
+            BoughtBusinessCount = model.BoughtBusinessCount,
             ItemOwner = model.ItemOwner,
             FranchiseInfo = model.FranchiseLocation is not null
                 ? new FranchiseInfoDto

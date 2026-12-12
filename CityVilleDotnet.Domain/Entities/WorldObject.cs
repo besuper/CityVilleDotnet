@@ -829,6 +829,7 @@ public partial class WorldObject
         UpgradeItemName = null;
         UpgradeActionCount = 0;
         UpgradeActionCount2 = 0;
+        BoughtBusinessCount = null;
 
         if (ClassName == BuildingClassType.Municipal && item.Behavior == "upgradable")
         {

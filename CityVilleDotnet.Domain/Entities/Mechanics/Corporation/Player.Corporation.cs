@@ -7,6 +7,13 @@ public partial class Player
 {
     public int CorporationLevel { get; private set; }
 
+    private int CountCorporationBusinesses(WorldObject corporation)
+    {
+        var corporationType = GameSettingsManager.Instance.GetItem(corporation.ItemName)?.CorporationType ?? throw new Exception($"{corporation.ItemName} is not a corporation");
+
+        return GetWorld().CountBuildingByNames(GameSettingsManager.Instance.GetCorporationBusinessNames(corporationType));
+    }
+
     // CorporationManager::onAddCorporation
     public void OnAddCorporation(GameItem corporationItem)
     {

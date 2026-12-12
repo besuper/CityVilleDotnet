@@ -6,11 +6,12 @@ namespace CityVilleDotnet.Common.Settings.GameSettings;
 public class CorporationSetting
 {
     [XmlAttribute("name")] public required string Name { get; set; }
-    [XmlElement("profitTableNames")] public CorporationProfitTables? ProfitTables { get; set; }
+    [XmlElement("profitTableNames")] public CorporationNames? ProfitTables { get; set; }
+    [XmlElement("businessNames")] public CorporationNames? BusinessNames { get; set; }
 }
 
 [Serializable]
-public class CorporationProfitTables
+public class CorporationNames
 {
     [XmlAttribute("names")] public string? Names { get; set; }
 }

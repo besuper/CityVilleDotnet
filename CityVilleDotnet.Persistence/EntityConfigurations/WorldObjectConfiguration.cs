@@ -24,6 +24,7 @@ public class WorldObjectConfiguration : IEntityTypeConfiguration<WorldObject>
         builder.Property(x => x.AppliedCoupon).IsRequired(false).HasMaxLength(64);
         builder.Property(x => x.UniversityLogo).IsRequired(false).HasMaxLength(64);
         builder.Property(x => x.ItemOwner).IsRequired(false).HasMaxLength(32);
+        builder.Property(x => x.BoughtBusinessCount).IsSparse();
 
         builder.HasIndex(x => new { x.Id, x.WorldFlatId }).IsUnique();
         builder.HasIndex(x => x.WorldFlatId);

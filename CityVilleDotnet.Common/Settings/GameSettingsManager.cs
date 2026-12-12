@@ -570,6 +570,16 @@ public class GameSettingsManager
         return _corporations.GetValueOrDefault(corporationType)?.ProfitTables?.Names?.Split(',').ToList() ?? [];
     }
 
+    public List<string> GetCorporationBusinessNames(string corporationType)
+    {
+        return _corporations.GetValueOrDefault(corporationType)?.BusinessNames?.Names?.Split(',').ToList() ?? [];
+    }
+
+    public List<string> GetAllCorporationBusinessNames()
+    {
+        return _corporations.Keys.SelectMany(GetCorporationBusinessNames).ToList();
+    }
+
     public bool IsValidatorSatisfied(string? validatorName, int playerLevel)
     {
         if (!_isInitialized)

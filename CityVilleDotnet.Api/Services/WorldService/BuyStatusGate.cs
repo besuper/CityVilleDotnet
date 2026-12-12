@@ -13,10 +13,12 @@ internal sealed class BuyStatusGate(CityVilleDbContext context) : AmfService<Buy
 {
     public override async Task<ASObject> HandlePacket(BuyStatusGateRequest request, Guid playerId, CancellationToken cancellationToken)
     {
+        var corporationBusinessNames = GameSettingsManager.Instance.GetAllCorporationBusinessNames();
+
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id))
+            .ThenInclude(x => x.Objects.Where(o => o.TempId == request.Building.Id || o.WorldFlatId == request.Building.Id || corporationBusinessNames.Contains(o.ItemName)))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null) throw new Exception("Player not found");
