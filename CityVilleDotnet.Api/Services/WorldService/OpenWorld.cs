@@ -1,5 +1,6 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Common.GameWorlds;
+using CityVilleDotnet.Api.Pages;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.EnumExtensions;
 using CityVilleDotnet.Domain.Enums;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CityVilleDotnet.Api.Services.WorldService;
 
-public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : AmfService<OpenWorldRequest>
+public class OpenWorld(CityVilleDbContext context, IConfiguration configuration, ILogger<OpenWorld> logger) : AmfService<OpenWorldRequest>
 {
     public override async Task<ASObject> HandlePacket(OpenWorldRequest request, Guid playerId, CancellationToken cancellationToken)
     {
@@ -105,7 +106,10 @@ public class OpenWorld(CityVilleDbContext context, ILogger<OpenWorld> logger) : 
                 throw new Exception("Unable to find player");
 
             trackedPlayer.SwitchWorld(request.WorldType);
-            trackedPlayer.SpawnEligibleQuests();
+
+            var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
+
+            trackedPlayer.SpawnEligibleQuests(experiments);
             
             trackedPlayer.HandleQuestsProgress("travel", itemName: request.WorldType.ToDescriptionString());
 

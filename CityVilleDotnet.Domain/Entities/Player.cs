@@ -1478,4 +1478,24 @@ public partial class Player
     {
         VisitedWorldType = worldType;
     }
+
+    private bool IsValidatorValid(string validatorName, IReadOnlyDictionary<string, int> experiments, DateTimeOffset now)
+    {
+        return GameSettingsManager.Instance.GetValidator(validatorName)?.IsValid(f => IsValidateFuncValid(f, experiments, now)) == true;
+    }
+
+    private bool IsValidateFuncValid(ValidateFunc func, IReadOnlyDictionary<string, int> experiments, DateTimeOffset now)
+    {
+        var variant = func.Experiment is null ? 0 : experiments.GetValueOrDefault(func.Experiment);
+
+        return func.Name switch
+        {
+            "playerRequiredLevel" => Level >= func.Level,
+            "isVariantGreaterThan" => variant > func.Variant,
+            "isVariantLessThan" => (variant != 0 || func.DiscardZero) && variant < func.Variant,
+            "isInSimpleExperiment" => variant == 1,
+            "isNotSunset" => GameSettingsManager.Instance.GetSunset(func.ForTheme ?? string.Empty) is not { } sunset || !sunset.IsSunset(now),
+            _ => false
+        };
+    }
 }

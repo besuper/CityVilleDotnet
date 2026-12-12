@@ -235,6 +235,7 @@ var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 ServerUtils.CheckRequiredFiles(logger);
 
 GameSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService<ILogger<GameSettingsManager>>());
+GameSettingsManager.Instance.ApplySunsetOverrides(app.Configuration["runtimeVars:SUNSET_OVERRIDES"]);
 QuestSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService<ILogger<QuestSettingsManager>>());
 
 await SamanthaSeeder.SeedAsync(app.Services);

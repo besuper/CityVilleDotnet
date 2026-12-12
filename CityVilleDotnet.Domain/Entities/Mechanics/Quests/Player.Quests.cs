@@ -1,6 +1,7 @@
 ﻿using CityVilleDotnet.Common.Global;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Settings.QuestSettings;
+using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Domain.EnumExtensions;
 using Microsoft.Extensions.Logging;
@@ -628,18 +629,19 @@ public partial class Player
         return removed;
     }
 
-    public void SpawnEligibleQuests()
+    public void SpawnEligibleQuests(Dictionary<string, int> experiments)
     {
         if (IsNew) return;
 
         var worldId = LastPlayedWorldType.ToDescriptionString();
         var population = GetWorld().GetCurrentPopulation();
+        var now = ServerUtils.TimeProvider.GetUtcNow();
 
         foreach (var item in QuestSettingsManager.Instance.GetAllQuests())
         {
             if (item.SpawnsFrom != "noparent") continue;
             if (item.Visible != "true" && !QuestSettingsManager.HiddenSpawnableQuests.Contains(item.Name)) continue;
-            if (!string.IsNullOrEmpty(item.Validate)) continue;
+            if (!string.IsNullOrEmpty(item.Validate) && !IsValidatorValid(item.Validate, experiments, now)) continue;
             if (item.Experiments is { Count: > 0 }) continue;
             if (item.RequiredLevel is not null && Level < item.RequiredLevel) continue;
             if (item.RequiredPopulation is not null && population < item.RequiredPopulation) continue;

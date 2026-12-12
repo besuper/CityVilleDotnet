@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using System.Text.Json.Nodes;
 using System.Xml.Serialization;
 using CityVilleDotnet.Common.Global;
 using CityVilleDotnet.Common.Settings.GameSettings;
@@ -557,6 +558,18 @@ public class GameSettingsManager
     public SunsetSetting? GetSunset(string theme)
     {
         return _sunsets.GetValueOrDefault(theme);
+    }
+
+    public void ApplySunsetOverrides(string? json)
+    {
+        if (string.IsNullOrEmpty(json) || JsonNode.Parse(json) is not JsonObject overrides) return;
+
+        foreach (var (theme, dates) in overrides)
+        {
+            if (dates?["startDate"] is null || dates["endDate"] is not { } endDate) continue;
+
+            _sunsets[theme] = new SunsetSetting { Theme = theme, EndDate = endDate.GetValue<string>() };
+        }
     }
 
     public TicketSetting? GetTicket(string theme)

@@ -61,7 +61,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             world.CleanTempIDs();
         }
 
-        trackedUser.SpawnEligibleQuests();
+        trackedUser.SpawnEligibleQuests(experiments);
         trackedUser.GrantEligibleItems(experiments, ownedItemNames);
 
         await context.SaveChangesAsync(cancellationToken);
