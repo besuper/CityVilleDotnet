@@ -1,5 +1,6 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Domain.Entities;
+using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
 using FluorineFx;
@@ -16,6 +17,10 @@ public class BuyLootTableRoll(CityVilleDbContext context) : AmfService<BuyLootTa
             .Include(x => x.InventoryItems)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.Collections)
+            .ThenInclude(x => x.Items)
+            .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects.Where(o => o.EnergyModifier > 0))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         foreach (var consumed in player.BuyLootTableRoll(request.LootTableName))

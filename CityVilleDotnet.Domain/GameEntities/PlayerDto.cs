@@ -42,6 +42,7 @@ public class PlayerDto
     [JsonPropertyName("xp")] public int Xp { get; set; } = 0;
     [JsonPropertyName("lightLevel")] public int LightLevel { get; set; } = 0;
     [JsonPropertyName("paidEnergy")] public int PaidEnergy { get; set; } = 0;
+    [JsonPropertyName("energyDeltaLogs")] public EmptyDto EnergyDeltaLogs { get; set; } = new();
 
     [JsonPropertyName("m_energyModifiers")]
     public Dictionary<string, int> EnergyModifiers { get; set; } = new();

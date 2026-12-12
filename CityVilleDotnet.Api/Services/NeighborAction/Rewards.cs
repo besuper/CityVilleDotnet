@@ -18,6 +18,7 @@ internal sealed class Rewards(CityVilleDbContext context) : AmfService<RewardsRe
         var visitor = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects.Where(o => o.EnergyModifier > 0))
             .Include(x => x.InventoryItems)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)

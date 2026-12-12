@@ -13,9 +13,11 @@ using CityVilleDotnet.Api.Services.QuestService;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Settings;
+using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CityVilleDotnet.Api.Features.Gateway.Endpoint;
 
@@ -189,6 +191,8 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
                 logger.LogInformation("Handled request from {player} for {FunctionName} ({Handler}) sequence {Sequence} in {ElapsedMs} ms", playerId, functionName, handler, sequence, (int)Stopwatch.GetElapsedTime(startTime).TotalMilliseconds);
 
+                await DebugEnergyDeltasAsync(item, playerId, handler, sequence, ct);
+
                 responses.Add(response);
             }
 
@@ -196,6 +200,24 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
             await WriteAmfResponseAsync(responseUri, targetUri, emsg, ct);
         }
+    }
+    
+    private async Task DebugEnergyDeltasAsync(ASObject item, Guid playerId, string handler, object sequence, CancellationToken ct)
+    {
+        if (!item.TryGetValue("meta", out var meta) || meta is not ASObject metaObject || !metaObject.TryGetValue("energyDeltas", out var energyDeltas) || energyDeltas is not object[] { Length: > 0 } deltas)
+        {
+            return;
+        }
+
+        var clientDeltas = deltas.OfType<ASObject>().Select(d => $"{d["delta"]} {string.Join('/', (d["tracking"] as object[] ?? []).OfType<string>().Where(t => t.Length > 0))}");
+
+        var server = await context.Set<Player>()
+            .Where(p => p.Id == playerId)
+            .Select(p => new { p.Energy, p.TimeBeforeNextEnergy })
+            .FirstOrDefaultAsync(ct);
+
+        logger.LogInformation("Energy deltas from {player} with {Handler} sequence {Sequence}: client [{ClientDeltas}] server stored {Energy} timeBeforeNextEnergy {TimeBeforeNextEnergy}",
+            playerId, handler, sequence, string.Join(", ", clientDeltas), server?.Energy, server?.TimeBeforeNextEnergy);
     }
 
     private async Task WriteAmfResponseAsync(string responseUri, string targetUri, ASObject emsg, CancellationToken ct)
