@@ -588,6 +588,9 @@
         <item name="test_gate_material_coin" type="tool" buyable="true">
             <cost>50</cost>
         </item>
+        <item name="test_mystery_buy_cost" type="decoration" buyable="false">
+            <cash>5</cash>
+        </item>
         <item name="test_energy_gift" type="energy" consumable="true">
             <energyRewards>3</energyRewards>
         </item>
@@ -2001,6 +2004,12 @@
         </lootTable>
         <lootTable name="test_mystery_upgrade_2">
             <lootItem handler="returnItemName" itemName="test_mystery_c" weight="100"/>
+        </lootTable>
+        <lootTable name="test_mystery_buy" baseItemForCost="test_mystery_buy_cost">
+            <lootItem handler="addLootToInventory" itemName="test_mystery_loot" amount="2" weight="100"/>
+        </lootTable>
+        <lootTable name="test_mystery_buy_unsupported" baseItemForCost="test_mystery_buy_cost">
+            <lootItem handler="returnItemName" itemName="test_mystery_loot" weight="100"/>
         </lootTable>
     </lootTables>
 

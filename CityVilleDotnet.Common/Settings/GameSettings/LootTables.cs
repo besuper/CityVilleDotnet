@@ -14,6 +14,8 @@ public class LootTable
 {
     [XmlAttribute("name")] public required string Name { get; set; }
 
+    [XmlAttribute("baseItemForCost")] public string? BaseItemForCost { get; set; }
+
     [XmlIgnore] public int TotalWeight { get; set; }
 
     [XmlAttribute("totalWeight")]
@@ -26,7 +28,9 @@ public class LootTable
     [XmlElement("lootItem")] public required List<LootItem> Items { get; set; }
 
     // From LootTablesManager::rollForLoot
-    public string GetItemNameForRoll(int roll)
+    public string GetItemNameForRoll(int roll) => GetItemForRoll(roll).ItemName;
+
+    public LootItem GetItemForRoll(int roll)
     {
         var weightedRoll = (int)Math.Floor(roll / 1000.0 * (TotalWeight > 0 ? TotalWeight : 100));
         var cumulative = 0;
@@ -34,12 +38,12 @@ public class LootTable
         foreach (var item in Items)
         {
             if (weightedRoll <= item.Weight + cumulative)
-                return item.ItemName;
+                return item;
 
             cumulative += item.Weight;
         }
 
-        return Items[^1].ItemName;
+        return Items[^1];
     }
 
     public string RollItemName()
@@ -64,7 +68,11 @@ public class LootTable
 public class LootItem
 {
 
+    [XmlAttribute("handler")] public string? Handler { get; set; }
+
     [XmlAttribute("itemName")] public required string ItemName { get; set; }
+
+    [XmlAttribute("amount")] public int Amount { get; set; } = 1;
 
     [XmlIgnore] public int Weight { get; set; }
 

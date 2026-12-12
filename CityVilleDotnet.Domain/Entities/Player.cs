@@ -887,6 +887,29 @@ public partial class Player
         return upgradeItemName;
     }
 
+    public void BuyLootTableRoll(string lootTableName)
+    {
+        var lootTable = GameSettingsManager.Instance.GetLootTable(lootTableName) ?? throw new DomainException(GameErrorType.InvalidData, $"Can't find loot table {lootTableName}");
+
+        var cost = lootTable.BaseItemForCost is null ? 0 : GameSettingsManager.Instance.GetItem(lootTable.BaseItemForCost)?.Cash ?? 0;
+
+        if (cost <= 0)
+        {
+            throw new DomainException(GameErrorType.InvalidData, $"Loot table {lootTableName} can't be bought");
+        }
+
+        RemoveCash(cost);
+
+        var loot = lootTable.GetItemForRoll(RollFeature("lootTables", 0, 1000));
+
+        if (loot.Handler != "addLootToInventory")
+        {
+            throw new DomainException(GameErrorType.InvalidData, $"Unsupported loot handler {loot.Handler}");
+        }
+
+        AddItem(loot.ItemName, loot.Amount);
+    }
+
     public void IncrementExpansionsPurchased()
     {
         ExpansionsPurchased++;
