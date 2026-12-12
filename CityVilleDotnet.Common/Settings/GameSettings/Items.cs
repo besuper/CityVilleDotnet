@@ -258,6 +258,11 @@ public class GameItem
         return InventoryChecks?.Checks.FirstOrDefault(x => x is { Type: "add", Callback: "onTicketAdd" })?.Params;
     }
 
+    public bool HasMysteryCollectibleAddCheck()
+    {
+        return InventoryChecks?.Checks.Any(x => x is { Type: "add", Callback: "onMysteryCollectibleAdd" }) ?? false;
+    }
+
     public int? GetCapacitySetQuantity()
     {
         return InventoryChecks?.Checks.FirstOrDefault(x => x is { Type: "add", Callback: "onCapacitySet" })?.Params?.Quantity;

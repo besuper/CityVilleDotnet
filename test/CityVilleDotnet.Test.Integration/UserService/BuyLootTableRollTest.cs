@@ -35,7 +35,28 @@ public class BuyLootTableRollTest(DatabaseFixture fixture) : IntegrationTest(fix
             .FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
         player.Cash.Should().Be(5);
         player.CountInventoryItem("test_mystery_loot").Should().Be(2);
+        player.CountInventoryItem("test_mystery_loot_token").Should().Be(1);
         player.FeatureRollCounters.Should().ContainSingle(x => x.Feature == "lootTables" && x.Count == 1);
+    }
+
+    [Fact]
+    public async Task BuyLootTableRoll_LastMysteryToken_TradesCollectionInAndDeletesTokens()
+    {
+        var user = Faker.Player();
+        user.SetCash(10);
+        user.AddItem("test_mystery_extra_token");
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new BuyLootTableRoll(Context);
+        var request = new BuyLootTableRollRequest { LootTableName = "test_mystery_buy" };
+
+        await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
+
+        var player = await Context.Set<Player>().Include(x => x.Collections).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+        player.Collections.Should().ContainSingle(x => x.Name == "test_mystery_loot_collection" && x.TradeIns == 1);
+        (await Context.Set<InventoryItem>().AnyAsync(x => x.Name == "test_mystery_loot_token" || x.Name == "test_mystery_extra_token", TestContext.Current.CancellationToken)).Should().BeFalse();
     }
 
     [Fact]

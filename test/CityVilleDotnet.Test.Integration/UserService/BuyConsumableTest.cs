@@ -54,6 +54,48 @@ public class BuyConsumableTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         player.CountInventoryItem("test_gate_material_coin").Should().Be(1);
     }
 
+    [Fact]
+    public async Task BuyConsumable_MysteryCollectible_AddsToken()
+    {
+        var user = Faker.Player();
+        user.SetCash(10);
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new BuyConsumable(Context);
+        var request = new BuyConsumableRequest { ItemName = "test_mystery_loot", Amount = 1 };
+
+        var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var player = await Context.Set<Player>().Include(x => x.InventoryItems).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+        player.Cash.Should().Be(8);
+        player.CountInventoryItem("test_mystery_loot").Should().Be(1);
+        player.CountInventoryItem("test_mystery_loot_token").Should().Be(1);
+    }
+
+    [Fact]
+    public async Task BuyConsumable_LastMysteryToken_TradesCollectionInAndDeletesTokens()
+    {
+        var user = Faker.Player();
+        user.SetCash(10);
+        user.AddItem("test_mystery_extra_token");
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new BuyConsumable(Context);
+        var request = new BuyConsumableRequest { ItemName = "test_mystery_loot", Amount = 1 };
+
+        await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
+
+        var player = await Context.Set<Player>().Include(x => x.Collections).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+        player.Collections.Should().ContainSingle(x => x.Name == "test_mystery_loot_collection" && x.TradeIns == 1);
+        (await Context.Set<InventoryItem>().AnyAsync(x => x.Name == "test_mystery_loot_token" || x.Name == "test_mystery_extra_token", TestContext.Current.CancellationToken)).Should().BeFalse();
+    }
+
     [Theory]
     [InlineData("", 1)]
     [InlineData("test_gate_material", 0)]

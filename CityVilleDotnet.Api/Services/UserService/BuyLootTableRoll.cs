@@ -15,9 +15,13 @@ public class BuyLootTableRoll(CityVilleDbContext context) : AmfService<BuyLootTa
             .AsSplitQuery()
             .Include(x => x.InventoryItems)
             .Include(x => x.FeatureRollCounters)
+            .Include(x => x.Collections)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        player.BuyLootTableRoll(request.LootTableName);
+        foreach (var consumed in player.BuyLootTableRoll(request.LootTableName))
+        {
+            context.Set<InventoryItem>().Remove(consumed);
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

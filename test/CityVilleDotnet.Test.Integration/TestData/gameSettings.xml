@@ -591,6 +591,14 @@
         <item name="test_mystery_buy_cost" type="decoration" buyable="false">
             <cash>5</cash>
         </item>
+        <item name="test_mystery_loot" type="decoration" buyable="true">
+            <cash>2</cash>
+            <inventoryChecks>
+                <inventoryCheck type="add" callback="onMysteryCollectibleAdd">
+                    <params IMCM="NationalParkManager"/>
+                </inventoryCheck>
+            </inventoryChecks>
+        </item>
         <item name="test_energy_gift" type="energy" consumable="true">
             <energyRewards>3</energyRewards>
         </item>
@@ -2032,6 +2040,15 @@
             <tradeInReward>
                 <coin amount="500"/>
                 <item name="test_mystery_reward"/>
+            </tradeInReward>
+        </collection>
+        <collection name="test_mystery_loot_collection" autoTradeIn="true">
+            <collectables>
+                <collectable name="test_mystery_loot_token"/>
+                <collectable name="test_mystery_extra_token"/>
+            </collectables>
+            <tradeInReward>
+                <coin amount="100"/>
             </tradeInReward>
         </collection>
     </collections>

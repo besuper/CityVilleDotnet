@@ -23,7 +23,23 @@ public class PlayerBuyLootTableRollTest
 
         player.Cash.Should().Be(5);
         player.CountInventoryItem("test_mystery_loot").Should().Be(2);
+        player.CountInventoryItem("test_mystery_loot_token").Should().Be(1);
         player.FeatureRollCounters.Should().ContainSingle(x => x.Feature == "lootTables" && x.Count == 1);
+    }
+
+    [Fact]
+    public void Player_BuyLootTableRoll_LastMysteryToken_ReturnsConsumedTokens()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+        player.SetCash(10);
+        player.AddItem("test_mystery_extra_token");
+
+        var removed = player.BuyLootTableRoll("test_mystery_buy");
+
+        removed.Should().ContainSingle(x => x.Name == "test_mystery_extra_token");
+        player.HasItem("test_mystery_loot_token").Should().BeFalse();
+        player.Collections.Should().ContainSingle(x => x.Name == "test_mystery_loot_collection" && x.TradeIns == 1);
     }
 
     [Fact]

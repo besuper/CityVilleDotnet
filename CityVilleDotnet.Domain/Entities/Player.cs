@@ -162,6 +162,11 @@ public partial class Player
         return collection;
     }
 
+    public List<InventoryItem> OnMysteryCollectibleAdd(string itemName)
+    {
+        return GameSettingsManager.Instance.GetItem(itemName)?.HasMysteryCollectibleAddCheck() == true ? GrantMysteryCollectibleToken(itemName) : [];
+    }
+
     // From IMysteryCollectionManager::grantCollectibleToken, the collection is traded in from the inventory once all its tokens are owned
     public List<InventoryItem> GrantMysteryCollectibleToken(string upgradedItemName)
     {
@@ -887,7 +892,7 @@ public partial class Player
         return upgradeItemName;
     }
 
-    public void BuyLootTableRoll(string lootTableName)
+    public List<InventoryItem> BuyLootTableRoll(string lootTableName)
     {
         var lootTable = GameSettingsManager.Instance.GetLootTable(lootTableName) ?? throw new DomainException(GameErrorType.InvalidData, $"Can't find loot table {lootTableName}");
 
@@ -908,6 +913,8 @@ public partial class Player
         }
 
         AddItem(loot.ItemName, loot.Amount);
+
+        return OnMysteryCollectibleAdd(loot.ItemName);
     }
 
     public void IncrementExpansionsPurchased()

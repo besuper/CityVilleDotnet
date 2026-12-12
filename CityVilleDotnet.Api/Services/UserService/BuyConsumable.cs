@@ -36,6 +36,11 @@ public class BuyConsumable(CityVilleDbContext context) : AmfService<BuyConsumabl
         
         player.AddGift(request.ItemName, request.Amount);
 
+        foreach (var consumed in player.OnMysteryCollectibleAdd(request.ItemName))
+        {
+            context.Set<InventoryItem>().Remove(consumed);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
 
         return GatewayService.CreateEmptyResponse();
