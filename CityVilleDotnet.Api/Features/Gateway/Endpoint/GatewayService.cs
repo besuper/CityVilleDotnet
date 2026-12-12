@@ -143,7 +143,7 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
                     if (packageName == "GameMechanicService" && upperClassName == "PerformNeighborMechanicAction")
                     {
                         packageName = "NeighborAction";
-                        upperClassName = ((string)parameters[1]).Pascalize();
+                        upperClassName = ResolveMechanicHandler((string)parameters[1]);
                     }
 
                     handler = $"{packageName}.{upperClassName}";
