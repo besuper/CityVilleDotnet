@@ -106,6 +106,33 @@ public partial class Player
 
         return variants.Split(',').Any(x => int.TryParse(x, out var value) && value == variant);
     }
+    
+    public ViralReward? GrantHunterPreyReward(ViralReward reward, long now)
+    {
+        var groupId = reward.Type.Split('_')[2]; // reward_hunterPrey_{groupId}_{resource}
+        var setting = GameSettingsManager.Instance.GetPreyGroups().FirstOrDefault(x => x.Id.Equals(groupId, StringComparison.OrdinalIgnoreCase));
+
+        if (setting is null)
+        {
+            return null;
+        }
+
+        if (setting.GetActiveMode(GetHubLevel(setting)).Reward == "goods")
+        {
+            // retired hunters only give goods
+            AddGoods(reward.Data?.Goods ?? 0);
+            return new ViralReward { Type = "reward_goods", Data = new ViralRewardData { Amount = reward.Data?.Goods ?? 0 } };
+        }
+
+        var woken = PreyGroups.FirstOrDefault(x => x.GroupId == setting.Id)?.WakeFirstSleepingHunter(now) ?? false;
+
+        return woken ? reward : null;
+    }
+
+    private int GetHubLevel(PreyGroupSetting setting)
+    {
+        return Worlds.Select(x => x.GetHubLevel(setting)).DefaultIfEmpty(0).Max();
+    }
 
     public void BuyPreyResource(PreyGroupSetting setting, int position, long now)
     {

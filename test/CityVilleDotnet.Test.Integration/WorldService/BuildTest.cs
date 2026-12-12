@@ -8,6 +8,7 @@ using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CityVilleDotnet.Test.Integration.WorldService;
 
@@ -45,7 +46,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var energyBefore = player.Energy;
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
@@ -67,7 +68,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var energyBefore = player.Energy;
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
         var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
@@ -92,7 +93,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.AddAsync(player, TestContext.Current.CancellationToken);
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         var response = await handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
@@ -114,7 +115,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.AddAsync(player, TestContext.Current.CancellationToken);
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         var act = () => handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
@@ -134,7 +135,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var energyBefore = player.Energy;
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         var response = await handler.HandlePacket(CreateBuildRequest(building.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 
@@ -153,7 +154,7 @@ public class BuildTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Context.AddAsync(player, TestContext.Current.CancellationToken);
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        var handler = new Build(Context);
+        var handler = new Build(Context, NullLogger<Build>.Instance);
 
         var act = () => handler.HandlePacket(CreateBuildRequest(site.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
 

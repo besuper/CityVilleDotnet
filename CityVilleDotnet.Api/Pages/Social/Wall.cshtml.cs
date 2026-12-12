@@ -236,17 +236,19 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
-            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .Include(x => x.Worlds)
             .ThenInclude(x => x.Objects)
             .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
             .ThenInclude(x => x.FriendPlayer)
             .Include(x => x.HotelGuests)
+            .Include(x => x.PreyGroups)
+            .ThenInclude(x => x.Hunters)
             .FirstOrDefaultAsync(x => x.AppUser!.Id == appUserId, ct);
     }
 
     private async Task<SocialPost?> LoadPostAsync(int postId, CancellationToken ct)
     {
-        var post = await dbContext.Set<SocialPost>()
+        return await dbContext.Set<SocialPost>()
             .AsSplitQuery()
             .Include(x => x.TargetPlayer)
             .Include(x => x.Helpers)
@@ -265,21 +267,17 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Include(x => x.Player)
             .ThenInclude(x => x!.Quests.Where(q => q.QuestType == QuestType.Active))
             .Include(x => x.Player)
-            .ThenInclude(x => x!.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x!.Worlds)
             .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.CrewMembers)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.Worlds)
+            .ThenInclude(w => w.TrainOrder)
+            .ThenInclude(o => o!.Workers)
+            .Include(x => x.Player)
+            .ThenInclude(x => x!.PreyGroups)
+            .ThenInclude(x => x.Hunters)
             .FirstOrDefaultAsync(x => x.Id == postId, ct);
-
-        // the crew building can be in another world than the one the author is playing
-        if (post?.Type == SocialPostType.Crew)
-        {
-            await dbContext.Set<World>()
-                .Where(w => w.Player!.Id == post.Player!.Id && w.Type == post.TargetWorld)
-                .Include(w => w.Objects.Where(o => o.WorldFlatId == post.TargetObjectId))
-                .ThenInclude(o => o.CrewMembers)
-                .LoadAsync(ct);
-        }
-
-        return post;
     }
 
     private FeedText RenderRequest(SocialPost post, bool isMine, string culture)

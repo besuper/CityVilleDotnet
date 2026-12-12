@@ -63,6 +63,16 @@ public class TrainOrder
         Workers.Add(new TrainOrderWorker(-(CountPurchasedStops() + 1)));
     }
 
+    public void AddFriendStop(int snuid)
+    {
+        if (Workers.Count >= GetMaxStops() || Workers.Any(x => x.Zid == snuid))
+        {
+            return;
+        }
+
+        Workers.Add(new TrainOrderWorker(snuid));
+    }
+
     // TrainWorkers::recalculateRewards
     public int GetPayout(bool hasGoldenTrainStatue, bool hasPayoutBonusUnlocked)
     {

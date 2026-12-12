@@ -47,6 +47,7 @@ public class PreyGroupMode
     [XmlAttribute("id")] public required string Id { get; set; }
     [XmlAttribute("blockLength")] public int BlockLength { get; set; }
     [XmlAttribute("levelRequired")] public int LevelRequired { get; set; }
+    [XmlAttribute("reward")] public string? Reward { get; set; }
     [XmlAttribute("spawnPreyPlayerLevelRequired")] public int SpawnPreyPlayerLevelRequired { get; set; }
     [XmlAttribute("spawnPreyExperimentName")] public string? SpawnPreyExperimentName { get; set; }
     [XmlAttribute("spawnPreyExperimentVariant")] public string? SpawnPreyExperimentVariant { get; set; }

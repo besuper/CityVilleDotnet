@@ -14,6 +14,7 @@ public class ViralSetting
 [Serializable]
 public class ViralRewardBlock
 {
+    [XmlAttribute("handler")] public string? Handler { get; set; }
     [XmlElement("expirationTime")] public int? ExpirationTime { get; set; }
     [XmlElement("maxHelpers")] public int? MaxHelpers { get; set; }
     [XmlArray("hostRewards"), XmlArrayItem("reward")] public List<ViralReward> HostRewards { get; set; } = [];
@@ -35,4 +36,5 @@ public class ViralRewardData
 {
     [XmlAttribute("amount")] public int Amount { get; set; }
     [XmlAttribute("itemName")] public string? ItemName { get; set; }
+    [XmlAttribute("goods")] public int Goods { get; set; }
 }

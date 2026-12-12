@@ -40,7 +40,7 @@ public class PlayerSocialTest
         var granted = player.GrantViralRewards([
             new ViralReward { Type = "reward_coins", Data = new ViralRewardData { Amount = 10 } },
             new ViralReward { Type = "reward_loot", Data = new ViralRewardData { Amount = 1 } }
-        ]);
+        ], 0);
 
         player.Gold.Should().Be(gold + 10);
         granted.Should().ContainSingle().Which.Type.Should().Be("reward_coins");

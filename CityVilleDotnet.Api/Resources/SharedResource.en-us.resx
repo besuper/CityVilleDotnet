@@ -575,6 +575,18 @@
     <data name="reward_cash" xml:space="preserve">
         <value>City Cash</value>
     </data>
+    <data name="reward_hunterPrey_copsnbandits_donut" xml:space="preserve">
+        <value>Donut</value>
+    </data>
+    <data name="reward_hunterPrey_downtownpolice_coffee" xml:space="preserve">
+        <value>Coffee</value>
+    </data>
+    <data name="reward_hunterPrey_animalrescue_doggietreat" xml:space="preserve">
+        <value>Doggie treat</value>
+    </data>
+    <data name="reward_hunterPrey_area51_film" xml:space="preserve">
+        <value>Film</value>
+    </data>
     <data name="WallReceived" xml:space="preserve">
         <value>Received</value>
     </data>

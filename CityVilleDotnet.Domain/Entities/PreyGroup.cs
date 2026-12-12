@@ -123,6 +123,15 @@ public class PreyGroup
         hunter.WakeUp(now);
     }
 
+    public bool WakeFirstSleepingHunter(long now)
+    {
+        var hunter = Hunters.Where(x => x.State == HunterState.Sleeping).MinBy(x => x.Position);
+
+        hunter?.WakeUp(now);
+
+        return hunter is not null;
+    }
+
     public void UnlockGate(int hubLevel)
     {
         GateUnlockLevel = hubLevel;

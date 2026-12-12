@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CityVilleDotnet.Api.Services.WorldService;
 
-internal sealed class Build(CityVilleDbContext context) : AmfService<BuildRequest>
+internal sealed class Build(CityVilleDbContext context, ILogger<Build> logger) : AmfService<BuildRequest>
 {
     public override async Task<ASObject> HandlePacket(BuildRequest request, Guid playerId, CancellationToken cancellationToken)
     {
@@ -25,15 +25,18 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var obj = player.GetWorld().GetBuildingByClientId(request.Building.Id);
-
+        
         if (obj.Builds is null)
         {
             return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"No builds element in object {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
         }
-
+        
         if (obj.IsConstructionComplete())
         {
-            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Construction is already complete! {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+            logger.LogError($"Construction is already complete! {obj.WorldFlatId} {obj.ItemName} {obj.TargetBuildingName}");
+            
+            // ignore this issue, some broken old worlds can have weird issues with build transaction
+            return new CityVilleResponse();
         }
 
         var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");

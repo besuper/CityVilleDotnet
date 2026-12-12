@@ -2,6 +2,7 @@ using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Settings.GameSettings;
+using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 
 namespace CityVilleDotnet.Domain.Entities;
@@ -53,6 +54,11 @@ public class SocialPost
         }
 
         var reward = GameSettingsManager.Instance.GetViral(key)?.Reward;
+
+        if (reward?.Handler == "train.php")
+        {
+            TargetWorld = author.LastPlayedWorldType;
+        }
 
         ExpiresAt = reward?.ExpirationTime is { } hours ? now.AddHours(hours) : now.Add(TimeSpan.FromHours(48));
         MaxHelpers = reward?.MaxHelpers ?? 0;
@@ -122,15 +128,30 @@ public class SocialPost
         }
 
         var viral = GameSettingsManager.Instance.GetViral(Key);
+        var nowSeconds = ServerUtils.ToUnixTimeSeconds(now);
 
-        var granted = helper.GrantViralRewards(viral?.Reward?.HelperRewards ?? []);
+        var granted = helper.GrantViralRewards(viral?.Reward?.HelperRewards ?? [], nowSeconds);
 
         if (Helpers.Count <= (viral?.MaxHostRewards ?? MaxHelpers))
         {
-            Player.GrantViralRewards(viral?.Reward?.HostRewards ?? []);
+            Player.GrantViralRewards(viral?.Reward?.HostRewards ?? [], nowSeconds);
+        }
+
+        if (IsTrainRequest())
+        {
+            Player.GetWorldByType(GetTrainWorld())?.TrainOrder?.AddFriendStop(helper.Snuid);
         }
 
         return granted;
+    }
+    public bool IsTrainRequest()
+    {
+        return Type == SocialPostType.Feed && GameSettingsManager.Instance.GetViral(Key)?.Reward?.Handler == "train.php";
+    }
+
+    public WorldType GetTrainWorld()
+    {
+        return TargetWorld ?? WorldType.Main;
     }
 
     private void JoinCrew(Player helper, DateTime now)
