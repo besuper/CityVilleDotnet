@@ -598,6 +598,10 @@ public partial class WorldObject
         {
             HarvestEndTime = ServerUtils.GetCurrentUtcDateTime();
         }
+        else if (ClassName == BuildingClassType.Heliport)
+        {
+            Plow();
+        }
         else
         {
             SetReadyToHarvest();
@@ -1177,6 +1181,7 @@ public partial class WorldObject
             BuildingClassType.Corporation => CorporationCostToMakeReady(),
             BuildingClassType.Airplane => AirplaneCostToMakeReady(airplaneGrowTimeDiscount),
             BuildingClassType.LaunchPad => 3,
+            BuildingClassType.Heliport => HeliportCostToMakeReady(),
             _ => throw new NotImplementedException()
         };
     }

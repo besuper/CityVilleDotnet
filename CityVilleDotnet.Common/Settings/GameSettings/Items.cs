@@ -149,6 +149,9 @@ public class GameItem
     [XmlElement("image")] public List<ImageItem> Images { get; set; } = [];
     [XmlElement("anyData")] public List<AnyDataItem> AnyData { get; set; } = [];
     [XmlElement("contractPlaceableOn")] public string? ContractPlaceableOn { get; set; }
+    [XmlElement("energy")] public int? Energy { get; set; }
+    [XmlElement("helicopterType")] public string? HelicopterType { get; set; }
+    [XmlElement("helicopterBldgCount")] public int? HelicopterBuildingCount { get; set; }
     [XmlElement("inventoryItemCost")] public InventoryItemCostItem? InventoryItemCost { get; set; }
 
     public double GetAnyDataDouble(string key, double defaultValue)

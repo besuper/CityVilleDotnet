@@ -52,7 +52,7 @@ public class MakeTypeInstantReady(CityVilleDbContext context, ILogger<MakeTypeIn
 
         foreach (var obj in buildings)
         {
-            obj.SetReadyToHarvest();
+            obj.MakeInstantReady();
         }
 
         await context.SaveChangesAsync(cancellationToken);

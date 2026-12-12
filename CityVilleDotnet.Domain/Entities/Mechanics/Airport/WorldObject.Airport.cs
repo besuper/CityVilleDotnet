@@ -29,6 +29,6 @@ public partial class WorldObject
     // Airplane::allowInstantReady
     public bool AllowsInstantReady()
     {
-        return ClassName != BuildingClassType.Airplane || GameSettingsManager.Instance.GetItem(ItemName)?.HasKeyword("noInstantReady") != true;
+        return ClassName is not (BuildingClassType.Airplane or BuildingClassType.Heliport) ||GameSettingsManager.Instance.GetItem(ItemName)?.HasKeyword("noInstantReady") != true;
     }
 }

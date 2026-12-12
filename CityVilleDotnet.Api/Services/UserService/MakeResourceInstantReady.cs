@@ -50,7 +50,7 @@ public class MakeResourceInstantReady(CityVilleDbContext context, ILogger<MakeRe
             return GatewayService.CreateEmptyResponse();
         }
 
-        if (obj.State != WorldObjectState.Planted)
+        if (obj.State != WorldObjectState.Planted || !obj.AllowsInstantReady())
             return new CityVilleResponse().Error(GameErrorType.InvalidState);
 
         var cost = obj.GetCostToMakeReady(world.GetAirplaneGrowTimeDiscount());

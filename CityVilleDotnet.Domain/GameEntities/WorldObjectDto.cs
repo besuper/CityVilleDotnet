@@ -259,7 +259,7 @@ public static class WorldObjectDtoMapper
             }
         }
 
-        if (model.ContractName is not null && gameItem?.GetGameEventMechanic("contractPlant") is not null)
+        if (model.ContractName is not null && (gameItem?.GetGameEventMechanic("contractPlant") ?? gameItem?.GetGameEventMechanic("contractPlantHelicopter")) is not null)
         {
             dto.MechanicData["contract"] = new ContractDataDto
             {

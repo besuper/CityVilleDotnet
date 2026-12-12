@@ -64,6 +64,7 @@ public partial class Player
                         case "carHarvest":
                         case "isNight":
                         case "unlockCityAtNight":
+                        case "dispatchHelicopter":
                             quest.Progress[index] += 1;
                             break;
                         case "countLights":

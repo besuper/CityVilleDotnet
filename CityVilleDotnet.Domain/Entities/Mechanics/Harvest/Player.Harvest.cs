@@ -44,9 +44,13 @@ public partial class Player
 
     public void TrackHarvest(World world, WorldObject obj, string itemName, string? contractName, IReadOnlyDictionary<string, int> experiments)
     {
-        var className = obj.GetClassName();
-
         RollPreySpawns(world, GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}"), experiments);
+        TrackHarvestProgress(obj, itemName, contractName);
+    }
+
+    public void TrackHarvestProgress(WorldObject obj, string itemName, string? contractName)
+    {
+        var className = obj.GetClassName();
 
         HandleQuestsProgress("harvestByClass", className: className.ToString());
         HandleQuestsProgress("harvestByKeyword", itemName: obj.ItemName);

@@ -698,6 +698,10 @@ public partial class Player
         {
             RemoveGoods((int)(goodsCost * costMultiplier));
         }
+        else if (contract.Energy > 0)
+        {
+            RemoveEnergy(contract.Energy.Value);
+        }
         else
         {
             throw new Exception($"Plant cost of {contract.Name} is not supported");
