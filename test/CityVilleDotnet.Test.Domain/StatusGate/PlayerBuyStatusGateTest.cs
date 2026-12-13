@@ -133,13 +133,13 @@ public class PlayerBuyStatusGateTest
     }
 
     [Fact]
-    public void Player_BuyStatusGate_UnsupportedKey_ThrowsException()
+    public void Player_BuyStatusGate_CorpBusinessCountOnNonCorporation_ThrowsException()
     {
         var (player, building) = CreatePlayerWithBuilding(null, 100);
 
         var act = () => player.BuyStatusGate(building, GameSettingsManager.Instance.GetItem("test_status_gate")!.GetStatusGate("corp_status")!);
 
-        act.Should().Throw<Exception>().WithMessage("*corpBusinessCount*");
+        act.Should().Throw<Exception>().WithMessage("*is not a corporation");
         player.Cash.Should().Be(100);
     }
 
