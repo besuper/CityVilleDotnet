@@ -30,6 +30,7 @@ public class ContractHarvest(CityVilleDbContext context) : AmfService<ContractHa
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.Masteries)
             .Include(x => x.Coupons)
+            .Include(x => x.VisitorHelpOrders.Where(o => o.SenderId == request.Params.VisitorId))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var world = player.GetWorld();
@@ -40,7 +41,18 @@ public class ContractHarvest(CityVilleDbContext context) : AmfService<ContractHa
         var mechanic = gameItem.Mechanics?.GetMechanicByGameMode(request.GameMode)?.GetMechanicItemByType("contractHarvest")
                        ?? throw new Exception($"No contractHarvest mechanic found for {obj.ItemName} in game mode {request.GameMode}");
 
-        if (gameItem.EnergyCost?.Harvest is not null)
+        if (mechanic.ClassName?.StartsWith("VisitReplay") == true)
+        {
+            // There are no redeemVisitorHelpAction for mechanic buildings
+            var visitorId = request.Params.VisitorId ?? throw new Exception("Missing visitor id");
+            var emptyOrder = player.RedeemVisitorHelpTarget(visitorId, obj.WorldFlatId);
+
+            if (emptyOrder is not null)
+            {
+                context.Set<VisitorHelpOrder>().Remove(emptyOrder);
+            }
+        }
+        else if (gameItem.EnergyCost?.Harvest is not null)
         {
             player.RemoveEnergy(int.Parse(gameItem.EnergyCost.Harvest));
         }
@@ -48,7 +60,8 @@ public class ContractHarvest(CityVilleDbContext context) : AmfService<ContractHa
         var contractName = mechanic.ClassName switch
         {
             "HarvestInvestmentMechanic" => player.HarvestInvestment(obj, gameItem),
-            "HarvestContractMechanic" or "HarvestPeepContractMechanic" or "HarvestFriendContractMechanic" =>player.HarvestMechanicContract(obj, gameItem, mechanic),
+            "HarvestContractMechanic" or "HarvestPeepContractMechanic" or "HarvestFriendContractMechanic"
+                or "VisitReplayHarvestContractMechanic" or "VisitReplayHarvestPeepContractMechanic" or "VisitReplayHarvestFriendContractMechanic" => player.HarvestMechanicContract(obj, gameItem, mechanic),
             "HarvestWonderPeepContractMechanic" => player.HarvestWonderPeepContract(world, obj, gameItem, mechanic),
             _ => throw new Exception($"Contract harvest {mechanic.ClassName} is not supported")
         };
@@ -67,6 +80,12 @@ public class ContractHarvestRequest
 {
     [AmfParam(0)] public int ObjectId { get; set; }
     [AmfParam(2)] public string GameMode { get; set; } = string.Empty;
+    [AmfParam(3)] public ContractHarvestParamsRequest Params { get; set; } = new();
+}
+
+public class ContractHarvestParamsRequest
+{
+    [AmfParam("visitorId")] public string? VisitorId { get; set; }
 }
 
 public class ContractHarvestRequestValidator : AbstractValidator<ContractHarvestRequest>
@@ -74,5 +93,6 @@ public class ContractHarvestRequestValidator : AbstractValidator<ContractHarvest
     public ContractHarvestRequestValidator()
     {
         RuleFor(x => x.GameMode).NotEmpty().MaximumLength(64);
+        RuleFor(x => x.Params.VisitorId).MaximumLength(16);
     }
 }

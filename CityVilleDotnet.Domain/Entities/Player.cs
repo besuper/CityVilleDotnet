@@ -929,6 +929,20 @@ public partial class Player
         return OnMysteryCollectibleAdd(loot.ItemName);
     }
 
+    public VisitorHelpOrder? RedeemVisitorHelpTarget(string senderId, int targetId)
+    {
+        var order = VisitorHelpOrders.FirstOrDefault(x => x.SenderId == senderId && x.HelpTargets.Contains(targetId))
+                    ?? throw new Exception($"Can't find help order of {senderId} on building {targetId}");
+
+        order.RemoveTarget(targetId);
+
+        if (order.HelpTargets.Length > 0) return null;
+
+        VisitorHelpOrders.Remove(order);
+
+        return order;
+    }
+
     public void IncrementExpansionsPurchased()
     {
         ExpansionsPurchased++;

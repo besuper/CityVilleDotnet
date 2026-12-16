@@ -1638,6 +1638,57 @@
             </randomModifiers>
             <gates/>
         </item>
+        <item name="test_cargo_plane" type="airplane" className="Airplane" buyable="false">
+            <keyword>test_cargo_plane_kw</keyword>
+            <energyCost harvest="1"/>
+            <harvestMechanicData dataName="contract" fieldName="contractName"/>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractHarvest" className="HarvestContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="visitReplayAction">
+                    <mechanic type="contractHarvest" className="VisitReplayHarvestContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_peep_plane" type="airplane" className="Airplane" buyable="false">
+            <keyword>test_cargo_plane_kw</keyword>
+            <energyCost harvest="1"/>
+            <harvestMechanicData dataName="contract" fieldName="contractName"/>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractHarvest" className="HarvestPeepContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="visitReplayAction">
+                    <mechanic type="contractHarvest" className="VisitReplayHarvestPeepContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_friend_plane" type="airplane" className="Airplane" buyable="false">
+            <keyword>test_cargo_plane_kw</keyword>
+            <energyCost harvest="1"/>
+            <harvestMechanicData dataName="contract" fieldName="contractName"/>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractHarvest" className="HarvestFriendContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="visitReplayAction">
+                    <mechanic type="contractHarvest" className="VisitReplayHarvestFriendContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_cargo_plane_contract" type="contract" buyable="true" allowWither="false">
+            <contractPlaceableOn>test_cargo_plane_kw</contractPlaceableOn>
+            <cost>100</cost>
+            <growTime>0.5</growTime>
+            <randomModifiers>
+                <modifier type="coin" tableName="test_space_cointable"/>
+            </randomModifiers>
+            <gates/>
+        </item>
         <item name="test_truck" type="truck" buyable="false">
             <keyword>test_truck_dock</keyword>
             <useMultiplierForContract>true</useMultiplierForContract>
