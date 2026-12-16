@@ -15,7 +15,7 @@ internal sealed class AutoOpenBusiness(CityVilleDbContext context) : AmfService<
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x!.Objects.Where(o => o.WorldFlatId == request.Building.Id || o.TempId == request.Building.Id))
+            .ThenInclude(x => x!.Objects.Where(o => o.WorldFlatId == request.Building.Id || o.TempId == request.Building.Id || o.ClassName == BuildingClassType.BusStop))
             .ThenInclude(x => x.FranchiseLocation)
             .Include(x => x.InventoryItems)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
@@ -23,7 +23,8 @@ internal sealed class AutoOpenBusiness(CityVilleDbContext context) : AmfService<
             .ThenInclude(x => x.Items)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        var obj = player.GetWorld().GetBuildingByClientId(request.Building.Id);
+        var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.Building.Id);
         var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item with name {obj.ItemName}");
 
         player.ProcessGoods(gameItem, request.Params.FirstOrDefault() ?? "goods");
@@ -33,6 +34,11 @@ internal sealed class AutoOpenBusiness(CityVilleDbContext context) : AmfService<
         player.HandleQuestsProgress("openBusinessByClass", className: obj.GetClassName().ToString());
         player.HandleQuestsProgress("openBusinessByName", itemName: obj.GetItemName());
         player.HandleQuestsProgress("openBusinessByKeyword", itemName: obj.GetItemName());
+
+        if (world.IsWithinAnyBusStopAoe(obj))
+        {
+            player.HandleQuestsProgress("supplyMerchantWithinBusStopAoe");
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

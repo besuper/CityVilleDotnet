@@ -16,13 +16,13 @@ internal sealed class Supply(CityVilleDbContext context) : AmfService<SupplyRequ
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null || o.ClassName == BuildingClassType.BusStop))
             .ThenInclude(x => x.FranchiseLocation)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null || o.ClassName == BuildingClassType.BusStop))
             .ThenInclude(x => x.SupplyResources)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || o.StoredInId != null || o.ClassName == BuildingClassType.BusStop))
             .ThenInclude(x => x.Slots)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
@@ -50,6 +50,11 @@ internal sealed class Supply(CityVilleDbContext context) : AmfService<SupplyRequ
         {
             player.ProcessGoods(gameItem);
             obj.OpenBusiness(player.Level);
+
+            if (world.IsWithinAnyBusStopAoe(obj))
+            {
+                player.HandleQuestsProgress("supplyMerchantWithinBusStopAoe");
+            }
         }
 
         player.HandleQuestsProgress("openBusinessByClass", className: obj.GetClassName().ToString());

@@ -166,6 +166,26 @@ public partial class WorldObject
         IsMacroObjectCandidate = false;
     }
 
+    public int GetHarvestStateCoinMultiplier(GameItem item)
+    {
+        if (item.IsCustomerSupplyState())
+        {
+            return Math.Max(Visits ?? 0, 1);
+        }
+
+        if (item.IsThemeParkSupply())
+        {
+            return Math.Max(GetThemeParkCustomersReq(), 1);
+        }
+
+        if (IsBusStop())
+        {
+            return Math.Max(GetBusStopCustomersReq(), 1);
+        }
+
+        return 1;
+    }
+
     public (int Width, int Height) GetSize(GameItem item)
     {
         var isRotated = Direction % 2 == 1;
@@ -686,6 +706,10 @@ public partial class WorldObject
         else if (ClassName.IsBusiness() || harvestedItem?.GetSupplyStateMechanicClass() is not null)
         {
             State = WorldObjectState.Closed;
+            Visits = 0;
+        }
+        else if (IsBusStop())
+        {
             Visits = 0;
         }
 

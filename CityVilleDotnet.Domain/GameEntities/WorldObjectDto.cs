@@ -317,6 +317,16 @@ public static class WorldObjectDtoMapper
                 }
                 : null;
         }
+        else if (model.IsBusStop())
+        {
+            dto.MechanicData["harvestState"] = model.Visits is { } customers && customers > 0
+                ? new CustomerHarvestStateDto
+                {
+                    Customers = customers,
+                    CustomersReq = model.GetBusStopCustomersReq()
+                }
+                : null;
+        }
 
         if (gameItem?.Mechanics is not null)
         {

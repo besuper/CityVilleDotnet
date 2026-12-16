@@ -45,6 +45,15 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
 
         var obj = world.GetBuildingByClientId(request.ObjectId);
 
+        if (request.Action?.Operation == "process")
+        {
+            obj.AddBusStopCustomer();
+
+            await context.SaveChangesAsync(cancellationToken);
+
+            return GatewayService.CreateEmptyResponse();
+        }
+
         var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.CanYieldPopulationItems())
@@ -74,10 +83,12 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             player.RemoveEnergy(int.Parse(gameItem.EnergyCost.Harvest));
         }
 
-        // CustomerStateHarvestMechanic.applyPayoutMultipliers
-        var coinMultiplier = gameItem.IsCustomerSupplyState() ? Math.Max(obj.Visits ?? 0, 1)
-            : gameItem.IsThemeParkSupply() ? Math.Max(obj.GetThemeParkCustomersReq(), 1)
-            : 1;
+        if (obj.IsBusStop())
+        {
+            player.PayBusStopHarvest(obj, gameItem);
+        }
+
+        var coinMultiplier = obj.GetHarvestStateCoinMultiplier(gameItem);
 
         var supplyResourceNames = obj.GetSupplyResourceNames();
 
@@ -129,4 +140,10 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
 public class HarvestStateRequest
 {
     [AmfParam(0)] public int ObjectId { get; set; }
+    [AmfParam(3)] public HarvestStateAction? Action { get; set; }
+}
+
+public class HarvestStateAction
+{
+    [AmfParam("operation")] public string? Operation { get; set; }
 }

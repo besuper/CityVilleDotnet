@@ -143,6 +143,7 @@ public class GameItem
     [XmlElement("gates")] public required GatesContainer? Gates { get; set; }
     [XmlElement("sizeX")] public int? SizeX { get; set; }
     [XmlElement("sizeY")] public int? SizeY { get; set; }
+    [XmlElement("busStopAoeRadius")] public double BusStopAoeRadius { get; set; }
     [XmlElement("shockwave")] public ShockwaveItem? Shockwave { get; set; }
     [XmlElement("berthsquares")] public string? BerthSquares { get; set; }
     [XmlElement("supportedShipKeywords")] public string? SupportedShipKeywords { get; set; }

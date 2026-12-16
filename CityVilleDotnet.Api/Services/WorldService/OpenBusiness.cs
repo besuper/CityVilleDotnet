@@ -15,7 +15,7 @@ internal sealed class OpenBusiness(CityVilleDbContext context) : AmfService<Open
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x!.Objects.Where(o => o.WorldFlatId == request.Building.Id || o.TempId == request.Building.Id))
+            .ThenInclude(x => x!.Objects.Where(o => o.WorldFlatId == request.Building.Id || o.TempId == request.Building.Id || o.ClassName == BuildingClassType.BusStop))
             .ThenInclude(x => x.FranchiseLocation)
             .Include(x => x.InventoryItems)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
@@ -41,6 +41,11 @@ internal sealed class OpenBusiness(CityVilleDbContext context) : AmfService<Open
         player.HandleQuestsProgress("openBusinessByClass", className: obj.GetClassName().ToString());
         player.HandleQuestsProgress("openBusinessByName", itemName: obj.GetItemName());
         player.HandleQuestsProgress("openBusinessByKeyword", itemName: obj.GetItemName());
+
+        if (world.IsWithinAnyBusStopAoe(obj))
+        {
+            player.HandleQuestsProgress("supplyMerchantWithinBusStopAoe");
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

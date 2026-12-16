@@ -65,6 +65,7 @@ public partial class Player
                         case "isNight":
                         case "unlockCityAtNight":
                         case "dispatchHelicopter":
+                        case "supplyMerchantWithinBusStopAoe":
                             quest.Progress[index] += 1;
                             break;
                         case "countLights":
