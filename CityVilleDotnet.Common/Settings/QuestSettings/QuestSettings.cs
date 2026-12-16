@@ -77,6 +77,8 @@ public class QuestTask
     [XmlAttribute("gate")] public string? Gate { get; set; }
     [XmlAttribute("slots")] public string? Slots { get; set; }
     [XmlAttribute("autoComplete")] public bool AutoComplete { get; set; }
+    [XmlAttribute("sticky")] public string? Sticky { get; set; }
+    [XmlAttribute("stickyType")] public string? StickyType { get; set; }
     [XmlIgnore] public int? Streak { get; set; }
 
     [XmlAttribute("streak")]
@@ -98,6 +100,11 @@ public class QuestTask
     }
 
     [XmlElement("overrideTable")] public List<QuestOverrideTable> OverrideTables { get; set; } = [];
+
+    public bool IsSticky()
+    {
+        return Sticky == "true" || StickyType == "max";
+    }
 }
 
 [Serializable]

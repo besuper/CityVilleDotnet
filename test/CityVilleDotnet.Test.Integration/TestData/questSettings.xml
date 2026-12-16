@@ -379,4 +379,89 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <quest name="qm_test_single_events" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="supplyResortBusiness" type="" total="5"/>
+            <task action="upgradeHotelGuest" type="" total="5"/>
+            <task action="acceptHotelVIPStatus" type="" total="5"/>
+            <task action="grantVIPHotelAccess" type="" total="5"/>
+            <task action="sawFlashMob" type="" total="5"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_plot_events" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="harvestPlotInWeather" type="showers" total="20"/>
+            <task action="harvestPlotInWeather" type="cherryshowers" total="20"/>
+            <task action="harvestPlotsInGreenHouse" type="test_greenhouse_contract,test_weather_crop" total="20"/>
+            <task action="harvestPlotsInGreenHouse" type="Plot" total="20"/>
+            <task action="harvestPlotsInGreenHouse" type="test_crop_slow" total="20"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_init_items" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="checkItemsAtInit" type="test_vote_a,test_vote_b" total="10" sticky="true"/>
+            <task action="checkItemsAtInit" type="test_vote_a,test_vote_b" total="10" stickyType="max"/>
+            <task action="checkItemsAtInit" type="test_vote_a,test_vote_b" total="10" sticky="false"/>
+            <task action="checkItemsAtInit" type="test_vote_a,test_vote_b" total="10" sticky="max"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_theme" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="checkTheme" type="test_snow_day,test_snow_night" total="5" sticky="true"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_garden" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="plantedGardenFlowersByType" type="test_rose" total="5" sticky="false"/>
+            <task action="gardenFlowerCountByType" type="test_rose,test_tulip" total="10" sticky="false"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_crew_gate" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="isMechanicCrewGateComplete" type="test_crew_hood,test_crew_upgrade" total="5" sticky="true"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_broadway" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="broadwayGateComplete" type="test_broadway,test_resort_hotel" gate="buildables,crew_build" total="5" sticky="true" stickyType="max"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_resource_capacity" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countPlayerResourceCapacityByType" type="energy" total="50" sticky="false"/>
+            <task action="countPlayerResourceCapacityByType" type="test_resource" total="50" sticky="false"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_downtown_value" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="compareDowntownAppraisalYield" type="downtownValue" total="9000" stickyType="max"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
 </quests>

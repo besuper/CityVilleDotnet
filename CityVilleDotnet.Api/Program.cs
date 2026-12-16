@@ -236,6 +236,7 @@ ServerUtils.CheckRequiredFiles(logger);
 
 GameSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService<ILogger<GameSettingsManager>>());
 GameSettingsManager.Instance.ApplySunsetOverrides(app.Configuration["runtimeVars:SUNSET_OVERRIDES"]);
+GameSettingsManager.Instance.LoadWeatherForecast(app.Configuration["runtimeVars:WEATHER"]);
 QuestSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService<ILogger<QuestSettingsManager>>());
 
 await SamanthaSeeder.SeedAsync(app.Services);

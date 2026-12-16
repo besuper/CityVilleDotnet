@@ -1246,6 +1246,13 @@ public partial class WorldObject
         return Math.Max(0, requiredCrew - CrewMembers.Count);
     }
 
+    public bool IsCrewGateComplete(string gateName, int crewBonus)
+    {
+        var gates = GameSettingsManager.Instance.GetItem(GetItemName())?.GetGates() ?? [];
+
+        return gates.Any(x => x.Name == gateName && x.Type == "crew") && GetFreeCrewSlots(gateName) <= crewBonus;
+    }
+
     public int GetMaxWorkers()
     {
         if (ContractName is null) return 0;

@@ -63,6 +63,9 @@ public class GreenHouseHarvest(CityVilleDbContext context, IConfiguration config
         if (plotItem.HasMasteries())
             player.IncrementMastery(plotItem.Name, gameItem.NumCrop.Value);
 
+        player.HandleQuestsProgress("harvestPlotsInGreenHouse", itemName: plotItem.Name, amount: gameItem.NumCrop.Value);
+        player.TrackPlotHarvestInWeather(gameItem.NumCrop.Value);
+
         await context.SaveChangesAsync(cancellationToken);
 
         return GatewayService.CreateEmptyResponse();

@@ -5,6 +5,7 @@ using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.HotelGuest;
 using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -127,5 +128,33 @@ public class HotelVisitClosedTest(DatabaseFixture fixture) : IntegrationTest(fix
         var request = new HotelVisitClosedRequest { Action = new HotelVisitClosedActionRequest { Operation = "upgradeGuest" } };
 
         new HotelVisitClosedRequestValidator().Validate(request).IsValid.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("hotelVisitOpen", null, 0, 0)]
+    [InlineData("upgradeGuest", 2, 1, 0)]
+    [InlineData("upgradeGuest", 0, 1, 1)]
+    [InlineData("acceptVIP", null, 1, 1)]
+    public async Task HotelVisitClosed_Operation_ProgressesVisitorHotelQuest(string operation, int? floorId, int upgrades, int vipAccepts)
+    {
+        var (visitor, owner, _) = await Seed(checkedIn: operation != "hotelVisitOpen");
+        visitor.SetGold(1000);
+        visitor.SetCash(100);
+        visitor.Quests.Add(Faker.Quest(name: "qm_test_single_events", length: 5));
+
+        if (operation == "acceptVIP")
+        {
+            owner.GrantHotelVip(WorldType.Main, HotelId, visitor.Snuid);
+        }
+
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new HotelVisitClosed(Context).HandlePacket(CreateRequest(owner, operation, floorId), visitor.Id, TestContext.Current.CancellationToken);
+
+        Context.ChangeTracker.Clear();
+
+        var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_single_events", TestContext.Current.CancellationToken);
+        quest.Progress.Should().Equal(0, upgrades, vipAccepts, 0, 0);
     }
 }

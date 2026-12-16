@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Serialization;
 using CityVilleDotnet.Common.Global;
 using CityVilleDotnet.Common.Settings.GameSettings;
+using CityVilleDotnet.Common.Utils;
 
 namespace CityVilleDotnet.Common.Settings;
 
@@ -43,6 +44,7 @@ public class GameSettingsManager
     private Dictionary<string, SunsetSetting> _sunsets = [];
     private Dictionary<string, TicketSetting> _tickets = [];
     private Dictionary<string, CorporationSetting> _corporations = [];
+    private int[] _weatherForecast = [];
     private bool _isInitialized;
 
     private GameSettingsManager()
@@ -570,6 +572,25 @@ public class GameSettingsManager
 
             _sunsets[theme] = new SunsetSetting { Theme = theme, EndDate = endDate.GetValue<string>() };
         }
+    }
+
+    public void LoadWeatherForecast(string? json)
+    {
+        if (string.IsNullOrEmpty(json) || JsonNode.Parse(json)?["forecast"] is not JsonArray forecast) return;
+
+        _weatherForecast = forecast.GetValues<int>().ToArray();
+    }
+
+    public bool IsRaining()
+    {
+        if (_weatherForecast.Length == 0)
+        {
+            return false;
+        }
+
+        var weatherDay = (ServerUtils.GetCurrentTimeSeconds() - 7 * 60 * 60) / (24 * 60 * 60);
+
+        return _weatherForecast[weatherDay % _weatherForecast.Length] == 1;
     }
 
     public TicketSetting? GetTicket(string theme)

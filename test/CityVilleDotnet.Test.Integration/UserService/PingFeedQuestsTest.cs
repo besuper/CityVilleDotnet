@@ -205,4 +205,60 @@ public class PingFeedQuestsTest(DatabaseFixture fixture) : IntegrationTest(fixtu
         quest.QuestType.Should().Be(QuestType.Completed);
         quest.Progress.Should().Equal(12, 5, 1);
     }
+
+    [Fact]
+    public async Task PingFeedQuests_GardenAndCrewGates_LoadsSlotsAndCrew()
+    {
+        var garden = Faker.WorldObject(itemName: "test_garden_rose", className: BuildingClassType.Garden, worldFlatId: 1);
+        garden.FillSlot(0, "test_flower", 2);
+        garden.FillSlot(1, "test_flower", 2);
+        var hood = Faker.WorldObject(itemName: "test_crew_hood", className: BuildingClassType.Neighborhood, worldFlatId: 2);
+        var broadway = Faker.WorldObject(itemName: "test_broadway", className: BuildingClassType.Municipal, worldFlatId: 3);
+
+        for (var i = 0; i < 4; i++)
+        {
+            hood.AddCrewMember(null);
+            broadway.AddCrewMember(null);
+        }
+
+        var user = Faker.Player(world: Faker.World(objects: [garden, hood, broadway]));
+        user.AddItem("test_gate_material", 2);
+        user.Quests.Add(Faker.Quest(name: "qm_test_garden", length: 2));
+        user.Quests.Add(Faker.Quest(name: "qm_test_crew_gate", length: 1));
+        user.Quests.Add(Faker.Quest(name: "qm_test_broadway", length: 1));
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new PingFeedQuests(Context).HandlePacket([], user.Id, TestContext.Current.CancellationToken);
+
+        Context.ChangeTracker.Clear();
+
+        var player = await Context.Set<Player>().Include(x => x.Quests).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+        player.Quests.Single(x => x.Name == "qm_test_garden").Progress.Should().Equal(2, 2);
+        player.Quests.Single(x => x.Name == "qm_test_crew_gate").Progress.Should().Equal(1);
+        player.Quests.Single(x => x.Name == "qm_test_broadway").Progress.Should().Equal(2);
+    }
+
+    [Fact]
+    public async Task PingFeedQuests_DowntownAppraisal_IncludesSavedBonus()
+    {
+        var tower = Faker.WorldObject(itemName: "test_appraised_tower", className: BuildingClassType.Municipal);
+        tower.AddBonusAppraisal(20, "test_appraisal");
+        var user = Faker.Player(world: Faker.World(objects: [tower], type: WorldType.Downtown));
+        user.SwitchWorld(WorldType.Downtown);
+        user.Quests.Add(Faker.Quest(name: "qm_test_downtown_value", length: 1));
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new PingFeedQuests(Context).HandlePacket([], user.Id, TestContext.Current.CancellationToken);
+
+        Context.ChangeTracker.Clear();
+
+        var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_downtown_value", TestContext.Current.CancellationToken);
+        quest.Progress.Should().Equal(120);
+    }
 }

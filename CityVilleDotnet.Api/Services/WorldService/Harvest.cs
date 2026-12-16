@@ -78,6 +78,11 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
 
         player.TrackHarvest(world, obj, itemName, contractName, experiments);
 
+        if (obj.ClassName == BuildingClassType.Plot)
+        {
+            player.TrackPlotHarvestInWeather();
+        }
+
         logger.LogDebug("Secure rands {Join}", string.Join(",", secureRands.ToArray()));
         logger.LogDebug("Secure rands {SecureRandsCount}", secureRands.Count);
 

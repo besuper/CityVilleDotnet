@@ -1,11 +1,13 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
+using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Franchise;
 using CityVilleDotnet.Factory.FranchiseLocation;
 using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -229,5 +231,35 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var updatedBusiness = await Context.Set<WorldObject>().FirstAsync(x => x.Id == business.Id, TestContext.Current.CancellationToken);
 
         updatedBusiness.State.Should().Be(WorldObjectState.Closed);
+    }
+
+    [Theory]
+    [InlineData("""{"forecast":[1]}""", 1)]
+    [InlineData("""{"forecast":[0]}""", 0)]
+    public async Task Harvest_GrownPlot_ProgressesWeatherQuestOnlyWhenRaining(string forecast, int expected)
+    {
+        var plot = Faker.WorldObject(itemName: "test_crop_slow", className: BuildingClassType.Plot, contractName: "test_weather_crop", state: WorldObjectState.Grown);
+        var player = Faker.Player(world: Faker.World(objects: [plot]));
+        player.Quests.Add(Faker.Quest(name: "qm_test_plot_events", length: 5));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        GameSettingsManager.Instance.LoadWeatherForecast(forecast);
+
+        try
+        {
+            await new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build()).HandlePacket(CreateHarvestRequest(plot.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            GameSettingsManager.Instance.LoadWeatherForecast("""{"forecast":[0]}""");
+        }
+
+        Context.ChangeTracker.Clear();
+
+        var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_plot_events", TestContext.Current.CancellationToken);
+        quest.Progress.Should().Equal(expected, 0, 0, 0, 0);
     }
 }

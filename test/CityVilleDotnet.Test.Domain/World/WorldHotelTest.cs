@@ -108,4 +108,26 @@ public class WorldHotelTest
 
         world.GetMaxResortBusinessCount().Should().Be(1);
     }
+
+    [Theory]
+    [InlineData("test_resort_shop", 7, 1, true)]
+    [InlineData("test_resort_kiosk", 7, 4, false)]
+    public void World_IsInResort_UsesTruncatedRadius(string itemName, int x, int y, bool expected)
+    {
+        var faker = new Faker();
+        var business = Shop(faker, x, y, itemName);
+        var world = faker.World(objects: [Hotel(faker, 0, 0), business]);
+
+        world.IsInResort(business).Should().Be(expected);
+    }
+
+    [Fact]
+    public void World_IsInResort_NoHotel_ReturnsFalse()
+    {
+        var faker = new Faker();
+        var business = Shop(faker, 4, 1);
+        var world = faker.World(objects: [business]);
+
+        world.IsInResort(business).Should().BeFalse();
+    }
 }

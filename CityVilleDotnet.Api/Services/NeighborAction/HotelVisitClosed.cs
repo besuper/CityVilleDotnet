@@ -1,6 +1,7 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
 using CityVilleDotnet.Domain.Entities;
+using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
 using FluorineFx;
@@ -12,7 +13,9 @@ internal sealed class HotelVisitClosed(CityVilleDbContext context) : AmfService<
 {
     public override async Task<ASObject> HandlePacket(HotelVisitClosedRequest request, Guid playerId, CancellationToken cancellationToken)
     {
-        var visitor = await context.Set<Player>().FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
+        var visitor = await context.Set<Player>()
+            .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
         var visitedWorld = visitor.VisitedWorldType;
 
         var owner = await context.Set<Player>()
@@ -32,9 +35,18 @@ internal sealed class HotelVisitClosed(CityVilleDbContext context) : AmfService<
                 break;
             case "upgradeGuest":
                 visitor.UpgradeHotelStay(owner, visitedWorld, hotel, request.Action.FloorId!.Value, request.Action.GiftIndex ?? -1);
+                visitor.HandleQuestsProgress("upgradeHotelGuest");
+
+                if (request.Action.FloorId == 0)
+                {
+                    visitor.HandleQuestsProgress("acceptHotelVIPStatus");
+                }
+
                 break;
             case "acceptVIP":
                 visitor.AcceptHotelVip(owner, visitedWorld, hotel.WorldFlatId);
+                visitor.HandleQuestsProgress("upgradeHotelGuest");
+                visitor.HandleQuestsProgress("acceptHotelVIPStatus");
                 break;
         }
 

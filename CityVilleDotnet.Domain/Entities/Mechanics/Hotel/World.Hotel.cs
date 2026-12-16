@@ -15,7 +15,7 @@ public partial class World
     public int GetMaxResortBusinessCount()
     {
         var hotels = GetHotels()
-            .Select(x => (Hotel: x, Center: GetCenter(x), Radius: (int)(GameSettingsManager.Instance.GetItem(x.ItemName)?.Shockwave?.Radius ?? 0)))
+            .Select(x => (Hotel: x, Center: GetCenter(x), Radius: GetResortRadius(x)))
             .ToList();
 
         if (hotels.Count == 0)
@@ -41,6 +41,23 @@ public partial class World
             .Select(x => x.Count())
             .DefaultIfEmpty(0)
             .Max();
+    }
+
+    public bool IsInResort(WorldObject business)
+    {
+        var (x, y) = GetCenter(business);
+
+        return GetHotels().Any(hotel =>
+        {
+            var (hotelX, hotelY) = GetCenter(hotel);
+
+            return double.Hypot(x - hotelX, y - hotelY) <= GetResortRadius(hotel);
+        });
+    }
+
+    private static int GetResortRadius(WorldObject hotel)
+    {
+        return (int)(GameSettingsManager.Instance.GetItem(hotel.ItemName)?.Shockwave?.Radius ?? 0);
     }
 
     private IEnumerable<WorldObject> GetHotels()

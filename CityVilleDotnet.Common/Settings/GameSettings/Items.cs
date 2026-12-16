@@ -185,6 +185,7 @@ public class GameItem
     [XmlElement("harvestLoopConfig")] public HarvestLoopConfigItem? HarvestLoopConfig { get; set; }
     [XmlElement("corporationType")] public string? CorporationType { get; set; }
     [XmlElement("corporationLevel")] public int CorporationLevel { get; set; }
+    [XmlElement("gardenType")] public string? GardenType { get; set; }
     [XmlElement("partyType")] public string? PartyType { get; set; }
     [XmlElement("partyLevel")] public int PartyLevel { get; set; }
     [XmlElement("peepType")] public string? PeepType { get; set; }

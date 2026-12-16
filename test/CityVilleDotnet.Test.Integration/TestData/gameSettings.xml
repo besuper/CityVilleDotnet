@@ -1734,6 +1734,34 @@
             </mechanics>
             <gates/>
         </item>
+        <item name="test_garden_rose" type="garden" className="Garden" buyable="false">
+            <gardenType>test_rose</gardenType>
+            <gates/>
+        </item>
+        <item name="test_garden_tulip" type="garden" className="Garden" buyable="false">
+            <gardenType>test_tulip</gardenType>
+            <gates/>
+        </item>
+        <item name="test_broadway" type="municipal" className="Municipal" buyable="false">
+            <gates>
+                <gate type="inventory" name="buildables">
+                    <key name="test_gate_material" amount="2"/>
+                </gate>
+                <gate type="crew" name="crew_build">
+                    <key name="required_crew" amount="2"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_appraised_tower" type="municipal" className="Municipal" buyable="false">
+            <appraisal id="test_appraisal" min="100" max="150"/>
+            <gates/>
+        </item>
+        <item name="test_weather_crop" type="plot_contract" buyable="false">
+            <coinYield>50</coinYield>
+            <xpYield>2</xpYield>
+            <growTime>0.001</growTime>
+            <gates/>
+        </item>
         <item name="test_train" type="train">
             <workers cashCost="5" amount="2"/>
         </item>
@@ -2295,6 +2323,11 @@
             </reward>
         </viral>
     </virals>
+    <worldConfigs>
+        <worldConfig name="world_downtown">
+            <appraisal>test_appraisal</appraisal>
+        </worldConfig>
+    </worldConfigs>
     <regenerableResources>
         <regenerableResource name="gas" regenInterval="86400" regenAmount="4" regenCap="12" softCap="50"/>
     </regenerableResources>

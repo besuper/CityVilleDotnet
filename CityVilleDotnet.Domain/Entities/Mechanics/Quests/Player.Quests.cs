@@ -4,6 +4,7 @@ using CityVilleDotnet.Common.Settings.QuestSettings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Domain.EnumExtensions;
+using CityVilleDotnet.Domain.GameEntities;
 using Microsoft.Extensions.Logging;
 using System.Text.RegularExpressions;
 
@@ -66,6 +67,11 @@ public partial class Player
                         case "unlockCityAtNight":
                         case "dispatchHelicopter":
                         case "supplyMerchantWithinBusStopAoe":
+                        case "supplyResortBusiness":
+                        case "upgradeHotelGuest":
+                        case "acceptHotelVIPStatus":
+                        case "grantVIPHotelAccess":
+                        case "sawFlashMob":
                             quest.Progress[index] += 1;
                             break;
                         case "countLights":
@@ -80,7 +86,15 @@ public partial class Player
 
                             break;
                         case "plantMechanicByClass":
+                        case "harvestPlotInWeather": // className is the current weather
                             if (taskType == className)
+                            {
+                                quest.Progress[index] += amount;
+                            }
+
+                            break;
+                        case "harvestPlotsInGreenHouse":
+                            if (itemName is not null && (taskType == "Plot" || (splitType ?? [taskType]).Contains(itemName)))
                             {
                                 quest.Progress[index] += amount;
                             }
@@ -370,6 +384,32 @@ public partial class Player
                         quest.Progress[index] = names.Sum(CountInventoryItem);
                         continue;
                     }
+                    case "checkItemsAtInit":
+                        SetStateProgress(quest, index, task, (splitType ?? [taskType]).Sum(CountInventoryItem));
+                        continue;
+                    case "checkTheme":
+                        SetStateProgress(quest, index, task, (splitType ?? [taskType]).Count(GetWorld().ThemeCollections.Contains));
+                        continue;
+                    case "plantedGardenFlowersByType":
+                    case "gardenFlowerCountByType":
+                        SetStateProgress(quest, index, task, GetWorld().CountPlantedGardenFlowers(splitType ?? [taskType]));
+                        continue;
+                    case "isMechanicCrewGateComplete":
+                        SetStateProgress(quest, index, task, GetWorld().IsMechanicCrewGateComplete(splitType ?? [taskType], CountInventoryItem("crew_bonus")) ? 1 : 0);
+                        continue;
+                    case "broadwayGateComplete":
+                        SetStateProgress(quest, index, task, CountCompletedBroadwayGates(splitType ?? [taskType], task.Gate?.Split(',') ?? []));
+                        continue;
+                    case "countPlayerResourceCapacityByType":
+                        SetStateProgress(quest, index, task, taskType == "energy" ? GetEnergyMax() : 0);
+                        continue;
+                    case "compareDowntownAppraisalYield":
+                        if (GetWorld().Type == WorldType.Downtown)
+                        {
+                            SetStateProgress(quest, index, task, GetWorld().ToAppraisalSummaryDto().Yield);
+                        }
+
+                        continue;
                     case "haveEnergyBonus":
                         quest.Progress[index] = int.TryParse(taskType, out var energyBonus) && GetEnergyModifierTotal() >= energyBonus ? 1 : 0;
                         continue;
@@ -520,6 +560,30 @@ public partial class Player
                 }
             }
         }
+    }
+
+    private static void SetStateProgress(Quest quest, int index, QuestTask task, int value)
+    {
+        quest.Progress[index] = task.IsSticky() ? Math.Max(quest.Progress[index], value) : value;
+    }
+
+    private int CountCompletedBroadwayGates(string[] itemNames, string[] gateNames)
+    {
+        var building = GetWorld().Objects.LastOrDefault(x => x.StoredInId is null && itemNames.Contains(x.ItemName));
+
+        if (building is null)
+        {
+            return 0;
+        }
+
+        if (building.IsHotel())
+        {
+            return 3;
+        }
+
+        var crewBonus = CountInventoryItem("crew_bonus");
+
+        return gateNames.Count(gate => HasInventoryGateKeys(building.GetItemName(), gate) || building.IsCrewGateComplete(gate, crewBonus));
     }
 
     // GameQuestUtility::countActionBy*SubHelper

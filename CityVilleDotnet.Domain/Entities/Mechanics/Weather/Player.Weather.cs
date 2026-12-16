@@ -1,3 +1,5 @@
+using CityVilleDotnet.Common.Settings;
+
 namespace CityVilleDotnet.Domain.Entities;
 
 public partial class Player
@@ -12,5 +14,13 @@ public partial class Player
         HandleQuestsProgress("giveWeatherItem", className: "showers");
 
         return secureRands;
+    }
+
+    public void TrackPlotHarvestInWeather(int amount = 1)
+    {
+        if (GameSettingsManager.Instance.IsRaining())
+        {
+            HandleQuestsProgress("harvestPlotInWeather", className: "showers", amount: amount);
+        }
     }
 }

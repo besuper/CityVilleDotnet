@@ -249,6 +249,20 @@ public partial class World
             .FirstOrDefault();
     }
 
+    public bool IsMechanicCrewGateComplete(string[] itemNames, int crewBonus)
+    {
+        var buildings = Objects.Where(x => x.StoredInId is null && x.ItemName == itemNames[0]).ToList();
+
+        return buildings.Count > 0 ? buildings.Any(x => x.IsCrewGateComplete("storage", crewBonus)) : CountBuildingByNames(itemNames) > 0;
+    }
+
+    public int CountPlantedGardenFlowers(string[] gardenTypes)
+    {
+        return Objects
+            .Where(x => x.StoredInId is null && x.ClassName == BuildingClassType.Garden && GameSettingsManager.Instance.GetItem(x.ItemName)?.GardenType is { } gardenType && gardenTypes.Contains(gardenType))
+            .Sum(x => x.Slots.Count);
+    }
+
     public int CountZooAnimals(string enclosureItemName)
     {
         var enclosure = Objects.FirstOrDefault(x => x.ItemName.Equals(enclosureItemName));

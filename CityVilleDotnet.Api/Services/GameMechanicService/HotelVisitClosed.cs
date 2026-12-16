@@ -1,6 +1,7 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
 using CityVilleDotnet.Domain.Entities;
+using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using FluentValidation;
 using FluorineFx;
@@ -13,10 +14,13 @@ internal sealed class HotelVisitClosed(CityVilleDbContext context) : AmfService<
     public override async Task<ASObject> HandlePacket(HotelVisitClosedRequest request, Guid playerId, CancellationToken cancellationToken)
     {
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.HotelGuests.Where(g => g.HotelId == request.ObjectId))
+            .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         player.GrantHotelVip(player.LastPlayedWorldType, request.ObjectId, request.Action.GuestId);
+        player.HandleQuestsProgress("grantVIPHotelAccess");
 
         await context.SaveChangesAsync(cancellationToken);
 
