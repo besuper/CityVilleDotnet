@@ -37,9 +37,42 @@ public class Quest
 
     public DateTime CreatedAt { get; private set; }
 
-    public static Quest Create(string name, int length, QuestType questType)
+    public List<QuestExtraData> ExtraData { get; private set; } = [];
+
+    public static Quest Create(Player player, string name, int length, QuestType questType)
     {
-        return new Quest(name, new int[length], new int[length], questType);
+        var quest = new Quest(name, new int[length], new int[length], questType);
+        player.InitializeQuestStartValues(quest);
+
+        return quest;
+    }
+
+    public long? GetExtraData(string key, string subKey = "")
+    {
+        return ExtraData.FirstOrDefault(x => x.Key == key && x.SubKey == subKey)?.Value;
+    }
+
+    public List<string> GetExtraDataSubKeys(string key)
+    {
+        return ExtraData.Where(x => x.Key == key && x.SubKey != "").Select(x => x.SubKey).ToList();
+    }
+
+    public void SetExtraData(string key, string subKey, long value)
+    {
+        var data = ExtraData.FirstOrDefault(x => x.Key == key && x.SubKey == subKey);
+
+        if (data is null)
+        {
+            ExtraData.Add(new QuestExtraData(key, subKey, value));
+            return;
+        }
+
+        data.SetValue(value);
+    }
+
+    public void RemoveExtraData(string key)
+    {
+        ExtraData.RemoveAll(x => x.Key == key);
     }
 
     public bool IsCompleted()
@@ -101,7 +134,7 @@ public class Quest
         }
     }
 
-    public List<Quest> StartSequels()
+    public List<Quest> StartSequels(Player player)
     {
         var sequels = new List<Quest>();
         var questItem = QuestSettingsManager.Instance.GetItem(Name);
@@ -115,7 +148,7 @@ public class Quest
             if (sequelItem is null) continue;
 
             // TODO: Add support for pending tasks
-            var newQuest = Create(sequelItem.Name, sequelItem.Tasks.Tasks.Count, QuestType.Active);
+            var newQuest = Create(player, sequelItem.Name, sequelItem.Tasks.Tasks.Count, QuestType.Active);
 
             sequels.Add(newQuest);
         }

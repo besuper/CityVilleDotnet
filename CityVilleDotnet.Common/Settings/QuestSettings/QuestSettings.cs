@@ -76,6 +76,7 @@ public class QuestTask
     [XmlAttribute("groupId")] public string? GroupId { get; set; }
     [XmlAttribute("gate")] public string? Gate { get; set; }
     [XmlAttribute("slots")] public string? Slots { get; set; }
+    [XmlAttribute("max")] public int Max { get; set; }
     [XmlAttribute("autoComplete")] public bool AutoComplete { get; set; }
     [XmlAttribute("sticky")] public string? Sticky { get; set; }
     [XmlAttribute("stickyType")] public string? StickyType { get; set; }

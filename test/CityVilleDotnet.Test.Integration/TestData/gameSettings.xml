@@ -1526,6 +1526,19 @@
                 <reward name="gas" amount="3"/>
             </regenerableRewards>
         </item>
+        <item name="test_quest_house" type="residence" buyable="true">
+            <cost>100</cost>
+            <population min="100" max="100"/>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+        </item>
+        <item name="test_city_light" type="decoration" buyable="false" placeable="false">
+            <inventoryChecks>
+                <inventoryCheck type="add" callback="onItemAdd">
+                    <params featureDataKey="cityAtNight"/>
+                </inventoryCheck>
+            </inventoryChecks>
+        </item>
         <item name="test_gas_consume" type="decoration" buyable="false" placeable="false">
             <inventoryChecks>
                 <inventoryCheck type="add" callback="onRegenerableResourceAdd">

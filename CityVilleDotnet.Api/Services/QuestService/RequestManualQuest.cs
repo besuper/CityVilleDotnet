@@ -23,7 +23,9 @@ internal sealed class RequestManualQuest(CityVilleDbContext context, ILogger<Req
             throw new Exception("Quest name can't be null");
 
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Quests)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null)
@@ -40,7 +42,7 @@ internal sealed class RequestManualQuest(CityVilleDbContext context, ILogger<Req
             return new CityVilleResponse().Data(new ASObject { { "questStarted", 0 } });
         }
 
-        var newQuest = Quest.Create(questName, quest.Tasks.Tasks.Count, QuestType.Active);
+        var newQuest = Quest.Create(player, questName, quest.Tasks.Tasks.Count, QuestType.Active);
         player.Quests.Add(newQuest);
 
         await context.SaveChangesAsync(cancellationToken);

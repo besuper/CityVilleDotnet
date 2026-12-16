@@ -207,7 +207,6 @@ public partial class Player
                             }
 
                             break;
-                        case "incrementalPopulationCount":
                         case "gainLevels":
                             quest.Progress[index] += amount;
                             break;
@@ -259,6 +258,17 @@ public partial class Player
                 if (actionTask == "gainLevels" && Level >= GameSettingsManager.Instance.GetSettings().HighestLevel)
                 {
                     quest.Progress[index] = int.Parse(task.Total);
+                    continue;
+                }
+
+                // TODO: Clean the old += of gainLevels incrementalExpansionCount and countLights => now use current - start
+                if (GetQuestStartKey(actionTask) is { } start)
+                {
+                    if (quest.GetExtraData(start.Key, start.SubKey) is { } startValue && GetQuestCurrentValue(actionTask) is { } currentValue)
+                    {
+                        SetStateProgress(quest, index, task, (int)Math.Max(0, currentValue - startValue));
+                    }
+
                     continue;
                 }
 
@@ -617,7 +627,7 @@ public partial class Player
                 item.ClaimRewards(this);
                 consumedItems.AddRange(ConsumeQuestItems(item.Name));
 
-                newQuests.AddRange(item.StartSequels());
+                newQuests.AddRange(item.StartSequels(this));
             }
         }
 
@@ -726,7 +736,7 @@ public partial class Player
     {
         if (Quests.Any(q => q.Name == questItem.Name)) return false;
 
-        Quests.Add(Quest.Create(questItem.Name, questItem.Tasks.Tasks.Count, QuestType.Active));
+        Quests.Add(Quest.Create(this, questItem.Name, questItem.Tasks.Tasks.Count, QuestType.Active));
         GrantQuestStartItems(questItem);
 
         return true;

@@ -370,6 +370,7 @@ public class EditModel(CityVilleDbContext dbContext, UserManager<ApplicationUser
         var player = await dbContext.Set<Player>()
             .Include(x => x.Quests)
             .Include(x => x.InventoryItems)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
         if (player is null)

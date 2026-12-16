@@ -19,7 +19,6 @@ public class QuestDto
     [JsonPropertyName("expired")] public bool Expired { get; set; }
     [JsonPropertyName("activatedTime")] public long ActivatedTime { get; set; }
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }
-    // TODO: Persist this, task like incrementalPopulationCount will loose its progress after reload
     [JsonPropertyName("extraData")] public ASObject ExtraData { get; set; } = new();
 }
 
@@ -55,14 +54,50 @@ public static class QuestDtoMapper
             switch (tasks[index].Action)
             {
                 case "countLights":
-                    extraData["oldLightCount"] = player.CityLightCount - model.Progress[index];
-                    break;
                 case "incrementalExpansionCount":
-                    extraData["incrementalExpansion"] = player.ExpansionsPurchased - model.Progress[index];
+                case "incrementalPopulationCount":
+                case "gainLevels":
+                    if (player.GetQuestStartKey(tasks[index].Action) is { } start && model.GetExtraData(start.Key, start.SubKey) is { } startValue)
+                    {
+                        extraData[start.Key] = (int)startValue;
+                    }
+
+                    if (tasks[index].Action == "gainLevels")
+                    {
+                        extraData["total"] = int.Parse(tasks[index].Total);
+                    }
+
+                    break;
+                case "uniqueNeighborVisit":
+                {
+                    var visits = new ASObject();
+
+                    foreach (var neighborId in model.GetExtraDataSubKeys("neighborsVisited"))
+                    {
+                        visits[neighborId] = (int)model.GetExtraData("neighborsVisited", neighborId)!.Value;
+                    }
+
+                    extraData["neighborsVisited"] = visits;
+                    break;
+                }
+                case "countNewNeighbors":
+                    extraData["neighbors"] = model.GetExtraDataSubKeys("neighbors");
+                    extraData["total"] = int.Parse(tasks[index].Total);
+                    extraData["max"] = tasks[index].Max;
                     break;
                 case "countNumAtThisStreak":
                 case "checkStreakEffect":
                     extraData["streak"] = tasks[index].Streak ?? 0;
+                    break;
+                case "itemGateComplete":
+                case "broadwayGateComplete":
+                    extraData["gate"] = tasks[index].Gate;
+                    break;
+                case "checkThemeparkSlots":
+                    extraData["slots"] = tasks[index].Slots;
+                    break;
+                case "capturePreyByID":
+                    extraData["groupId"] = tasks[index].GroupId;
                     break;
             }
         }

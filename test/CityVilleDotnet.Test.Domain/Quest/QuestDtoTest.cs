@@ -65,4 +65,44 @@ public class QuestDtoTest
 
         component.Should().ContainSingle().Which.Name.Should().Be(active.Name);
     }
+
+    [Theory]
+    [InlineData("qm_test_alps_tracker", "gate", "pre_upgrade")]
+    [InlineData("qm_test_broadway", "gate", "buildables,crew_build")]
+    [InlineData("qm_test_themepark", "slots", "0,1,2")]
+    [InlineData("qm_test_fishing", "groupId", "test_prey")]
+    public void Quest_ToDto_ExtraData_ContainsTaskSetting(string questName, string key, string expected)
+    {
+        var faker = new Faker();
+
+        var extraData = faker.Quest(name: questName, length: 1).ToDto(faker.Player()).ExtraData;
+
+        extraData[key].Should().Be(expected);
+    }
+
+    [Fact]
+    public void Quest_ToDto_ExtraData_WithoutStartValue_DoesNotContainIt()
+    {
+        var faker = new Faker();
+
+        var extraData = faker.Quest(name: "qm_test_castle", length: 4).ToDto(faker.Player()).ExtraData;
+
+        extraData.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Quest_ToDto_ExtraData_NewNeighbors_OnlyContainsNeighborIds()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+        var quest = faker.Quest(name: "qm_test_neighbor_gate", length: 1);
+        player.Quests.Add(quest);
+        player.UpdateNewNeighborQuests();
+
+        var extraData = quest.ToDto(player).ExtraData;
+
+        extraData["neighbors"].Should().BeOfType<List<string>>().Which.Should().BeEmpty();
+        extraData["total"].Should().Be(2);
+        extraData["max"].Should().Be(25);
+    }
 }

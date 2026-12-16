@@ -11,9 +11,10 @@ public static class QuestFactory
         int length = 3,
         QuestType questType = QuestType.Active)
     {
-        return Domain.Entities.Quest.Create(
+        return new Domain.Entities.Quest(
             name ?? faker.Random.String2(64),
-            length,
+            new int[length],
+            new int[length],
             questType);
     }
 }

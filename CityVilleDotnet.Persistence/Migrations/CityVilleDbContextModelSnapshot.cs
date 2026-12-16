@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212143743_AddCorporationBoughtBusinessCount";
+    public override string LastMigrationId => "20261216183150_AddQuestExtraData";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1091,6 +1091,38 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("QuestType");
 
                 b.ToTable("Quest");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.QuestExtraData", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("QuestId")
+                    .HasColumnType("int");
+
+                b.Property<string>("SubKey")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<long>("Value")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("QuestId", "Key", "SubKey")
+                    .IsUnique();
+
+                b.ToTable("QuestExtraData");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.RequestInventoryItem", b =>
@@ -2237,6 +2269,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PlayerId");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.QuestExtraData", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Quest", null)
+                    .WithMany("ExtraData")
+                    .HasForeignKey("QuestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.RequestInventoryItem", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
@@ -2535,6 +2576,11 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Captures");
 
                 b.Navigation("Hunters");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Quest", b =>
+            {
+                b.Navigation("ExtraData");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.SocialPost", b =>

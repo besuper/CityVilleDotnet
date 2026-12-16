@@ -105,11 +105,6 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
 
         world.CalculatePopulation();
 
-        if (finishedItem?.Population?.Min is not null)
-        {
-            player.HandleQuestsProgress("incrementalPopulationCount", amount: finishedItem.Population.Min.Value);
-        }
-
         player.HandleQuestsProgress(""); // Empty actionType to force recheck counts
         player.HandleQuestsProgress("finishConstructionByName", itemName: obj.GetItemName());
         player.HandleQuestsProgress("finishConstructionByKeyword", itemName: obj.GetItemName());

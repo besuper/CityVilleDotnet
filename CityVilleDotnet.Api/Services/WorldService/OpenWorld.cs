@@ -110,6 +110,7 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
             var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
 
             trackedPlayer.SpawnEligibleQuests(experiments);
+            trackedPlayer.InitializeQuestStartValues();
             
             trackedPlayer.HandleQuestsProgress("travel", itemName: request.WorldType.ToDescriptionString());
 

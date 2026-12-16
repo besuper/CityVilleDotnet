@@ -464,4 +464,104 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <!-- Same task types and attributes as q_italian_castle_3 -->
+    <quest name="qm_test_castle" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_castle" total="1" sticky="true"/>
+            <task action="visitorHelp" type="businessSendTour" total="50" sticky="true"/>
+            <task action="harvestBusinessByName" type="test_bus,test_bus_2" total="20" sticky="true"/>
+            <task action="incrementalPopulationCount" type="population" total="400" sticky="false"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_castle_intro" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_castle_intro" total="1" sticky="true"/>
+        </tasks>
+        <sequels>
+            <sequel name="qm_test_castle"/>
+        </sequels>
+    </quest>
+    <!-- Same population tasks as q_bookchapter1: several tasks sharing the same start value, without type -->
+    <quest name="qm_test_book_chapter" delay="1" visible="false" spawns_from="_manual">
+        <tasks>
+            <task action="incrementalPopulationCount" total="300" sticky="max"/>
+            <task action="incrementalPopulationCount" total="0" sticky="max"/>
+            <task action="incrementalPopulationCount" total="0" sticky="max"/>
+        </tasks>
+    </quest>
+    <!-- Same task types as q_city2ndbirthday_1 -->
+    <quest name="qm_test_city_birthday" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_city_birthday" total="1" sticky="true"/>
+            <task action="consumeItemsAtInit" type="test_flyer" total="15" sticky="true"/>
+            <task action="incrementalExpansionCount" type="" total="1" sticky="false"/>
+        </tasks>
+    </quest>
+    <!-- Same task types as q_stock_exchange_3 -->
+    <quest name="qm_test_stock_levels" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_stock_levels" total="1" sticky="true"/>
+            <task action="deliver" type="coin" total="200000" sticky="true"/>
+            <task action="gainLevels" type="" total="1" sticky="false"/>
+        </tasks>
+    </quest>
+    <quest name="qm_test_xp_reward" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_xp_reward" total="1" sticky="true"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="12"/>
+        </resourceModifiers>
+    </quest>
+    <!-- Same light task as q_night_light -->
+    <quest name="qm_test_night_light" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_night_light" total="1" sticky="true"/>
+            <task action="countLights" type="" total="40" stickyType="false"/>
+        </tasks>
+    </quest>
+    <!-- Same task types as qt_outdoorrafting -->
+    <quest name="qm_test_rafting" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="seenQuest" type="qm_test_rafting" total="1" sticky="true"/>
+            <task action="consumeItemsAtInit" type="test_flyer" total="8" sticky="true"/>
+            <task action="uniqueNeighborVisit" type="43200" total="3" sticky="true"/>
+            <task action="harvestBusinessByClass" type="Business" total="80" sticky="true"/>
+        </tasks>
+    </quest>
+    <!-- Same task as neighbor_gate_quest_1 -->
+    <quest name="qm_test_neighbor_gate" delay="1" visible="false" spawns_from="_manual">
+        <tasks>
+            <task action="countNewNeighbors" type="" total="2" max="25" sticky="false"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards itemUnlock="qux_test_bookstore"/>
+        </resourceModifiers>
+    </quest>
+    <quest name="qm_test_neighbor_gate_low_max" delay="1" visible="false" spawns_from="_manual">
+        <tasks>
+            <task action="countNewNeighbors" type="" total="2" max="3" sticky="false"/>
+        </tasks>
+    </quest>
+    <!-- Same gate task as qh_alps_tracker_2 -->
+    <quest name="qm_test_alps_tracker" delay="1" visible="false" spawns_from="_manual">
+        <tasks>
+            <task action="itemGateComplete" type="test_tuned_gate_building" gate="pre_upgrade" total="1" sticky="true"/>
+        </tasks>
+    </quest>
+    <!-- Same slot task as qm_themepark_1 -->
+    <quest name="qm_test_themepark" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="checkThemeparkSlots" type="test_theme_park,test_theme_park_level2" slots="0,1,2" total="3" sticky="false"/>
+        </tasks>
+    </quest>
+    <!-- Same capture task as qf_fishing_1 -->
+    <quest name="qm_test_fishing" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="capturePreyByID" type="" groupId="test_prey" total="10" sticky="true"/>
+        </tasks>
+    </quest>
 </quests>

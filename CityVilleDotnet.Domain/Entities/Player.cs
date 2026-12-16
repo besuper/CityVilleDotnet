@@ -84,7 +84,7 @@ public partial class Player
         Worlds.Add(world);
         AppUser = appUser;
 
-        Quests.Add(Quest.Create("q_rename_city", 1, QuestType.Active));
+        Quests.Add(Quest.Create(this, "q_rename_city", 1, QuestType.Active));
     }
 
     // Player::addCollectable

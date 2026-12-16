@@ -50,6 +50,7 @@ public class InitialVisit(CityVilleDbContext context) : AmfService<InitialVisitR
         }
         
         currentUser.HandleQuestsProgress("neighborVisit", recipientId == -1 ? "-1" : "");
+        currentUser.UpdateNeighborVisit(recipientId);
 
         var response = new ASObject
         {

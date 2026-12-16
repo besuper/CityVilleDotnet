@@ -15,6 +15,9 @@ public class QuestConfiguration : IEntityTypeConfiguration<Quest>
         builder.PrimitiveCollection(x => x.Progress).HasMaxLength(512);
         builder.PrimitiveCollection(x => x.Purchased).HasMaxLength(512);
 
+        builder.HasMany(x => x.ExtraData).WithOne().HasForeignKey("QuestId").IsRequired();
+        builder.Navigation(x => x.ExtraData).AutoInclude();
+
         builder.HasIndex(x => x.Name);
         builder.HasIndex(x => x.QuestType);
     }
