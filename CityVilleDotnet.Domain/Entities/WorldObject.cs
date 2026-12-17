@@ -1097,7 +1097,6 @@ public partial class WorldObject
         BuiltFloorCount++;
     }
 
-    // From HarvestableResource::visitBoost
     public void BoostPlot()
     {
         if (GetClassName() is not (BuildingClassType.Plot or BuildingClassType.Ship))
@@ -1105,11 +1104,17 @@ public partial class WorldObject
             throw new Exception($"Can't water {ClassName}");
         }
 
+        BoostGrowth();
+    }
+
+    // From HarvestableResource::visitBoost
+    private void BoostGrowth()
+    {
         var settings = GameSettingsManager.Instance.GetSettings();
         var growTimeMs = GetGrowTimeMs();
         var visitBoost = growTimeMs * settings.BoostGrowMultiplier;
         var instantLimit = settings.BoostGrowInstantHourLimit / 23.0 * settings.DailyCollectCycleTimeSeconds * 1000 * settings.GrowMultiplier;
-        var growTimeLeft = growTimeMs - (ServerUtils.GetCurrentTime() - (PlantTime ?? throw new Exception("Can't water a plot without plantTime")));
+        var growTimeLeft = growTimeMs - (ServerUtils.GetCurrentTime() - (PlantTime ?? throw new Exception($"Can't boost {ItemName} without plantTime")));
 
         if (growTimeLeft < visitBoost || growTimeMs <= instantLimit)
         {
@@ -1126,6 +1131,26 @@ public partial class WorldObject
         if (State != WorldObjectState.Plowed) throw new Exception($"Can't plant {contractName} on {ItemName} in state {State}");
 
         StartContract(contractName, WorldObjectState.Planted);
+    }
+
+    public void BoostMechanicContract()
+    {
+        if (State != WorldObjectState.Planted)
+        {
+            throw new Exception($"No contract to boost on {ItemName}");
+        }
+
+        BoostGrowth();
+    }
+
+    public void UnwitherMechanicContract()
+    {
+        if (!IsWithered())
+        {
+            throw new Exception($"No withered contract on {ItemName}");
+        }
+
+        SetFullGrown();
     }
 
     public int GetMechanicContractInstaReadyCost(double costMultiplier)

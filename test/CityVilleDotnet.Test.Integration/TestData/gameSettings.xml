@@ -1648,6 +1648,8 @@
                     <mechanic type="contractHarvest" className="HarvestContractMechanic" priority="2" data="contract"/>
                 </gameEventMechanics>
                 <gameEventMechanics gameMode="visitReplayAction">
+                    <mechanic type="contractBoost" className="VisitReplayBoostContractMechanic" priority="1" data="contract"/>
+                    <mechanic type="contractUnwither" className="VisitReplayUnwitherContractMechanic" priority="2" data="contract"/>
                     <mechanic type="contractHarvest" className="VisitReplayHarvestContractMechanic" priority="2" data="contract"/>
                 </gameEventMechanics>
             </mechanics>
@@ -1679,6 +1681,9 @@
                     <mechanic type="contractHarvest" className="VisitReplayHarvestFriendContractMechanic" priority="2" data="contract"/>
                 </gameEventMechanics>
             </mechanics>
+        </item>
+        <item name="test_cargo_plane_short_contract" type="contract" buyable="true" allowWither="true">
+            <growTime>0.001</growTime>
         </item>
         <item name="test_cargo_plane_contract" type="contract" buyable="true" allowWither="false">
             <contractPlaceableOn>test_cargo_plane_kw</contractPlaceableOn>
