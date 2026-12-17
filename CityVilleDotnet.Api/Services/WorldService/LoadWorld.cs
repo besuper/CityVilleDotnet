@@ -61,12 +61,13 @@ public sealed class LoadWorld(CityVilleDbContext context, ILogger<LoadWorld> log
             context.Entry(playerToLoad).State = EntityState.Detached;
         }
         
-        var allWorlds = await context.Set<World>()
+        var otherWorlds = await context.Set<World>()
             .AsNoTracking()
-            .Where(w => w.Player!.Id == playerToLoad.Id)
+            .Include(w => w.Objects)
+            .Where(w => w.Player!.Id == playerToLoad.Id && w.Type != request.Type)
             .ToListAsync(cancellationToken);
 
-        var dtoUser = playerToLoad.ToDto(allWorlds);
+        var dtoUser = playerToLoad.ToDto(otherWorlds);
 
         var response = AmfConverter.Convert(dtoUser.UserInfo) as ASObject;
         response!["franchises"] = new List<object>();

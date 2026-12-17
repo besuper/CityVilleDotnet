@@ -156,18 +156,20 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
         if (user is null)
             throw new Exception("Player not initialized correctly");
 
-        // Rows only, the summaries of the non active worlds are built from the persisted fields
-        var allWorlds = await context.Set<World>()
+        var otherWorlds = await context.Set<World>()
             .AsNoTracking()
-            .Where(w => w.Player!.Id == user.Id)
+            .Include(w => w.Objects)
+            .Where(w => w.Player!.Id == user.Id && w.Type != user.LastPlayedWorldType)
             .ToListAsync(cancellationToken);
 
-        var userObj = AmfConverter.Convert(user.ToDto(allWorlds));
+        var userObj = AmfConverter.Convert(user.ToDto(otherWorlds));
 
         var quests = new ASObject();
 
         if (!user.IsNew)
+        {
             quests["QuestComponent"] = AmfConverter.Convert(user.ToQuestComponent());
+        }
 
         if (userObj is null) throw new DomainException(GameErrorType.ForceReload, "Error while initializing user");
 

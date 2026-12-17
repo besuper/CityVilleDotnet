@@ -127,6 +127,13 @@ public class ItemCapFeatureDto
     [JsonPropertyName("itemCounts")] public required Dictionary<string, int> ItemCounts { get; set; }
 }
 
+public class WonderCraftingFeatureDto
+{
+    [JsonPropertyName("lastUnlockTime")] public int LastUnlockTime { get; set; }
+
+    [JsonPropertyName("unlockedWonders")] public List<string> UnlockedWonders { get; set; } = [];
+}
+
 public class SocialInventoryFeatureDto
 {
     [JsonPropertyName("samObjectIds")] public required Dictionary<string, int> SamObjectIds { get; set; }
@@ -137,6 +144,8 @@ public static class FeatureDataDtoMapper
     // Enable or disable some features for the user
     public static Dictionary<string, object> ToFeatureDataDto(this Player model, List<World> summaryWorlds)
     {
+        var countedItems = GameSettingsManager.Instance.GetFeatureDataCountedItems();
+
         var featureData = new Dictionary<string, object>
         {
             ["rewardForSpend"] = new RewardForSpendFeatureDto(),
@@ -157,7 +166,11 @@ public static class FeatureDataDtoMapper
             ["matchup"] = new EmptyDto(),
             ["trickOrTreat"] = new EmptyDto(),
             ["poll"] = new EmptyDto(),
-            ["itemCounts"] = new EmptyDto(),
+            ["itemCounts"] = summaryWorlds
+                .SelectMany(w => w.Objects)
+                .Where(o => o.StoredInId is null && countedItems.Contains(o.ItemName))
+                .GroupBy(o => o.ItemName)
+                .ToDictionary(g => g.Key, g => g.Count()),
             ["rollCall"] = false,
             ["subway"] = new List<object>(),
             ["goal"] = new GoalFeatureDto
@@ -197,6 +210,9 @@ public static class FeatureDataDtoMapper
             ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
             ["permitCenter"] = new PermitCenterFeatureDto { PermitCount = model.GetPermitCenterCount() },
             ["itemCapHelper"] = new ItemCapFeatureDto { ItemCounts = model.GetItemCapCounts() },
+            // TODO: implement WonderCraftingService
+            ["wonderCraftingS01"] = new WonderCraftingFeatureDto(),
+            ["naturalWondersS01"] = new WonderCraftingFeatureDto(),
             ["globalTable"] = model.ToGlobalTableDto(),
             ["party"] = model.PartyPeeps
                 .GroupBy(x => x.PartyType)

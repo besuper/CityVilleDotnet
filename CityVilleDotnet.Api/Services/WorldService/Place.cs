@@ -98,8 +98,20 @@ public sealed class Place(CityVilleDbContext context, ILogger<Place> logger) : A
         }
         else
         {
-            if (gameItem.Cost is not null)
-                player.RemoveCoins(gameItem.Cost.Value);
+            if (gameItem.CostSetting is not null)
+            {
+                var ownedCount = 0;
+
+                if (gameItem.CostSetting.ScalesWithItemCount)
+                {
+                    ownedCount = await context.Set<World>()
+                        .Where(w => w.Player!.Id == playerId)
+                        .SelectMany(w => w.Objects)
+                        .CountAsync(o => o.StoredInId == null && o.ItemName == gameItem.Name, cancellationToken);
+                }
+
+                player.RemoveCoins(gameItem.CostSetting.GetCost(ownedCount));
+            }
         }
 
         // TODO: Check coins, goods, energy, etc...

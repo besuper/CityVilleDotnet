@@ -9,6 +9,7 @@ using CityVilleDotnet.Factory.GlobalTableOverride;
 using CityVilleDotnet.Factory.MapRect;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.World;
+using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
 using FluorineFx;
 using Microsoft.EntityFrameworkCore;
@@ -104,6 +105,43 @@ public class PlaceTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var mapRects = await Context.Set<MapRect>().ToListAsync(TestContext.Current.CancellationToken);
 
         mapRects.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Place_CostScaledByItemCount_CountsEveryWorldOfThePlayer()
+    {
+        var storedGarden = Faker.WorldObject(itemName: "test_scaled_garden", className: BuildingClassType.Garden, worldFlatId: 2);
+        storedGarden.StoreIn(1, 0);
+        var user = Faker.Player(world: Faker.World(objects: [Faker.WorldObject(itemName: "test_scaled_garden", className: BuildingClassType.Garden, worldFlatId: 1), storedGarden]));
+        user.AddWorld(Faker.World(type: WorldType.Lakefront, objects: [Faker.WorldObject(itemName: "test_scaled_garden", className: BuildingClassType.Garden)]));
+        user.SetGold(1000);
+        var otherPlayer = Faker.Player(world: Faker.World(objects: [Faker.WorldObject(itemName: "test_scaled_garden", className: BuildingClassType.Garden)]));
+
+        await Context.AddRangeAsync([user, otherPlayer], TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new Place(Context, NullLogger<Place>.Instance);
+
+        await handler.HandlePacket(CreatePlaceRequest("test_scaled_garden", BuildingClassType.Garden, 10, 20), user.Id, TestContext.Current.CancellationToken);
+
+        // 100 + 100 * 3 * 2 gardens
+        user.Gold.Should().Be(300);
+    }
+
+    [Fact]
+    public async Task Place_CostScaledByItemCount_FirstOneCostsTheBasePrice()
+    {
+        var user = Faker.Player();
+        user.SetGold(1000);
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var handler = new Place(Context, NullLogger<Place>.Instance);
+
+        await handler.HandlePacket(CreatePlaceRequest("test_scaled_garden", BuildingClassType.Garden, 10, 20), user.Id, TestContext.Current.CancellationToken);
+
+        user.Gold.Should().Be(900);
     }
 
     [Fact]

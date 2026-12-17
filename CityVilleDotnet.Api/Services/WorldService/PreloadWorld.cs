@@ -73,13 +73,13 @@ public class PreloadWorld(CityVilleDbContext context, ILogger<PreloadWorld> logg
         logger.LogInformation("PreloadWorld sending world {WorldType} with population {Population}/{PopulationCap}",
             user.GetWorld().Type, user.GetWorld().Population, user.GetWorld().PopulationCap);
 
-        // Rows only, the summaries of the non active worlds are built from the persisted fields
-        var allWorlds = await context.Set<World>()
+        var otherWorlds = await context.Set<World>()
             .AsNoTracking()
-            .Where(w => w.Player!.Id == user.Id)
+            .Include(w => w.Objects)
+            .Where(w => w.Player!.Id == user.Id && w.Type != request.Type)
             .ToListAsync(cancellationToken);
 
-        var dtoUser = user.ToDto(allWorlds);
+        var dtoUser = user.ToDto(otherWorlds);
 
         var response = AmfConverter.Convert(dtoUser.UserInfo) as ASObject;
         response!["franchises"] = new List<object>();

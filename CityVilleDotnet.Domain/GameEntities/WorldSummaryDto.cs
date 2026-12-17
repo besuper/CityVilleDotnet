@@ -42,15 +42,17 @@ public static class WorldSummaryDtoMapper
 {
     public static WorldSummaryDto ToWorldSummaryDto(this World world, Player model, List<Quest> activeQuests)
     {
+        var countedObjects = world.Type == model.GetWorld().Type ? world.Objects : [];
+
         return new WorldSummaryDto
         {
             WorldId = world.Type.ToDescriptionString(),
             FtueCompleted = world.Type == WorldType.Main ? !model.IsNew : world.IsFtueCompleted(),
-            ItemsByName = world.Objects
+            ItemsByName = countedObjects
                 .Where(x => x.ClassName != BuildingClassType.ConstructionSite)
                 .GroupBy(x => x.ItemName)
                 .ToDictionary(g => g.Key, g => g.Count()),
-            ConstructionItems = world.Objects
+            ConstructionItems = countedObjects
                 .Where(x => x.ClassName == BuildingClassType.ConstructionSite && x.TargetBuildingName != null)
                 .GroupBy(x => x.TargetBuildingName!)
                 .ToDictionary(g => g.Key, g => g.Count()),

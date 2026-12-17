@@ -6,6 +6,7 @@ using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
+using FluorineFx;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -49,6 +50,53 @@ public class InitUserTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         player.CountInventoryItem("test_grant_pad").Should().Be(0);
         player.Flags.Should().Contain(x => x.Name == "grant_test_grant_level");
+    }
+
+    [Fact]
+    public async Task InitUser_CountedItems_SendsItemCountsOfEveryWorld()
+    {
+        var storedStatue = Faker.WorldObject(itemName: "test_counted_statue", className: BuildingClassType.Decoration, worldFlatId: 2);
+        storedStatue.StoreIn(1, 0);
+        var player = Faker.Player(world: Faker.World(objects:
+        [
+            Faker.WorldObject(itemName: "test_counted_statue", className: BuildingClassType.Decoration, worldFlatId: 1),
+            storedStatue,
+            Faker.WorldObject(itemName: "test_kw_item", className: BuildingClassType.Decoration, worldFlatId: 3)
+        ]));
+        player.AddWorld(Faker.World(type: WorldType.Downtown, objects:
+        [
+            Faker.WorldObject(itemName: "test_counted_statue", className: BuildingClassType.Decoration, worldFlatId: 1),
+            Faker.WorldObject(itemName: "test_scaled_garden", className: BuildingClassType.Garden, worldFlatId: 2)
+        ]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new InitUser(Context, new ConfigurationBuilder().Build()).HandlePacket([], player.Id, TestContext.Current.CancellationToken);
+
+        var featureData = (ASObject)((ASObject)response["data"])["featureData"];
+        var itemCounts = (ASObject)featureData["itemCounts"];
+        itemCounts.Should().HaveCount(2);
+        itemCounts["test_counted_statue"].Should().Be(2);
+        itemCounts["test_scaled_garden"].Should().Be(1);
+    }
+
+    // WonderCraftingData crashes the client when unlockedWonders is missing
+    [Theory]
+    [InlineData("wonderCraftingS01")]
+    [InlineData("naturalWondersS01")]
+    public async Task InitUser_WonderCrafting_SendsUnlockedWonders(string featureName)
+    {
+        var player = Faker.Player();
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var response = await new InitUser(Context, new ConfigurationBuilder().Build()).HandlePacket([], player.Id, TestContext.Current.CancellationToken);
+
+        var featureData = (ASObject)((ASObject)response["data"])["featureData"];
+        ((ASObject)featureData[featureName])["unlockedWonders"].Should().NotBeNull();
     }
 
     // test_tower_3 is the last level: it only has a pack while the player holds its coupon

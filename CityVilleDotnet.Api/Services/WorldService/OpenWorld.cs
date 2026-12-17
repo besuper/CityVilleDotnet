@@ -43,6 +43,13 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
             .ThenInclude(w => w.Objects)
             .ThenInclude(o => o.Workers)
             .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
+            .ThenInclude(w => w.Objects)
+            .ThenInclude(o => o.FranchiseLocation)
+            .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
+            .ThenInclude(w => w.Objects)
+            .ThenInclude(o => o.CrewMembers)
+            .ThenInclude(c => c.Player)
+            .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
             .ThenInclude(w => w.MapRects)
             .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
             .ThenInclude(w => w.IncentivizedExpansions)
@@ -68,13 +75,13 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
         logger.LogInformation("OpenWorld sending world {WorldType} with population {Population}/{PopulationCap}",
             playerToLoad.GetWorld().Type, playerToLoad.GetWorld().Population, playerToLoad.GetWorld().PopulationCap);
 
-        // Rows only, the summaries of the non active worlds are built from the persisted fields
-        var allWorlds = await context.Set<World>()
+        var otherWorlds = await context.Set<World>()
             .AsNoTracking()
-            .Where(w => w.Player!.Id == playerToLoad.Id)
+            .Include(w => w.Objects)
+            .Where(w => w.Player!.Id == playerToLoad.Id && w.Type != request.WorldType)
             .ToListAsync(cancellationToken);
 
-        var dtoUser = playerToLoad.ToDto(allWorlds);
+        var dtoUser = playerToLoad.ToDto(otherWorlds);
 
         var response = AmfConverter.Convert(dtoUser.UserInfo) as ASObject;
 
@@ -131,7 +138,7 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
         response["featureData"] = AmfConverter.Convert(featuredData);
         response["visitDeltas"] = new ASObject();
         response["firstTimeLoaded"] = firstTimeLoaded;
-        response["crews"] = null;
+        response["crews"] = AmfConverter.Convert(dtoUser.Crews);
         response["ugc"] = AmfConverter.Convert(playerToLoad.ToUgcMapDto());
         response["orders"] = AmfConverter.Convert(playerToLoad.ToHotelOrdersDto(request.WorldType));
 

@@ -74,7 +74,9 @@ public class GameItem
     [XmlElement("appraisal")] public List<AppraisalDefinitionItem> Appraisals { get; set; } = [];
     [XmlElement("upgrade")] public UpgradeItem? Upgrade { get; set; }
 
-    [XmlElement("cost")] public int? Cost { get; set; }
+    [XmlElement("cost")] public ItemCost? CostSetting { get; set; }
+    [XmlIgnore] public int? Cost => CostSetting?.Value;
+    [XmlElement("trackCountInFeatureData")] public bool TrackCountInFeatureData { get; set; }
     [XmlElement("endDate")] public string? EndDate { get; set; }
     [XmlElement("unlock")] public string? Unlock { get; set; }
 
@@ -579,6 +581,21 @@ public class GameItem
         }
 
         return false;
+    }
+}
+
+[Serializable]
+public class ItemCost
+{
+    [XmlText] public int Value { get; set; }
+    [XmlAttribute("itemFieldModifier")] public string? Modifier { get; set; }
+    [XmlAttribute("itemFieldMultiplier")] public int Multiplier { get; set; } = 1;
+
+    [XmlIgnore] public bool ScalesWithItemCount => Modifier == "getCostPricingByItemCount";
+
+    public int GetCost(int ownedCount)
+    {
+        return ScalesWithItemCount ? Value + Value * Multiplier * ownedCount : Value;
     }
 }
 

@@ -2364,6 +2364,15 @@
             </mechanics>
         </item>
         <item name="test_loot_crew" type="inventory" buyable="false"/>
+        <item name="test_counted_statue" type="decoration" buyable="false">
+            <trackCountInFeatureData>true</trackCountInFeatureData>
+        </item>
+        <item name="test_scaled_garden" type="garden" buyable="true">
+            <cost itemFieldModifier="getCostPricingByItemCount" itemFieldMultiplier="3" useFeatureData="true">100</cost>
+        </item>
+        <item name="test_goods_storage" type="storage" buyable="false">
+            <commodity name="goods" capacity="50"/>
+        </item>
     </items>
 
     <mechanicPacks>

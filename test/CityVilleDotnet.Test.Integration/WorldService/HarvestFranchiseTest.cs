@@ -151,4 +151,15 @@ public class HarvestFranchiseTest(DatabaseFixture fixture) : IntegrationTest(fix
 
         GetFranchiseInfo((ASObject)response["data"])["commodity_left"].Should().Be(15);
     }
+
+    [Fact]
+    public async Task OpenWorld_SuppliedFranchise_SendsFranchiseInfo()
+    {
+        var (player, _) = await SeedSuppliedFranchise();
+        var request = new OpenWorldRequest { OwnerId = player.Snuid, WorldType = WorldType.Main, PreloadRequired = true };
+
+        var response = await new OpenWorld(Context, new ConfigurationBuilder().Build(), NullLogger<OpenWorld>.Instance).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        GetFranchiseInfo((ASObject)response["data"])["commodity_left"].Should().Be(15);
+    }
 }

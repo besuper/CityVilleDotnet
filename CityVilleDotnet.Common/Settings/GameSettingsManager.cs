@@ -25,6 +25,7 @@ public class GameSettingsManager
     private readonly Dictionary<string, AssetPlaceholder> _assetPlaceholders;
     private List<string> _globalTableProviders = [];
     private readonly List<string> _mechanicPackItemNames = [];
+    private List<string> _featureDataCountedItems = [];
     private Dictionary<string, List<string>> _addToWorldCallbackItems = [];
     private FarmingSettings? _farmSettings;
     private List<LevelItem> _levels = [];
@@ -257,6 +258,11 @@ public class GameSettingsManager
 
             _globalTableProviders = _items.Values
                 .Where(x => x is not null && x.GetGlobalTableModifiers().Count > 0)
+                .Select(x => x!.Name)
+                .ToList();
+
+            _featureDataCountedItems = _items.Values
+                .Where(x => x is not null && (x.TrackCountInFeatureData || x.Type == "garden"))
                 .Select(x => x!.Name)
                 .ToList();
 
@@ -680,6 +686,11 @@ public class GameSettingsManager
             .SelectMany(x => _addToWorldCallbackItems.GetValueOrDefault($"{factoryClass}::{x}") ?? [])
             .Distinct()
             .ToList();
+    }
+
+    public List<string> GetFeatureDataCountedItems()
+    {
+        return _featureDataCountedItems;
     }
 
     public IReadOnlyList<ExpansionSetting> GetExpansions(string gateName)
