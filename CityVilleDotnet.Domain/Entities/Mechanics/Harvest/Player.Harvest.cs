@@ -42,6 +42,21 @@ public partial class Player
         return (coinYield, cashYield, secureRands);
     }
 
+    public (int CoinYield, int CashYield, List<int> SecureRands) HarvestFranchise(WorldObject obj, int npcCount)
+    {
+        var gameItem = obj.GetGameItem() ?? throw new Exception($"Can't find game item for {obj.ItemName}");
+        var settings = GameSettingsManager.Instance.GetSettings();
+
+        var customers = Math.Clamp(npcCount, 0, Math.Max(settings.MaxShockwaveHits, obj.Visits ?? 0));
+        var ratingScale = settings.GetFranchiseRatingScale(obj.FranchiseLocation?.StarRating ?? 0);
+
+        var (coinYield, cashYield) = obj.HarvestFranchise(Level);
+        
+        var secureRands = CollectDoobersRewards(obj.ItemName, modifierGroupName: "franchise", coinMultiplier: customers * ratingScale, goodsMultiplier: gameItem.CommodityRequired ?? 0);
+
+        return (coinYield, cashYield, secureRands);
+    }
+
     public void TrackHarvest(World world, WorldObject obj, string itemName, string? contractName, IReadOnlyDictionary<string, int> experiments)
     {
         RollPreySpawns(world, GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}"), experiments);

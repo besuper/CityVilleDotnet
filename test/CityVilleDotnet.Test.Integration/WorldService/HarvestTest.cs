@@ -218,7 +218,10 @@ public class HarvestTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var energyBefore = player.Energy;
         var handler = new Harvest(Context, NullLogger<Harvest>.Instance, new ConfigurationBuilder().Build());
 
-        var response = await handler.HandlePacket(CreateHarvestRequest(business.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+        var request = CreateHarvestRequest(business.WorldFlatId);
+        request.Params = [new HarvestParamsRequest { CommodityLeft = 10 }];
+
+        var response = await handler.HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
         response["errorType"].Should().Be(0);
         player.Energy.Should().Be(energyBefore);

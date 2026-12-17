@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml;
 using System.Xml.Serialization;
 
@@ -95,6 +96,7 @@ public class FarmingSettings
     [XmlAttribute("HotelGuestAmount")] public int HotelGuestAmount { get; set; } = 50;
     [XmlAttribute("galaBuy3CashCost")] public int GalaBuy3CashCost { get; set; } = 8;
     [XmlAttribute("openingCeremonyBuy3CashCost")] public int OpeningCeremonyBuy3CashCost { get; set; } = 8;
+    [XmlAttribute("maxShockwaveHits")] public int MaxShockwaveHits { get; set; } = 10;
     [XmlAnyAttribute] public XmlAttribute[]? OtherAttributes { get; set; }
 
     public int GetCityAtNightUnlockPrice(int variant)
@@ -107,6 +109,13 @@ public class FarmingSettings
     public int GetNpcMultiplier(string source, string destinationType)
     {
         return Math.Max(GetIntAttribute($"NPCMultipliers_{source}_{destinationType}"), Math.Max(GetIntAttribute($"NPCMultipliers_any_{destinationType}"), GetIntAttribute($"NPCMultipliers_{source}_any")));
+    }
+
+    public double GetFranchiseRatingScale(int starRating)
+    {
+        var value = OtherAttributes?.FirstOrDefault(x => x.Name == $"ratingScale{starRating}Star")?.Value;
+
+        return double.TryParse(value, CultureInfo.InvariantCulture, out var scale) ? scale : 1;
     }
 
     private int GetIntAttribute(string name, int defaultValue = 1)

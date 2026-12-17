@@ -48,7 +48,8 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
 
         var gameItem = GameSettingsManager.Instance.GetItem(itemName) ?? throw new Exception($"Can't find game item for {itemName}");
 
-        var isFranchiseHarvest = obj.IsFranchiseSupplied();
+        var harvestParams = request.Params.FirstOrDefault();
+        var isFranchiseHarvest = obj.IsFranchiseSupplied() && harvestParams?.CommodityLeft > 0;
 
         if (!isFranchiseHarvest && !obj.CanHarvest())
         {
@@ -68,8 +69,7 @@ internal sealed class Harvest(CityVilleDbContext context, ILogger<Harvest> logge
 
         if (isFranchiseHarvest)
         {
-            (coinYield, cashYield) = obj.HarvestFranchise(player.Level);
-            secureRands = player.CollectDoobersRewards(itemName, modifierGroupName: "franchise");
+            (coinYield, cashYield, secureRands) = player.HarvestFranchise(obj, harvestParams?.NpcCount ?? 0);
         }
         else
         {
@@ -106,6 +106,13 @@ public class HarvestRequest
 {
     [AmfParam(1)] public BuildingHarvestRequest Building { get; set; } = new();
     [AmfParam(2)] public long? ClientEnqueueTime { get; set; }
+    [AmfParam(3)] public HarvestParamsRequest[] Params { get; set; } = [];
+}
+
+public class HarvestParamsRequest
+{
+    [AmfParam("npcCount")] public int? NpcCount { get; set; }
+    [AmfParam("commodityLeft")] public int? CommodityLeft { get; set; }
 }
 
 public class BuildingHarvestRequest
