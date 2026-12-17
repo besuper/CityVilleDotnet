@@ -685,6 +685,23 @@
             <sizeY>1</sizeY>
             <gates/>
         </item>
+        <item name="test_airport_terminal" type="mechanicMapResource" buyable="false" placeable="true">
+            <keyword>airportExtendable</keyword>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <gates/>
+        </item>
+        <item name="test_airport_extension" type="mechanicMapResource" buyable="true" placeable="true">
+            <keyword>airportExtendable</keyword>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="ObjectPlace">
+                    <mechanic type="macroObject" className="EditMacroObjectExtensionMechanic" priority="1" placementValidator="terminalVerification"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
         <item name="test_grant_pad" type="decoration" buyable="false">
             <sizeX>1</sizeX>
             <sizeY>1</sizeY>

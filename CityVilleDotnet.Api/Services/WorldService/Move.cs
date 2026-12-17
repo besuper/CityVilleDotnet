@@ -31,6 +31,11 @@ public class Move(CityVilleDbContext context) : AmfService<MoveRequest>
 
         obj.MoveTo(request.Building.Position.X, request.Building.Position.Y, request.Building.Position.Z, request.Building.Direction);
 
+        if (obj.IsMacroObjectCandidate)
+        {
+            obj.DetachFromMacroObject();
+        }
+
         user.HandleQuestsProgress("moveByName", itemName: obj.ItemName);
 
         await context.SaveChangesAsync(cancellationToken);

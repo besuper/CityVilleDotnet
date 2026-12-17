@@ -965,11 +965,6 @@ public partial class WorldObject
         Y = y;
         Z = z;
         Direction = direction;
-
-        if (IsMacroObjectCandidate)
-        {
-            DetachFromMacroObject();
-        }
     }
 
     public void StartContract(string contractName, WorldObjectState state, long? plantTime = null)
