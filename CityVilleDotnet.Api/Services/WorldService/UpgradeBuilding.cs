@@ -26,6 +26,7 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             .ThenInclude(x => x.Slots)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.Collections)
+            .ThenInclude(x => x.Items)
             .Include(x => x.SeenFlags)
             .Include(x => x.InventoryItems)
             .Include(x => x.Coupons)
@@ -114,6 +115,8 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         player.HandleQuestsProgress("upgradeItemByName", itemName: gameItem.Name);
         player.RemoveObjectTableOverrides(obj.WorldFlatId);
+        player.CollectUpgradeLoot(obj, gameItem);
+        
         world.CalculatePopulation();
 
         // The client unlocks the hub level locally without always sending unlockHubGate

@@ -104,6 +104,8 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
                 var startTime = Stopwatch.GetTimestamp();
                 var handler = functionName;
+                var clientRolls = GetClientRolls(item);
+                var rollCounterBefore = clientRolls.Count > 0 ? await GetRollCounterAsync(playerId, ct) : 0;
 
                 ASObject? response;
 
@@ -193,6 +195,11 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
                 await DebugEnergyDeltasAsync(item, playerId, handler, sequence, ct);
 
+                if (clientRolls.Count > 0)
+                {
+                    await DebugClientRollsAsync(clientRolls, rollCounterBefore, playerId, handler, sequence, ct);
+                }
+
                 responses.Add(response);
             }
 
@@ -202,6 +209,7 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
         }
     }
     
+    // TODO: Remove when energy is stable
     private async Task DebugEnergyDeltasAsync(ASObject item, Guid playerId, string handler, object sequence, CancellationToken ct)
     {
         if (!item.TryGetValue("meta", out var meta) || meta is not ASObject metaObject || !metaObject.TryGetValue("energyDeltas", out var energyDeltas) || energyDeltas is not object[] { Length: > 0 } deltas)
@@ -218,6 +226,35 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
         logger.LogInformation("Energy deltas from {player} with {Handler} sequence {Sequence}: client [{ClientDeltas}] server stored {Energy} timeBeforeNextEnergy {TimeBeforeNextEnergy}",
             playerId, handler, sequence, string.Join(", ", clientDeltas), server?.Energy, server?.TimeBeforeNextEnergy);
+    }
+
+    private static List<ASObject> GetClientRolls(ASObject item)
+    {
+        if (!item.TryGetValue("meta", out var meta) || meta is not ASObject metaObject || !metaObject.TryGetValue("secureRands", out var secureRands) || secureRands is not ASObject rands || !rands.TryGetValue("global", out var rolls))
+        {
+            return [];
+        }
+
+        return (rolls as object[] ?? []).OfType<ASObject>().ToList();
+    }
+
+    private Task<int> GetRollCounterAsync(Guid playerId, CancellationToken ct)
+    {
+        return context.Set<Player>().Where(p => p.Id == playerId).Select(p => p.RollCounter).FirstOrDefaultAsync(ct);
+    }
+
+    // TODO: Remove when doobers is stable
+    private async Task DebugClientRollsAsync(List<ASObject> clientRolls, int rollCounterBefore, Guid playerId, string handler, object sequence, CancellationToken ct)
+    {
+        var rollCounterAfter = await GetRollCounterAsync(playerId, ct);
+        var firstClientCounter = Convert.ToInt32(clientRolls[0]["counter"]);
+        var lastClientCounter = Convert.ToInt32(clientRolls[^1]["counter"]);
+
+        var isInSync = firstClientCounter == rollCounterBefore + 1 || lastClientCounter == rollCounterBefore;
+        var rolls = string.Join(", ", clientRolls.Select(r => $"{r["counter"]}={r["result"]} {r["name"]}/{r["context"]}"));
+
+        logger.Log(isInSync ? LogLevel.Information : LogLevel.Warning, "Secure rands {SyncState} from {player} with {Handler} sequence {Sequence}: client [{ClientRolls}] server rollCounter {RollCounterBefore} -> {RollCounterAfter}",
+            isInSync ? "in sync" : "DESYNC", playerId, handler, sequence, rolls, rollCounterBefore, rollCounterAfter);
     }
 
     private async Task WriteAmfResponseAsync(string responseUri, string targetUri, ASObject emsg, CancellationToken ct)

@@ -569,4 +569,9 @@
             <task action="countWorldObjectByName" type="test_gala_max" total="1"/>
         </tasks>
     </quest>
+    <quest name="qf_test_loot_rainbow" validate="test_grant_sunset_validator" delay="1" visible="false" spawns_from="_manual">
+        <tasks>
+            <task action="countWorldObjectByName" type="test_loot_rainbow_2" total="1"/>
+        </tasks>
+    </quest>
 </quests>

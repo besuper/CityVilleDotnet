@@ -4,8 +4,6 @@ using System.Xml.Serialization;
 
 namespace CityVilleDotnet.Common.Settings.GameSettings;
 
-// Mirrors the client side XMLMergeAssistant: an item declaring derivesFrom inherits every
-// element and attribute its parent declares, except the ones listed in doNotInherit.
 internal static class GameItemInheritance
 {
     private const string MechanicsXmlName = "mechanics";
@@ -24,7 +22,10 @@ internal static class GameItemInheritance
 
         foreach (var item in items.Values)
         {
-            if (item is not null) Resolve(item, items, resolved);
+            if (item is not null)
+            {
+                Resolve(item, items, resolved);
+            }
         }
 
         return resolved.Count;
@@ -41,22 +42,48 @@ internal static class GameItemInheritance
         var excluded = item.DoNotInherit?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
 
         if (!excluded.Contains(MechanicsXmlName))
+        {
             item.Mechanics = MergeMechanics(item.Mechanics, parent.Mechanics);
+        }
+
+        if (!excluded.Contains("randomModifiers"))
+        {
+            item.RandomModifiersList = MergeRepeatedElements(item.RandomModifiersList, parent.RandomModifiersList);
+        }
+
+        if (!excluded.Contains("keyword"))
+        {
+            item.Keywords = MergeRepeatedElements(item.Keywords, parent.Keywords);
+        }
 
         foreach (var (property, xmlName) in InheritableProperties)
         {
-            if (excluded.Contains(xmlName)) continue;
+            if (excluded.Contains(xmlName))
+            {
+                continue;
+            }
 
-            if (!IsUnset(property, property.GetValue(item))) continue;
+            if (!IsUnset(property, property.GetValue(item)))
+            {
+                continue;
+            }
 
             var parentValue = property.GetValue(parent);
 
             // Some properties are backed by a string that turns a null into a default value when set,
             // so an unset parent must never be copied over
-            if (IsUnset(property, parentValue)) continue;
+            if (IsUnset(property, parentValue))
+            {
+                continue;
+            }
 
             property.SetValue(item, parentValue);
         }
+    }
+
+    private static List<T> MergeRepeatedElements<T>(List<T> child, List<T> parent)
+    {
+        return [.. parent.Skip(child.Count), .. child];
     }
 
     internal static MechanicsContainer? MergeMechanics(MechanicsContainer? child, MechanicsContainer? parent)

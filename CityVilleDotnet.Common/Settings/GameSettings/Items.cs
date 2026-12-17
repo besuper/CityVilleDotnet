@@ -177,6 +177,7 @@ public class GameItem
     [XmlElement("negativeStreak")] public string? NegativeStreak { get; set; }
     [XmlElement("positiveStreakMaxEffect")] public int PositiveStreakMaxEffect { get; set; }
     [XmlElement("startingStreakValue")] public int StartingStreakValue { get; set; }
+    [XmlElement("sunsetQuest")] public string? SunsetQuest { get; set; }
     [XmlElement("remodelXp")] public int? RemodelXp { get; set; }
     [XmlElement("remodels")] public RemodelsContainer? Remodels { get; set; }
     [XmlElement("rarity")] public string? Rarity { get; set; }
@@ -1089,6 +1090,12 @@ public class MechanicItem
     [XmlAttribute("finishWithCash")] public int FinishWithCash { get; set; }
     [XmlAttribute("terminalKeyword")] public string? TerminalKeyword { get; set; }
     [XmlAttribute("FTUETable")] public string? FtueTable { get; set; }
+    [XmlAttribute("validateSpecial")] public string? ValidateSpecial { get; set; }
+    [XmlAttribute("specialRandomModifiers")] public string? SpecialRandomModifiers { get; set; }
+    [XmlAttribute("defaultRandomModifiers")] public string? DefaultRandomModifiers { get; set; }
+    [XmlAttribute("customKey")] public string? CustomKey { get; set; }
+    [XmlAttribute("domain")] public string? Domain { get; set; }
+    [XmlAttribute("value")] public int Value { get; set; }
     [XmlElement("reward")] public List<MechanicReward> Rewards { get; set; } = [];
     [XmlElement("randomModifiers")] public RandomModifiers? RandomModifiers { get; set; }
 

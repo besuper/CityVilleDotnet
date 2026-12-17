@@ -57,6 +57,7 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
             .Include(x => x.Coupons)
             .Include(x => x.HotelGuests)
             .Include(x => x.PartyPeeps)
+            .Include(x => x.Flags)
             .FirstOrDefaultAsync(x => x.Snuid == request.OwnerId, cancellationToken);
 
         if (playerToLoad is null)

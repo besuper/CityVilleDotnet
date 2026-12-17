@@ -91,10 +91,7 @@ public partial class Player
             }
         }
 
-        // Client fallback is the table named "default", else the first one (Item::randomModifiersXml)
-        var defaultModifiers = gameItem.RandomModifiersList.FirstOrDefault(rm => rm.Name == "default") ?? gameItem.RandomModifiersList.FirstOrDefault();
-
-        return defaultModifiers?.Modifiers;
+        return gameItem.RandomModifiersList.FirstOrDefault()?.Modifiers;
     }
 
     // From Player::processRandomModifiersWithTable, tables registered by GlobalTableModifierMechanic and by the active quests

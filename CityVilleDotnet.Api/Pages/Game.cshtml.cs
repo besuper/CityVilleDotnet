@@ -126,6 +126,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             ["preloaded_asset_urls"] = string.Join(",", PreloadAssets.Select(x => $"{Request.Scheme}://{Request.Host}{Request.PathBase}/assets/{x}")),
             ["pollTimeSeconds"] = "1",
             ["locale"] = locale,
+            ["secureRandFaultSampleRate"] = "1",
         };
 
         foreach (var param in Request.Query)

@@ -2218,6 +2218,124 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <!-- test_loot_*: loot rolls, same shapes as skyscraper_cetronas_center_1/_3, res_customresidences_2, mun_dam, mun_permits_center and mun_staffingagency -->
+        <item name="test_loot_skyscraper_1" type="skyscraper" buyable="false">
+            <keyword>test_loot_kw_a</keyword>
+            <keyword>test_loot_kw_b</keyword>
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_coin_10"/>
+            </randomModifiers>
+            <randomModifiers name="upgradeLoot">
+                <modifier type="item" tableName="test_loot_coin_7"/>
+            </randomModifiers>
+            <upgrade item="test_loot_skyscraper_3">
+                <requirements/>
+            </upgrade>
+        </item>
+        <item name="test_loot_skyscraper_2" type="skyscraper" derivesFrom="test_loot_skyscraper_1" buyable="false"/>
+        <item name="test_loot_skyscraper_3" type="skyscraper" derivesFrom="test_loot_skyscraper_1" doNotInherit="upgrade" buyable="false">
+            <keyword>test_loot_kw_c</keyword>
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_coin_20"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_skyscraper_4" type="skyscraper" derivesFrom="test_loot_skyscraper_1" doNotInherit="upgrade,randomModifiers,keyword" buyable="false">
+            <keyword>test_loot_kw_d</keyword>
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_coin_20"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_center_1" type="municipalcenter" buyable="false">
+            <randomModifiers name="upgradeLoot">
+                <modifier type="item" tableName="test_loot_coin_7"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_center_2" type="municipalcenter" buyable="false">
+            <randomModifiers name="upgradeLoot">
+                <modifier type="item" tableName="test_loot_coin_20"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_rainbow_1" type="decoration" buyable="false">
+            <sunsetQuest>qf_test_loot_rainbow</sunsetQuest>
+        </item>
+        <item name="test_loot_rainbow_2" type="decoration" buyable="false">
+            <randomModifiers name="upgradeLoot">
+                <modifier type="item" tableName="test_loot_coin_7"/>
+            </randomModifiers>
+            <randomModifiers name="sunsetUpgradeLoot">
+                <modifier type="item" tableName="test_loot_coin_20"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_customres" type="residence" buyable="false">
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_residence_table"/>
+            </randomModifiers>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestEndTS" className="HarvestCustomResidenceMechanic" priority="3"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_loot_floor_a" type="decoration" buyable="false">
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_floor_a_table"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_floor_b" type="decoration" buyable="false">
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_floor_b_table"/>
+            </randomModifiers>
+        </item>
+        <item name="test_loot_drop_residence" type="inventory" buyable="false"/>
+        <item name="test_loot_drop_a" type="inventory" buyable="false"/>
+        <item name="test_loot_drop_b" type="inventory" buyable="false"/>
+        <item name="test_loot_powerstation" type="powerstation" buyable="false">
+            <randomModifiers name="default">
+                <modifier type="item" tableName="test_loot_coin_10"/>
+            </randomModifiers>
+            <randomModifiers name="supply">
+                <modifier type="item" tableName="test_loot_coin_7"/>
+            </randomModifiers>
+            <positiveStreak>1,1</positiveStreak>
+            <positiveStreakMaxEffect>1</positiveStreakMaxEffect>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="streakData" className="TimedStreakMechanic" priority="2" consumableType="goods" consumableQuantity="10" activeDuration="3600" inactiveDuration="86400" maxStreakLength="7"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_loot_permits_center" type="municipal" buyable="false">
+            <randomModifiers name="permits">
+                <modifier type="item" tableName="test_loot_permits_table"/>
+            </randomModifiers>
+            <randomModifiers name="coin_xp">
+                <modifier type="item" tableName="test_loot_coin_10"/>
+            </randomModifiers>
+            <validate name="test_loot_permits_validation">
+                <allOf>
+                    <func _class="PermitCenterValidationUtil" _name="isPermitHarvestEnabledForResource" value="2"/>
+                </allOf>
+            </validate>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestState" className="ZPCHarvestMechanic" priority="5" validateSpecial="test_loot_permits_validation" specialRandomModifiers="permits" defaultRandomModifiers="coin_xp"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_loot_agency" type="municipal" buyable="false">
+            <randomModifiers name="crew">
+                <modifier type="item" tableName="test_loot_crew_table"/>
+            </randomModifiers>
+            <randomModifiers name="coin_xp">
+                <modifier type="item" tableName="test_loot_coin_10"/>
+            </randomModifiers>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestState" className="ZPCHarvestMechanic" priority="5" validateSpecial="test_loot_below_item_cap" customKey="test_loot_crew" domain="test_loot_agency" value="1" specialRandomModifiers="crew" defaultRandomModifiers="coin_xp"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_loot_crew" type="inventory" buyable="false"/>
     </items>
 
     <mechanicPacks>
@@ -2339,6 +2457,11 @@
         <validate name="test_grant_unsupported_validator">
             <allOf>
                 <func _class="QuestValidationUtil" _name="isQuestCompleted" questName="test_quest"/>
+            </allOf>
+        </validate>
+        <validate name="test_loot_below_item_cap">
+            <allOf>
+                <func _class="ItemCapValidationUtil" _name="canHarvestItemFromResource"/>
             </allOf>
         </validate>
     </validators>
@@ -2496,6 +2619,46 @@
             <roll percent="100">
                 <coin amount="7"/>
                 <collectable name="testitem1"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_coin_7">
+            <roll percent="100">
+                <coin amount="7"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_coin_10">
+            <roll percent="100">
+                <coin amount="10"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_coin_20">
+            <roll percent="100">
+                <coin amount="20"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_residence_table">
+            <roll percent="100">
+                <item name="test_loot_drop_residence"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_floor_a_table">
+            <roll percent="100">
+                <item name="test_loot_drop_a"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_floor_b_table">
+            <roll percent="100">
+                <item name="test_loot_drop_b"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_permits_table">
+            <roll percent="100">
+                <item name="permits"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_loot_crew_table">
+            <roll percent="100">
+                <item name="test_loot_crew"/>
             </roll>
         </randomModifierTable>
     </randomModifierTables>

@@ -22,6 +22,7 @@ public sealed class HarvestEndTS(CityVilleDbContext context, IConfiguration conf
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.EnergyModifier > 0))
+            .ThenInclude(x => x.Slots)
             .Include(x => x.InventoryItems)
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
@@ -47,7 +48,15 @@ public sealed class HarvestEndTS(CityVilleDbContext context, IConfiguration conf
         if (gameItem.EnergyCost?.Harvest is not null)
             player.RemoveEnergy(int.Parse(gameItem.EnergyCost.Harvest));
 
-        player.CollectDoobersRewards(obj.GetItemName());
+        if (mechanic.ClassName == "HarvestCustomResidenceMechanic")
+        {
+            player.CollectCustomResidenceRewards(obj);
+        }
+        else
+        {
+            player.CollectDoobersRewards(obj.GetItemName());
+        }
+
         player.RollPreySpawns(world, gameItem, experiments);
 
         player.HandleQuestsProgress("harvestByClass", className: obj.GetClassName().ToString());

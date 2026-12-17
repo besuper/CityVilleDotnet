@@ -36,6 +36,7 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             .Include(x => x.GlobalTableOverrides)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.PreyGroups)
+            .Include(x => x.Flags)
             .Include(x => x.HotelGuests.Where(g => g.HotelId == request.ObjectId))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
@@ -113,6 +114,10 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
         else if (gameItem.IsStorageSupply())
         {
             player.CollectStorageSupplyRewards(gameItem, supplyResourceNames);
+        }
+        else if (gameItem.GetGameEventMechanic("harvestState") is { ClassName: "ZPCHarvestMechanic" } cappedHarvest)
+        {
+            player.CollectCappedHarvestRewards(gameItem, cappedHarvest, coinMultiplier);
         }
         else
         {

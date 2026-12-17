@@ -540,4 +540,26 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
             .SelectMany(x => x.Slots)
             .ToListAsync(TestContext.Current.CancellationToken);
     }
+
+    // test_loot_skyscraper_3 only defines a default table, upgradeLoot (7 coins) comes from test_loot_skyscraper_1
+    [Fact]
+    public async Task UpgradeBuilding_InheritedUpgradeLoot_RollsOnce()
+    {
+        var skyscraper = Faker.WorldObject(itemName: "test_loot_skyscraper_1", className: BuildingClassType.Skyscraper, x: 10, y: 10);
+        var player = Faker.Player(world: Faker.World(objects: [skyscraper]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(skyscraper.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(skyscraper.WorldFlatId)!.ItemName.Should().Be("test_loot_skyscraper_3");
+        storedPlayer.Gold.Should().Be(player.Gold + 7);
+        storedPlayer.RollCounter.Should().Be(1);
+    }
 }

@@ -117,6 +117,16 @@ public class PartyFeatureDto
     [JsonPropertyName("peepList")] public required Dictionary<string, int> PeepList { get; set; }
 }
 
+public class PermitCenterFeatureDto
+{
+    [JsonPropertyName("permitCount")] public int PermitCount { get; set; }
+}
+
+public class ItemCapFeatureDto
+{
+    [JsonPropertyName("itemCounts")] public required Dictionary<string, int> ItemCounts { get; set; }
+}
+
 public class SocialInventoryFeatureDto
 {
     [JsonPropertyName("samObjectIds")] public required Dictionary<string, int> SamObjectIds { get; set; }
@@ -185,6 +195,8 @@ public static class FeatureDataDtoMapper
             ["xpromoMetaData"] = new Dictionary<string, XpromoMetaDataDto> { ["118"] = new() { Level = 20 } },
             ["socialInventory"] = new SocialInventoryFeatureDto { SamObjectIds = [] },
             ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
+            ["permitCenter"] = new PermitCenterFeatureDto { PermitCount = model.GetPermitCenterCount() },
+            ["itemCapHelper"] = new ItemCapFeatureDto { ItemCounts = model.GetItemCapCounts() },
             ["globalTable"] = model.ToGlobalTableDto(),
             ["party"] = model.PartyPeeps
                 .GroupBy(x => x.PartyType)

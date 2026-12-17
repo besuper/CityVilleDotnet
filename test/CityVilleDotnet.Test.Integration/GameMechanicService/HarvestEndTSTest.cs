@@ -1,12 +1,14 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.GameMechanicService;
 using CityVilleDotnet.Common.Utils;
+using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Time.Testing;
 
@@ -175,5 +177,33 @@ public class HarvestEndTSTest(DatabaseFixture fixture) : IntegrationTest(fixture
 
         await act.Should().ThrowAsync<Exception>();
         skyscraper.HarvestEndTime.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task HarvestEndTS_CustomResidenceWithFloors_RollsFloorsAndResidence()
+    {
+        ServerUtils.TimeProvider = new FakeTimeProvider(StartTime);
+        var residence = Faker.WorldObject(itemName: "test_loot_customres", className: BuildingClassType.CustomResidence, worldFlatId: 42);
+        residence.FillSlot(0, "test_loot_floor_a", 5);
+        residence.FillSlot(1, "test_loot_floor_b", 5);
+        var player = Faker.Player(world: Faker.World(objects: [residence]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var handler = new HarvestEndTS(Context, new ConfigurationBuilder().Build());
+
+        var response = await handler.HandlePacket(new HarvestEndTSRequest { ObjectId = 42, GameMode = "GMPlay" }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        Context.ChangeTracker.Clear();
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().Include(x => x.InventoryItems).FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+
+        storedPlayer.CountInventoryItem("test_loot_drop_a").Should().Be(1);
+        storedPlayer.CountInventoryItem("test_loot_drop_b").Should().Be(1);
+        storedPlayer.CountInventoryItem("test_loot_drop_residence").Should().Be(1);
+        storedPlayer.RollCounter.Should().Be(3);
     }
 }

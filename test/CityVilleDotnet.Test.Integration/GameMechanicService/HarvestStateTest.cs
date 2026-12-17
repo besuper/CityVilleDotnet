@@ -264,4 +264,32 @@ public class HarvestStateTest(DatabaseFixture fixture) : IntegrationTest(fixture
 
         quest.Progress.Should().Equal(1, 1, 1, 1, 0);
     }
+
+    // test_loot_permits_center: 2 permits at most, then 10 coins
+    [Fact]
+    public async Task HarvestState_PermitCenter_StopsGivingPermitsAtCap()
+    {
+        var center = Faker.WorldObject(itemName: "test_loot_permits_center", className: BuildingClassType.Municipal, x: 10, y: 10, worldFlatId: 5);
+        var player = Faker.Player(world: Faker.World(objects: [center]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        for (var i = 0; i < 3; i++)
+        {
+            Context.ChangeTracker.Clear();
+
+            var response = await new HarvestState(Context, new ConfigurationBuilder().Build()).HandlePacket(new HarvestStateRequest { ObjectId = 5 }, player.Id, TestContext.Current.CancellationToken);
+
+            response["errorType"].Should().Be(0);
+        }
+
+        Context.ChangeTracker.Clear();
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().AsSplitQuery().Include(x => x.InventoryItems).Include(x => x.Flags).FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+
+        storedPlayer.CountInventoryItem("permits").Should().Be(2);
+        storedPlayer.GetPermitCenterCount().Should().Be(2);
+        storedPlayer.Gold.Should().Be(player.Gold + 10);
+        storedPlayer.RollCounter.Should().Be(3);
+    }
 }

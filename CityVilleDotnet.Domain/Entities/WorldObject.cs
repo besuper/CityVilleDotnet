@@ -402,7 +402,7 @@ public partial class WorldObject
         AddToStorage(commons[index].Name);
     }
 
-    public void Supply(int maxStreakLength, int[] positiveStreakRewards, int maxEffect)
+    public bool Supply(int maxStreakLength, int[] positiveStreakRewards, int maxEffect)
     {
         ActivationTime = ServerUtils.GetCurrentTimeSeconds();
         InactiveTime = null;
@@ -414,14 +414,19 @@ public partial class WorldObject
             StreakLength++;
 
         if (positiveStreakRewards.Length == 0)
-            return;
+            return false;
 
         var index = Math.Min(StreakLength, positiveStreakRewards.Length) - 1;
 
         EnergyModifier += positiveStreakRewards[index];
 
         if (maxEffect > 0 && EnergyModifier > maxEffect)
+        {
             EnergyModifier = maxEffect;
+            return false;
+        }
+
+        return true;
     }
 
     public static WorldObject CreateFromWorldRect(WorldRectObject rectObj, BuildingClassType className, int tempId, int x, int y, int z, int worldFlatId)

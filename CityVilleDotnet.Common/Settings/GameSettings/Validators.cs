@@ -70,6 +70,7 @@ public class ValidateFunc
     [XmlAttribute("forQuest")] public string? ForQuest { get; set; }
     [XmlAttribute("flag")] public string? Flag { get; set; }
     [XmlAttribute("couponName")] public string? CouponName { get; set; }
+    [XmlAttribute("value")] public string? Value { get; set; }
     [XmlAttribute("checkObjectId")] public bool CheckObjectId { get; set; }
 
     public bool IsAfterDate(DateTimeOffset now)
