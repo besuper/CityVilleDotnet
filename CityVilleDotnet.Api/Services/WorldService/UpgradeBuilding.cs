@@ -21,6 +21,9 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.CrewMembers)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.Slots)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.Collections)
             .Include(x => x.SeenFlags)
@@ -69,7 +72,10 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         // By default, upgrade mechanic has a gate linked with a gateName; sometimes not and use pre_upgrade as fallback
         var upgradeGateName = gameItem.GetGameEventMechanic("upgrade")?.GateName ?? (obj.ClassName == BuildingClassType.Municipal ? "pre_upgrade" : null);
-        var gateKeyCount = upgradeGateName is null ? 0 : gameItem.GetInventoryGateKeys(upgradeGateName).Count;
+
+        var keysItem = obj.ClassName == BuildingClassType.CustomResidence ? obj.GetLastFloorItem() : gameItem;
+        
+        var gateKeyCount = upgradeGateName is null ? 0 : keysItem.GetInventoryGateKeys(upgradeGateName).Count;
         var isCouponGate = gameItem.GetGates().Any(x => x.Name == upgradeGateName && x.Type == "coupon");
 
         // No inventory gate, just remove the cash
@@ -81,7 +87,7 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
         // If the item has an inventory gate, we remove the items
         if (upgradeGateName is not null)
         {
-            foreach (var consumed in player.ConsumeInventoryGate(gameItem, upgradeGateName))
+            foreach (var consumed in player.ConsumeInventoryGate(keysItem, upgradeGateName))
             {
                 context.Set<InventoryItem>().Remove(consumed);
             }

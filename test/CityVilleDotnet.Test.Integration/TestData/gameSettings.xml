@@ -2066,6 +2066,83 @@
         <item name="test_barn_2" derivesFrom="test_barn_1" doNotInherit="gates,upgrade,mechanicPacks" buyable="false"/>
         <item name="test_barn_siding" type="inventory" buyable="false"/>
         <item name="test_barn_nails" type="inventory" buyable="false"/>
+        <item name="test_customres_1" type="customResidence" className="CustomResidence" buyable="true">
+            <cost>42000</cost>
+            <population min="100" max="200"/>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <growTime>1</growTime>
+            <coinYield>94</coinYield>
+            <energyCost build="1" harvest="1"/>
+            <upgrade item="test_customres_2" cashcost="50">
+                <requirements/>
+            </upgrade>
+            <gates>
+                <gate type="crinventory" name="pre_upgrade">
+                    <key name="test_customres_paint" viral="feed" amount="2"/>
+                    <key name="test_customres_windows" viral="feed" amount="2"/>
+                </gate>
+            </gates>
+            <mechanics>
+                <gameEventMechanics gameMode="all">
+                    <mechanic type="slots" className="SlotMechanicImplementation" priority="1" numSlots="5" restrictByKeywords="ResidenceFloor"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic" blockOthers="true" priority="2"/>
+                    <mechanic type="harvestEndTS" className="HarvestCustomResidenceMechanic" priority="3" nonRemovable="true"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_customres_2" derivesFrom="test_customres_1" doNotInherit="upgrade" buyable="false">
+            <upgrade item="test_customres_3" cashcost="50">
+                <requirements/>
+            </upgrade>
+        </item>
+        <item name="test_customres_3" derivesFrom="test_customres_1" doNotInherit="gates,upgrade" buyable="false"/>
+        <item name="test_customres_good_floor1" type="decoration" buyable="false" storable="false">
+            <keyword>ResidenceFloor</keyword>
+            <keyword>Deco</keyword>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <population min="400" max="720"/>
+            <coinYield>97</coinYield>
+            <gates>
+                <gate type="inventory" name="pre_upgrade" loadType="dynamic">
+                    <key name="test_customres_paint" viral="feed" amount="2"/>
+                    <key name="test_customres_windows" viral="feed" amount="2"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_customres_best_floor1" type="decoration" buyable="false" storable="false">
+            <keyword>ResidenceFloor</keyword>
+            <keyword>Deco</keyword>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <population min="400" max="720"/>
+            <coinYield>97</coinYield>
+            <gates>
+                <gate type="inventory" name="pre_upgrade" loadType="dynamic">
+                    <key name="test_customres_paint" viral="feed" amount="5"/>
+                    <key name="test_customres_windows" viral="feed" amount="5"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_customres_good_floor2" type="decoration" buyable="false" storable="false">
+            <keyword>ResidenceFloor</keyword>
+            <keyword>Deco</keyword>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <population min="400" max="720"/>
+            <coinYield>97</coinYield>
+            <gates>
+                <gate type="inventory" name="pre_upgrade" loadType="dynamic">
+                    <key name="test_customres_blinds" viral="feed" amount="3"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_customres_paint" type="inventory" buyable="false"/>
+        <item name="test_customres_windows" type="inventory" buyable="false"/>
+        <item name="test_customres_blinds" type="inventory" buyable="false"/>
     </items>
 
     <mechanicPacks>

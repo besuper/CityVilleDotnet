@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using CityVilleDotnet.Api.Services.GameMechanicService;
 using CityVilleDotnet.Api.Services.WorldService;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Domain.Entities;
@@ -457,5 +458,86 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
         storedGala.State.Should().Be(WorldObjectState.Open);
         storedGala.MechanicPackName.Should().Be("test_gala_biz");
         storedPlayer.Cash.Should().Be(1000);
+    }
+
+    // Same sequence as CustomResidenceUpgradeDialog::finishButtonHandler: the floor is added, then the building is upgraded
+    [Theory]
+    [InlineData("test_customres_good_floor1", 2)]
+    [InlineData("test_customres_best_floor1", 5)]
+    public async Task UpgradeBuilding_CustomResidence_ConsumesMaterialsOfTheChosenFloor(string floorName, int amount)
+    {
+        var residence = Faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence, x: 10, y: 10);
+        var player = await SeedPackBuilding(residence, 1, ("test_customres_paint", 6), ("test_customres_windows", 6));
+
+        var slotsRequest = new SlotsRequest
+        {
+            ObjectId = residence.WorldFlatId,
+            Action = new SlotsActionRequest { Operation = "fillSlot", Args = [0, floorName] }
+        };
+
+        await new Slots(Context).HandlePacket(slotsRequest, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(residence.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var storedSlots = await LoadSlotsAsync(residence.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(residence.WorldFlatId)!.ItemName.Should().Be("test_customres_2");
+        storedSlots.Should().ContainSingle(x => x.SlotIndex == 0 && x.ItemName == floorName);
+        storedPlayer.CountInventoryItem("test_customres_paint").Should().Be(6 - amount);
+        storedPlayer.CountInventoryItem("test_customres_windows").Should().Be(6 - amount);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    // The gate of test_customres_2 asks for paint and windows, its second floor only for blinds
+    [Fact]
+    public async Task UpgradeBuilding_CustomResidenceSecondFloor_IgnoresBuildingAndFirstFloorMaterials()
+    {
+        var residence = Faker.WorldObject(itemName: "test_customres_2", className: BuildingClassType.CustomResidence, x: 10, y: 10);
+        residence.FillSlot(0, "test_customres_best_floor1", 5);
+        residence.FillSlot(1, "test_customres_good_floor2", 5);
+        var player = await SeedPackBuilding(residence, 1, ("test_customres_paint", 1), ("test_customres_blinds", 3));
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(residence.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(residence.WorldFlatId)!.ItemName.Should().Be("test_customres_3");
+        storedPlayer.CountInventoryItem("test_customres_blinds").Should().Be(0);
+        storedPlayer.CountInventoryItem("test_customres_paint").Should().Be(1);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_CustomResidenceMissingFloorMaterial_ChangesNothing()
+    {
+        var residence = Faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence, x: 10, y: 10);
+        residence.FillSlot(0, "test_customres_best_floor1", 5);
+        var player = await SeedPackBuilding(residence, 1, ("test_customres_paint", 5), ("test_customres_windows", 2));
+
+        var act = () => new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(residence.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        await act.Should().ThrowAsync<Exception>().WithMessage("Not enough item test_customres_windows*");
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(residence.WorldFlatId)!.ItemName.Should().Be("test_customres_1");
+        storedPlayer.CountInventoryItem("test_customres_paint").Should().Be(5);
+        storedPlayer.CountInventoryItem("test_customres_windows").Should().Be(2);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    private async Task<List<WorldObjectSlot>> LoadSlotsAsync(int worldObjectId)
+    {
+        return await Context.Set<WorldObject>()
+            .AsNoTracking()
+            .Where(x => x.Id == worldObjectId)
+            .SelectMany(x => x.Slots)
+            .ToListAsync(TestContext.Current.CancellationToken);
     }
 }

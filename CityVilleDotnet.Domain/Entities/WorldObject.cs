@@ -367,6 +367,13 @@ public partial class WorldObject
         throw new Exception($"No empty slot available on object {WorldFlatId}");
     }
 
+    public GameItem GetLastFloorItem()
+    {
+        var floorName = Slots.MaxBy(x => x.SlotIndex)?.ItemName ?? throw new Exception($"No floor on object {WorldFlatId}");
+
+        return GameSettingsManager.Instance.GetItem(floorName) ?? throw new Exception($"Can't find game item for {floorName}");
+    }
+
     public string RollRandomZooAnimal()
     {
         var lootTable = GameSettingsManager.Instance.GetLootTable($"zoo_animals_{GetItemName()}")
