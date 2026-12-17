@@ -56,7 +56,7 @@ public class NameTest(DatabaseFixture fixture) : IntegrationTest(fixture)
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("This hotel name is way too long")]
+    [InlineData("This hotel name is way too long This hotel name is way too long This hotel name is way too long again")]
     public async Task Name_InvalidName_ThrowsForceReload(string name)
     {
         var handler = new Name(Context);

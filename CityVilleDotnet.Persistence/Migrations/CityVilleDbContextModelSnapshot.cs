@@ -1594,8 +1594,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<string>("CustomName")
-                    .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<bool>("Deleted")
                     .HasColumnType("bit");

@@ -14,7 +14,7 @@ public class Name(CityVilleDbContext context) : AmfService<NameRequest>
 {
     public override async Task<ASObject> HandlePacket(NameRequest request, Guid playerId, CancellationToken cancellationToken)
     {
-        if (!request.ExtraData.TryGetValue("name", out var value) || value is not string name || string.IsNullOrWhiteSpace(name) || name.Length > 30)
+        if (!request.ExtraData.TryGetValue("name", out var value) || value is not string name || string.IsNullOrWhiteSpace(name) || name.Length > 100)
             throw new DomainException(GameErrorType.ForceReload, "Invalid request, missing name param");
 
         var player = await context.Set<Player>()
