@@ -1089,6 +1089,8 @@ public class MechanicItem
     [XmlAttribute("finishWithCash")] public int FinishWithCash { get; set; }
     [XmlAttribute("terminalKeyword")] public string? TerminalKeyword { get; set; }
     [XmlAttribute("FTUETable")] public string? FtueTable { get; set; }
+    [XmlElement("reward")] public List<MechanicReward> Rewards { get; set; } = [];
+    [XmlElement("randomModifiers")] public RandomModifiers? RandomModifiers { get; set; }
 
     public bool AllowsItem(GameItem? item)
     {
@@ -1097,6 +1099,13 @@ public class MechanicItem
 
         return RestrictByKeywords.Split(',').Any(item.HasKeyword);
     }
+}
+
+[Serializable]
+public class MechanicReward
+{
+    [XmlAttribute("type")] public required string Type { get; set; }
+    [XmlAttribute("amount")] public int Amount { get; set; }
 }
 
 [Serializable]

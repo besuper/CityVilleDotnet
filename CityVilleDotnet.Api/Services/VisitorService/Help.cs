@@ -18,21 +18,21 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
         logger.LogDebug("Received visitor help from {UserId}: {RequestName} {RequestType}", playerId, request.Name, request.Type);
 
         // TODO: Improve this query
-        var currentUser = await context.Set<Player>()
+        var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x!.VisitorHelpOrders)
             .Include(x => x.Friends)
             .ThenInclude(x => x.FriendPlayer)
             .ThenInclude(x => x!.VisitorHelpOrders)
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
+            .Include(x => x.InventoryItems)
+            .Include(x => x.Collections)
+            .ThenInclude(x => x.Items)
             .Include(x => x.Friends)
             .ThenInclude(x => x.FriendPlayer)
             .ThenInclude(x => x!.Worlds.Where(w => w.Type == WorldType.Main))
             .ThenInclude(x => x.Objects.Where(o => request.HelpParams.HelpTargets.Contains(o.WorldFlatId)))
-            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
-
-        if (currentUser is null)
-            throw new Exception("Player not found");
+            .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var reputation = 0;
         var coins = 0;
@@ -81,13 +81,13 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
                 throw new Exception($"Not implemented help type {request.Type}");
         }
 
-        var targetFriend = currentUser.Friends.FirstOrDefault(x => x.GetFriend().Snuid == Convert.ToInt32(request.HelpParams.RecipientId));
+        var targetFriend = player.Friends.FirstOrDefault(x => x.GetFriend().Snuid == Convert.ToInt32(request.HelpParams.RecipientId));
 
         if (targetFriend?.FriendPlayer is null) throw new Exception($"Can't find friend with recipientId {request.HelpParams.RecipientId}");
         if (targetFriend.EnergyLeft <= 0) return GatewayService.CreateEmptyResponse();
 
-        currentUser.HandleQuestsProgress("visitorHelp", request.Type);
-        currentUser.HandleQuestsProgress("publicVisitorHelpTypeGlobal", request.Type);
+        player.HandleQuestsProgress("visitorHelp", request.Type);
+        player.HandleQuestsProgress("publicVisitorHelpTypeGlobal", request.Type);
 
         var world = targetFriend.FriendPlayer.GetWorldByType(WorldType.Main) ?? throw new Exception("Main world not loaded");
 
@@ -115,14 +115,19 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
 
                 foreach (var questAction in questActions)
                 {
-                    currentUser.HandleQuestsProgress(questAction, itemName: obj.GetItemName());
+                    player.HandleQuestsProgress(questAction, itemName: obj.GetItemName());
                 }
             }
         }
 
-        currentUser.AddCoins(coins);
-        currentUser.AddGoods(goods);
-        currentUser.AddSocialXp(reputation);
+        var visitedBuilding = request.Type == "businessSendTour" ? world.GetBuildingById(request.HelpParams.HelpTargets.FirstOrDefault()) : null;
+
+        if (visitedBuilding is null || !player.CollectNeighborVisitRewards(visitedBuilding))
+        {
+            player.AddCoins(coins);
+            player.AddGoods(goods);
+            player.AddSocialXp(reputation);
+        }
 
         targetFriend.EnergyLeft -= 1;
 
@@ -132,7 +137,7 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
 
         // Create batch visitor help order
         // Order reset with energy reset or if the batch is accepted
-        var senderHelpOrder = currentUser.VisitorHelpOrders.FirstOrDefault(x =>
+        var senderHelpOrder = player.VisitorHelpOrders.FirstOrDefault(x =>
             x.TransmissionStatus == TransmissionStatus.Sent &&
             x.OrderState == OrderState.Pending &&
             x.SenderId == request.HelpParams.SenderId &&
@@ -189,7 +194,7 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
         if (newOrder)
         {
             targetFriend.FriendPlayer.AddVisitorHelpOrder(receiveHelpOrder);
-            currentUser.AddVisitorHelpOrder(senderHelpOrder);
+            player.AddVisitorHelpOrder(senderHelpOrder);
         }
 
         await context.SaveChangesAsync(cancellationToken);

@@ -2143,6 +2143,59 @@
         <item name="test_customres_paint" type="inventory" buyable="false"/>
         <item name="test_customres_windows" type="inventory" buyable="false"/>
         <item name="test_customres_blinds" type="inventory" buyable="false"/>
+        <item name="test_visit_cargo_plane" type="airplane">
+            <mechanics>
+                <gameEventMechanics gameMode="GMVisit">
+                    <mechanic type="visitors" className="NeighborVisitRewardContractMechanic">
+                        <reward type="rep" amount="1"/>
+                        <reward type="goods" amount="50"/>
+                    </mechanic>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_visit_passenger_plane" type="airplane">
+            <mechanics>
+                <gameEventMechanics gameMode="GMVisit">
+                    <mechanic type="visitors" className="NeighborVisitRewardContractMechanic">
+                        <reward type="rep" amount="1"/>
+                        <reward type="coin" amount="50"/>
+                    </mechanic>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_visit_dreamline_plane" type="airplane">
+            <mechanics>
+                <gameEventMechanics gameMode="GMVisit">
+                    <mechanic type="visitors" className="NeighborVisitRewardContractMechanic">
+                        <reward type="rep" amount="1"/>
+                        <reward type="xp" amount="5"/>
+                    </mechanic>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_visit_truck" type="airplane">
+            <mechanics>
+                <gameEventMechanics gameMode="GMVisit">
+                    <mechanic type="visitors" className="NeighborVisitRewardContractMechanic">
+                        <reward type="rep" amount="1"/>
+                        <reward type="premium_goods" amount="25"/>
+                    </mechanic>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_visit_mall" type="mall">
+            <mechanics>
+                <gameEventMechanics gameMode="GMVisit">
+                    <mechanic type="visitors" className="NeighborVisitRewardMechanic">
+                        <randomModifiers>
+                            <modifier type="collectable" tableName="test_visit_mall_table"/>
+                        </randomModifiers>
+                        <reward type="rep" amount="1"/>
+                        <reward type="coin" amount="10"/>
+                    </mechanic>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
     </items>
 
     <mechanicPacks>
@@ -2415,6 +2468,12 @@
         <randomModifierTable type="item" name="test_hotel_vip_gift">
             <roll percent="100">
                 <coin amount="300"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="collectable" name="test_visit_mall_table">
+            <roll percent="100">
+                <coin amount="7"/>
+                <collectable name="testitem1"/>
             </roll>
         </randomModifierTable>
     </randomModifierTables>

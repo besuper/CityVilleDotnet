@@ -16,6 +16,7 @@ public class SuperStreamPublish(CityVilleDbContext context) : AmfService<SuperSt
     public override async Task<ASObject> HandlePacket(SuperStreamPublishRequest request, Guid playerId, CancellationToken cancellationToken)
     {
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
