@@ -79,6 +79,7 @@ public static class UserDtoMapper
                     RegenerableResources = new() { ["gas"] = gas },
                     RegenerableLastUpdates = new() { ["gas"] = gasLastCheck },
                     ExpansionsPurchased = model.ExpansionsPurchased,
+                    PopulationObservedOnLastExpansion = model.PopulationObservedOnLastExpansion,
                     FranchiseUnlocksPurchased = model.FranchiseUnlocksPurchased,
                     Gold = model.Gold,
                     Inventory = new InventoryDto

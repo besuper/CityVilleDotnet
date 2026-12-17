@@ -147,6 +147,11 @@ public class ExpandCity(CityVilleDbContext context, ILogger<ExpandCity> logger) 
         }
         else
         {
+            var otherWorldsPopulation = await context.Set<World>()
+                .Where(w => w.Player!.Id == playerId && w.Type != world.Type)
+                .SumAsync(w => w.Population, cancellationToken);
+
+            player.UpdatePopulationOnExpansion(otherWorldsPopulation);
             player.IncrementExpansionsPurchased();
         }
 

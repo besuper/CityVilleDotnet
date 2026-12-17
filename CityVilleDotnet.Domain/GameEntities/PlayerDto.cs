@@ -71,6 +71,8 @@ public class PlayerDto
     [JsonPropertyName("expansionsPurchased")]
     public int ExpansionsPurchased { get; set; } = 0;
 
+    [JsonPropertyName("populationObservedOnLastExpansion")] public int PopulationObservedOnLastExpansion { get; set; }
+
     [JsonPropertyName("franchiseUnlocksPurchased")] public int FranchiseUnlocksPurchased { get; set; }
 
     [JsonPropertyName("collections")] public Dictionary<string, Dictionary<string, int>> Collections { get; set; } = [];

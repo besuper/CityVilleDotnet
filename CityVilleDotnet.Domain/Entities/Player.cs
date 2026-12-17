@@ -39,6 +39,7 @@ public partial class Player
     public List<PlayerTimestamp> Timestamps { get; private set; } = [];
     public List<Coupon> Coupons { get; set; } = [];
     public int ExpansionsPurchased { get; private set; }
+    public int PopulationObservedOnLastExpansion { get; private set; }
     public int FranchiseUnlocksPurchased { get; private set; }
     public List<Collection> Collections { get; private set; } = [];
     public List<LicenseItem> Licenses { get; set; } = [];
@@ -973,6 +974,15 @@ public partial class Player
     public void IncrementExpansionsPurchased()
     {
         ExpansionsPurchased++;
+    }
+
+    public void UpdatePopulationOnExpansion(int otherWorldsPopulation)
+    {
+        var world = GetWorld();
+
+        if (world.Type == WorldType.Downtown) return;
+
+        PopulationObservedOnLastExpansion = Math.Max(PopulationObservedOnLastExpansion, world.Population + otherWorldsPopulation);
     }
 
     public void SetWeatherEffectDisabled(bool disabled)
