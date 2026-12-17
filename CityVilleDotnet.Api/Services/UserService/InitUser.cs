@@ -159,7 +159,9 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
 
         var otherWorlds = await context.Set<World>()
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(w => w.Objects)
+            .Include(w => w.IncentivizedExpansions)
             .Where(w => w.Player!.Id == user.Id && w.Type != user.LastPlayedWorldType)
             .ToListAsync(cancellationToken);
 

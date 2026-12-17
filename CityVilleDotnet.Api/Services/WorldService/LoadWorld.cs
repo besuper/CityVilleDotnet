@@ -63,7 +63,9 @@ public sealed class LoadWorld(CityVilleDbContext context, ILogger<LoadWorld> log
         
         var otherWorlds = await context.Set<World>()
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(w => w.Objects)
+            .Include(w => w.IncentivizedExpansions)
             .Where(w => w.Player!.Id == playerToLoad.Id && w.Type != request.Type)
             .ToListAsync(cancellationToken);
 

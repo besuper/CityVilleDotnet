@@ -18,8 +18,7 @@ public class WorldSummaryDto
     // TODO: Implement containers
     [JsonPropertyName("malls_items")] public EmptyDto MallsItems { get; set; } = new();
 
-    // TODO: Implement specials expansions
-    [JsonPropertyName("incentivized_expansion")] public EmptyDto IncentivizedExpansion { get; set; } = new();
+    [JsonPropertyName("incentivized_expansion")] public required Dictionary<string, WorldSummaryIncentivizedExpansionDto> IncentivizedExpansion { get; set; }
 
     [JsonPropertyName("numberOfExpansions")] public int NumberOfExpansions { get; set; }
 
@@ -36,6 +35,15 @@ public class WorldSummaryDto
     [JsonPropertyName("questManagerQuests")] public required List<string> QuestManagerQuests { get; set; }
 
     [JsonPropertyName("hiddenQuests")] public required List<string> HiddenQuests { get; set; }
+}
+
+public class WorldSummaryIncentivizedExpansionDto
+{
+    [JsonPropertyName("status")] public int Status { get; set; }
+
+    [JsonPropertyName("x"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? X { get; set; }
+
+    [JsonPropertyName("y"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Y { get; set; }
 }
 
 public static class WorldSummaryDtoMapper
@@ -56,6 +64,7 @@ public static class WorldSummaryDtoMapper
                 .Where(x => x.ClassName == BuildingClassType.ConstructionSite && x.TargetBuildingName != null)
                 .GroupBy(x => x.TargetBuildingName!)
                 .ToDictionary(g => g.Key, g => g.Count()),
+            IncentivizedExpansion = world.IncentivizedExpansions.Where(x => x.IsCompleted || x.IsActive()).ToDictionary(x => x.ExpansionId, x => x.IsCompleted ? new WorldSummaryIncentivizedExpansionDto { Status = 2 } : new WorldSummaryIncentivizedExpansionDto { Status = 1, X = x.X, Y = x.Y }),
             NumberOfExpansions = model.ExpansionsPurchased,
             NumberOfBusiness = world.Objects.Count(x => x.ClassName == BuildingClassType.Business),
             PopulationSummary = world.ToPopulationSummaryDto(),

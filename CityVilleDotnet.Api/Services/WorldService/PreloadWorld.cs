@@ -75,7 +75,9 @@ public class PreloadWorld(CityVilleDbContext context, ILogger<PreloadWorld> logg
 
         var otherWorlds = await context.Set<World>()
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(w => w.Objects)
+            .Include(w => w.IncentivizedExpansions)
             .Where(w => w.Player!.Id == user.Id && w.Type != request.Type)
             .ToListAsync(cancellationToken);
 
