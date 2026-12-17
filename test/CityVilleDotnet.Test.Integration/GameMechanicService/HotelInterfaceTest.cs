@@ -31,7 +31,7 @@ public class HotelInterfaceTest(DatabaseFixture fixture) : IntegrationTest(fixtu
 
     private static HotelInterfaceRequest CreateRequest()
     {
-        return new HotelInterfaceRequest { ObjectId = 42, Action = new MechanicActionRequest { Operation = "buyGuest" } };
+        return new HotelInterfaceRequest { ObjectId = 42, Action = new HotelInterfaceActionRequest { Operation = "buyGuest" } };
     }
 
     [Fact]

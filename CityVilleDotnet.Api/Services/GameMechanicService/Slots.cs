@@ -182,9 +182,3 @@ public class SlotsActionRequest
     [AmfParam("dir")] public int? Dir { get; set; }
     [AmfParam("objectData")] public BuildingPlaceRequest? ObjectData { get; set; }
 }
-
-public class MechanicActionRequest
-{
-    [AmfParam("operation")] public string Operation { get; set; } = string.Empty;
-    [AmfParam("args")] public object[] Args { get; set; } = [];
-}
