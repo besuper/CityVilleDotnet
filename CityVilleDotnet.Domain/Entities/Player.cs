@@ -37,6 +37,7 @@ public partial class Player
     public List<SeenFlag> SeenFlags { get; set; } = new();
     public List<Coupon> Coupons { get; set; } = [];
     public int ExpansionsPurchased { get; private set; }
+    public int FranchiseUnlocksPurchased { get; private set; }
     public List<Collection> Collections { get; private set; } = [];
     public List<LicenseItem> Licenses { get; set; } = [];
     public List<Franchise> Franchises { get; set; } = [];
@@ -927,6 +928,12 @@ public partial class Player
         AddItem(loot.ItemName, loot.Amount);
 
         return OnMysteryCollectibleAdd(loot.ItemName);
+    }
+
+    public void BuyFranchiseUnlock()
+    {
+        RemoveCash(GameSettingsManager.Instance.GetSettings().FranchiseUnlockCost);
+        FranchiseUnlocksPurchased++;
     }
 
     public VisitorHelpOrder? RedeemVisitorHelpTarget(string senderId, int targetId)

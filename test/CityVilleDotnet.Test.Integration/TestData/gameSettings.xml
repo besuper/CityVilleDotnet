@@ -5,7 +5,7 @@
              friendVisitPlotRepGain="1" friendHelpDefaultGoodsReward="15"
              friendVisitBusinessRepGain="1" friendHelpDefaultCoinReward="25"
              friendVisitWildernessRepGain="1" friendVisitResidenceRepGain="1"
-             franchise1DailyBonus="25" welcomeTrainQuestAmount="250"
+             franchise1DailyBonus="25" franchiseUnlockCost="20" welcomeTrainQuestAmount="250"
              remodelingRequiredLevel="2"
              automationRequiredLevel="2" automationNumEntitiesBeforeSavingsKickIn="5" automationCostSavingsRatio="0.2"
              startingEnergy="12" startingEnergyMax="12" 

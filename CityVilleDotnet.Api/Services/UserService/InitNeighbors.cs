@@ -28,6 +28,8 @@ internal sealed class InitNeighbors(CityVilleDbContext context) : AmfService
             .Where(f => !f.GetFriend().IsSamantha())
             .Select(friend => friend.ToNeighborDto()).ToList();
 
+        var neighborCount = neighborList.Count;
+
         neighborList.Add(new NeighborDto() // Samantha
         {
             Uid = "-1",
@@ -41,7 +43,7 @@ internal sealed class InitNeighbors(CityVilleDbContext context) : AmfService
         return new CityVilleResponse().Data(new ASObject
         {
             ["neighbors"] = AmfConverter.Convert(neighborList.OrderByDescending(x => x.Xp).ToList()),
-            ["neighborMax"] = 10,
+            ["neighborMax"] = neighborCount,
         });
     }
 }

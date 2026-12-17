@@ -18,6 +18,7 @@ public class FarmingSettings
     [XmlAttribute("giftingPerUserTimeLimit")] public int GiftingPerUserTimeLimit { get; set; }
     [XmlAttribute("request_gift_request_resetTime")] public int RequestGiftRequestResetTime { get; set; }
     [XmlAttribute("expansionDeltaMax")] public int ExpansionDeltaMax { get; set; } = 4;
+    [XmlAttribute("franchiseUnlockCost")] public required int FranchiseUnlockCost { get; set; }
     [XmlAttribute("taxiHarvestModifier")] public double TaxiHarvestModifier { get; set; }
     [XmlAttribute("taxiHarvestBuildingModifier")] public double TaxiHarvestBuildingModifier { get; set; }
     [XmlAttribute("availableTaxiTypes")] public string AvailableTaxiTypes { get; set; } = string.Empty;

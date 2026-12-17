@@ -23,6 +23,7 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
         builder.Property(x => x.Energy);
         builder.Property(x => x.EnergyMax);
         builder.Property(x => x.ExpansionsPurchased);
+        builder.Property(x => x.FranchiseUnlocksPurchased);
         builder.Property(x => x.RollCounter);
         builder.Property(x => x.Username).HasMaxLength(32);
         builder.Property(x => x.ProfilePictureUrl).HasMaxLength(256);

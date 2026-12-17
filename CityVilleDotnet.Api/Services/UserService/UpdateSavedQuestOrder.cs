@@ -12,6 +12,7 @@ public sealed class UpdateSavedQuestOrder(CityVilleDbContext context) : AmfServi
     public override async Task<ASObject> HandlePacket(UpdateSavedQuestOrderRequest request, Guid playerId, CancellationToken cancellationToken)
     {
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
