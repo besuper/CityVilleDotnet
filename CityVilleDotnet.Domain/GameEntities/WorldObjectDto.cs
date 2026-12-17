@@ -223,7 +223,7 @@ public static class WorldObjectDtoMapper
                 : null;
         }
 
-        var gameItem = GameSettingsManager.Instance.GetItem(model.ItemName);
+        var gameItem = model.GetGameItem();
 
         if (gameItem?.HarvestLoopConfig is { } harvestLoopConfig)
         {

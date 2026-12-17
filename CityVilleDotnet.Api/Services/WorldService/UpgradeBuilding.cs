@@ -34,7 +34,7 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
         var world = player.GetWorld();
         var obj = world.GetBuildingByClientId(request.Building.Id);
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = obj.GetGameItem() ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.Upgrade is null)
         {
@@ -126,6 +126,14 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         player.GiveUpgradeRewards(gameItem.Upgrade?.Rewards?.Rewards ?? []);
         player.GivePartyUpgradeRewards(gameItem);
+
+        if (gameItem.MechanicPacks is not null)
+        {
+            await context.Entry(player).Collection(x => x.Quests).Query().LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Flags).LoadAsync(cancellationToken);
+
+            player.RefreshMechanicPack(obj);
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

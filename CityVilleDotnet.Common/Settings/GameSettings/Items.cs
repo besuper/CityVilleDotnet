@@ -13,6 +13,8 @@ public class ItemsContainer
 [Serializable]
 public class GameItem
 {
+    private readonly Dictionary<string, GameItem> _mechanicPackItems = [];
+
     [XmlAttribute("name")] public required string Name { get; set; }
     [XmlAttribute("derivesFrom")] public string? DerivesFrom { get; set; }
     [XmlAttribute("doNotInherit")] public string? DoNotInherit { get; set; }
@@ -396,30 +398,43 @@ public class GameItem
     }
 
     // Item::getAvailableMechanicPackData
-    public string? GetDateMechanicPackName(DateTimeOffset now)
+    public string? GetMechanicPackName(Func<ValidateFunc, bool> isFuncValid)
     {
         var packs = MechanicPacks?.Packs ?? [];
         var defaultPack = packs.FirstOrDefault(x => x.IsDefault);
 
-        if (defaultPack?.Validator is not null)
+        if (defaultPack?.Validator is not null && IsMechanicPackValid(defaultPack.Validator, isFuncValid))
         {
-            var isDefaultValid = GetValidation(defaultPack.Validator)?.IsDateValid(now);
-
-            if (isDefaultValid is null) return null;
-            if (isDefaultValid.Value) return defaultPack.Name;
+            return defaultPack.Name;
         }
 
-        foreach (var pack in packs.Where(x => !x.IsDefault))
+        return packs.FirstOrDefault(x => !x.IsDefault && (x.Validator is null || IsMechanicPackValid(x.Validator, isFuncValid)))?.Name;
+    }
+
+    private bool IsMechanicPackValid(string validatorName, Func<ValidateFunc, bool> isFuncValid)
+    {
+        var validation = GetValidation(validatorName) ?? GameSettingsManager.Instance.GetValidator(validatorName);
+
+        return validation?.IsValid(isFuncValid) == true;
+    }
+
+    public GameItem WithMechanicPack(string? packName)
+    {
+        return packName is not null && _mechanicPackItems.TryGetValue(packName, out var item) ? item : this;
+    }
+
+    // GameSettings::loadAndReplaceMechanicPackXmlIntoItem
+    internal void BuildMechanicPackItems(IReadOnlyDictionary<string, MechanicsContainer?> mechanicPacks)
+    {
+        foreach (var pack in MechanicPacks?.Packs ?? [])
         {
-            if (pack.Validator is null) return pack.Name;
+            if (pack.Name is null || !mechanicPacks.TryGetValue(pack.Name, out var packMechanics)) continue;
 
-            var isValid = GetValidation(pack.Validator)?.IsDateValid(now);
+            var item = (GameItem)MemberwiseClone();
+            item.Mechanics = GameItemInheritance.MergeMechanics(Mechanics?.GetNonRemovable(), packMechanics);
 
-            if (isValid is null) return null;
-            if (isValid.Value) return pack.Name;
+            _mechanicPackItems[pack.Name] = item;
         }
-
-        return null;
     }
 
     public MechanicItem? GetGameEventMechanic(string type)
@@ -987,6 +1002,17 @@ public class MechanicsContainer
     {
         return GameEventMechanics?.FirstOrDefault(x => x.GameMode == gameMode);
     }
+
+    public MechanicsContainer GetNonRemovable()
+    {
+        return new MechanicsContainer
+        {
+            GameEventMechanics = GameEventMechanics?
+                .Select(x => new GameEventMechanicsItem { GameMode = x.GameMode, Mechanics = x.Mechanics?.Where(m => m.NonRemovable).ToList() })
+                .Where(x => x.Mechanics?.Count > 0)
+                .ToList()
+        };
+    }
 }
 
 [Serializable]
@@ -1020,6 +1046,7 @@ public class GameEventMechanicsItem
 public class MechanicItem
 {
     [XmlAttribute("className")] public string? ClassName { get; set; }
+    [XmlAttribute("nonRemovable")] public bool NonRemovable { get; set; }
     [XmlAttribute("explodeToRect")] public string? ExplodeToRect { get; set; }
     [XmlAttribute("macroPrefix")] public string? MacroPrefix { get; set; }
     [XmlAttribute("placementValidator")] public string? PlacementValidator { get; set; }

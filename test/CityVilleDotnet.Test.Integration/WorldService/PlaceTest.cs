@@ -239,4 +239,29 @@ public class PlaceTest(DatabaseFixture fixture) : IntegrationTest(fixture)
             .SelectMany(x => x.GlobalTableOverrides)
             .ToListAsync(TestContext.Current.CancellationToken);
     }
+
+    [Theory]
+    [InlineData(null, "test_tower_upgrade")]
+    [InlineData(1, null)]
+    public async Task Place_BuildingWithMechanicPacks_StoresPlayerPack(int? expiredFlag, string? expectedPack)
+    {
+        var player = Faker.Player();
+        player.SetGold(1000);
+
+        if (expiredFlag is not null)
+        {
+            player.SetFlag("test_tower_expired", expiredFlag.Value);
+        }
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var request = CreatePlaceRequest("test_tower_1", BuildingClassType.Skyscraper, 10, 20);
+        var response = await new Place(Context, NullLogger<Place>.Instance).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        var tower = await Context.Set<WorldObject>().AsNoTracking().SingleAsync(x => x.ItemName == "test_tower_1", TestContext.Current.CancellationToken);
+        tower.MechanicPackName.Should().Be(expectedPack);
+    }
 }

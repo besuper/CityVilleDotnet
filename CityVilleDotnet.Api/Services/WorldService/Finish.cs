@@ -103,6 +103,14 @@ public sealed class Finish(CityVilleDbContext context) : AmfService<FinishReques
             player.ActivateEnergyModifierBar();
         }
 
+        if (finishedItem?.MechanicPacks is not null)
+        {
+            await context.Entry(player).Collection(x => x.Quests).Query().LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Flags).Query().LoadAsync(cancellationToken);
+
+            player.RefreshMechanicPack(obj);
+        }
+
         world.CalculatePopulation();
 
         player.HandleQuestsProgress(""); // Empty actionType to force recheck counts

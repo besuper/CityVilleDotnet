@@ -59,7 +59,7 @@ internal static class GameItemInheritance
         }
     }
 
-    private static MechanicsContainer? MergeMechanics(MechanicsContainer? child, MechanicsContainer? parent)
+    internal static MechanicsContainer? MergeMechanics(MechanicsContainer? child, MechanicsContainer? parent)
     {
         if (parent?.GameEventMechanics is null) return child;
         if (child?.GameEventMechanics is null) return parent;

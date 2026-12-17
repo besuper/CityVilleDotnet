@@ -1829,9 +1829,309 @@
         <item name="test_train" type="train">
             <workers cashCost="5" amount="2"/>
         </item>
+        <item name="test_gala_1" type="party" buyable="false" storable="true">
+            <partyLevel>1</partyLevel>
+            <partyType>TestGala</partyType>
+            <commodity name="goods" default="1"/>
+            <commodity name="premium_goods"/>
+            <commodityReq>380</commodityReq>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <growTime>0.010425</growTime>
+            <construction>construction_3x3_2stage</construction>
+            <energyCost build="1" instantFinish="1" harvest="1" open="1"/>
+            <gates>
+                <gate type="status" name="pre_upgrade">
+                    <key name="upgradeActionCount" amount="1"/>
+                </gate>
+            </gates>
+            <upgrade item="test_gala_2">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_gala_biz" validator="test_gala_biz_validation"/>
+                <mechanicPack name="test_gala_prebiz"/>
+            </mechanicPacks>
+            <validate name="test_gala_biz_validation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="isAfterDate" date="06/15/2099 23:59:59 PDT"/>
+                    <func _class="QuestValidationUtil" _name="isQuestFinished" forQuest="q_test_gala_3"/>
+                </anyOf>
+            </validate>
+            <mechanics>
+                <gameEventMechanics gameMode="onAddToWorld">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="load">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="worldTransitionCompleted">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_gala_2" derivesFrom="test_gala_1" buyable="false">
+            <partyLevel>2</partyLevel>
+            <commodityReq>445</commodityReq>
+            <upgrade item="test_gala_max">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_gala_biz" validator="test_gala_biz_validation"/>
+                <mechanicPack name="test_gala_prebiz"/>
+            </mechanicPacks>
+            <validate name="test_gala_biz_validation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="isAfterDate" date="06/15/2099 23:59:59 PDT"/>
+                    <func _class="QuestValidationUtil" _name="isQuestFinished" forQuest="q_test_gala_3"/>
+                </anyOf>
+            </validate>
+            <mechanics>
+                <gameEventMechanics gameMode="onAddToWorld">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="load">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="worldTransitionCompleted">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_gala_max" derivesFrom="test_gala_1" doNotInherit="gates,upgrade,mechanicPacks" buyable="false">
+            <partyLevel>3</partyLevel>
+            <commodityReq>485</commodityReq>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supplyState" className="CustomerSupplyMechanic" harvestStateName="supplyState"/>
+                    <mechanic type="harvestState" className="CustomerStateHarvestMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_tower_1" type="skyscraper" className="Skyscraper" buyable="true">
+            <level>1</level>
+            <requiredLevel>1</requiredLevel>
+            <cost>100</cost>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <growTime>1</growTime>
+            <population min="100" max="200"/>
+            <energyCost build="1" clean="1" harvest="1"/>
+            <gates>
+                <gate type="inventory" name="pre_upgrade" loadType="dynamic">
+                    <key name="test_tower_tube" viral="feed" amount="2"/>
+                    <key name="test_tower_bolts" viral="feed" amount="2"/>
+                </gate>
+            </gates>
+            <upgrade item="test_tower_2" cashcost="35">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_tower_upgrade" validator="upgradeValidation" default="true"/>
+                <mechanicPack name="test_tower_wonder" validator="wonderValidation"/>
+            </mechanicPacks>
+            <validate name="upgradeValidation">
+                <allOf>
+                    <func _class="GlobalValidationUtil" _name="playerHasNotFlag" flag="test_tower_expired"/>
+                    <func _class="MapResourceValidationUtil" _name="isNotItem" itemName="test_tower_3"/>
+                </allOf>
+            </validate>
+            <validate name="wonderValidation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="playerHasCoupon" couponName="test_tower_coupon" checkObjectId="true"/>
+                    <func _class="WonderValidationUtil" _name="isThisWonderActive" mechanicData="openTS" timerDuration="180"/>
+                </anyOf>
+            </validate>
+            <mechanics>
+                <gameEventMechanics gameMode="onAddToWorld">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="load">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestEndTS" className="HarvestMechanic" priority="10" nonRemovable="true" duration="82800"/>
+                    <mechanic type="test_removable" className="HarvestMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_tower_2" derivesFrom="test_tower_1" buyable="false">
+            <level>2</level>
+            <gates>
+                <gate type="inventory" name="pre_upgrade" loadType="dynamic">
+                    <key name="test_tower_tube" viral="feed" amount="3"/>
+                    <key name="test_tower_bolts" viral="feed" amount="3"/>
+                </gate>
+            </gates>
+            <upgrade item="test_tower_3" cashcost="38">
+                <requirements/>
+            </upgrade>
+        </item>
+        <item name="test_tower_3" derivesFrom="test_tower_1" doNotInherit="gates,upgrade" buyable="false">
+            <level>3</level>
+        </item>
+        <item name="test_tower_tube" type="inventory" buyable="false"/>
+        <item name="test_tower_bolts" type="inventory" buyable="false"/>
+        <item name="test_govcenter_1" type="municipalcenter" className="MunicipalCenter" buyable="false">
+            <level>1</level>
+            <population cap="2500"/>
+            <sizeX>8</sizeX>
+            <sizeY>8</sizeY>
+            <crewStorage>true</crewStorage>
+            <gates>
+                <gate type="crew" name="storage" target="self">
+                    <key name="required_crew" amount="12" cashCost="5"/>
+                </gate>
+                <gate type="inventory" name="pre_upgrade">
+                    <key name="test_govcenter_clock" viral="feed" amount="4"/>
+                </gate>
+            </gates>
+            <upgrade item="test_govcenter_2" cashcost="50">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_govcenter_upgrade" validator="upgradeValidation" default="true"/>
+                <mechanicPack name="test_govcenter_wonder" validator="wonderValidation"/>
+                <mechanicPack name="test_govcenter_neighborhood"/>
+            </mechanicPacks>
+            <validate name="upgradeValidation">
+                <allOf>
+                    <func _class="GlobalValidationUtil" _name="playerHasNotFlag" flag="test_govcenter_expired"/>
+                    <func _class="MapResourceValidationUtil" _name="isNotItem" itemName="test_govcenter_2"/>
+                </allOf>
+            </validate>
+            <validate name="wonderValidation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="playerHasCoupon" couponName="test_govcenter_coupon"/>
+                </anyOf>
+            </validate>
+            <mechanics>
+                <gameEventMechanics gameMode="onAddToWorld">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="load">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_govcenter_2" derivesFrom="test_govcenter_1" doNotInherit="gates,upgrade" buyable="false">
+            <level>2</level>
+        </item>
+        <item name="test_govcenter_clock" type="inventory" buyable="false"/>
+        <item name="test_barn_1" type="storage" buyable="true">
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <gates>
+                <gate type="composite" name="pre_upgrade">
+                    <key name="upgradeGate_1" amount="1"/>
+                    <key name="upgradeGate_2" amount="1"/>
+                </gate>
+                <gate type="inventory" name="upgradeGate_1" loadType="dynamic">
+                    <key name="test_barn_siding" viral="feed" amount="5"/>
+                </gate>
+                <gate type="inventory" name="upgradeGate_2" loadType="dynamic">
+                    <key name="test_barn_nails" viral="request" amount="5"/>
+                </gate>
+            </gates>
+            <upgrade item="test_barn_2" cashcost="250">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_simple_upgrade" validator="test_storage_upgrades" default="true"/>
+            </mechanicPacks>
+            <mechanics>
+                <gameEventMechanics gameMode="onAddToWorld">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="load">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="mechanicPackName" className="MechanicPackSwapMechanic" priority="5" nonRemovable="true" refreshOn="openTimer"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="ObjectUpgrade">
+                    <mechanic type="upgrade" className="SlottedContainerUpgradeMechanic" gateName="pre_upgrade"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_barn_2" derivesFrom="test_barn_1" doNotInherit="gates,upgrade,mechanicPacks" buyable="false"/>
+        <item name="test_barn_siding" type="inventory" buyable="false"/>
+        <item name="test_barn_nails" type="inventory" buyable="false"/>
     </items>
 
     <mechanicPacks>
+        <mechanicPack name="test_gala_biz">
+            <mechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic" blockOthers="true" useCustomDialog="true"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="supplyState" className="CustomerSupplyMechanic" harvestStateName="supplyState"/>
+                    <mechanic type="harvestState" className="CustomerStateHarvestMechanic" upgradeActionMechanic="true"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_gala_prebiz">
+            <mechanics>
+                <gameEventMechanics gameMode="onUpgrade">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic" blockOthers="true" useCustomDialog="true"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="RadDialogGenerator" className="DialogGenerationMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_tower_upgrade">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_tower_wonder">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestLoop" className="TimerCouponMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_govcenter_upgrade">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_govcenter_wonder">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestLoop" className="TimerCouponMechanic"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_govcenter_neighborhood">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="harvestState" className="MunicipalCenterHarvestMechanic" dataSourceType="slots"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
+        <mechanicPack name="test_simple_upgrade">
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="UpgradeMechanic" blockOthers="true"/>
+                </gameEventMechanics>
+            </mechanics>
+        </mechanicPack>
         <mechanicPack name="test_party_biz">
             <mechanics>
                 <gameEventMechanics gameMode="GMPlay">
@@ -1849,6 +2149,11 @@
     </mechanicPacks>
 
     <validators>
+        <validate name="test_storage_upgrades">
+            <allOf>
+                <func _class="GlobalValidationUtil" _name="isLevelAtLeast" level="15"/>
+            </allOf>
+        </validate>
         <validate name="globalNeighborhoodStorageValidate">
             <allOf>
                 <func _class="MapResourceValidationUtil" _name="isNotItem" itemName="test_banned_house"/>

@@ -24,6 +24,7 @@ public class GameSettingsManager
     private readonly Dictionary<string, TieredValueItem> _tieredValues;
     private readonly Dictionary<string, AssetPlaceholder> _assetPlaceholders;
     private List<string> _globalTableProviders = [];
+    private readonly List<string> _mechanicPackItemNames = [];
     private Dictionary<string, List<string>> _addToWorldCallbackItems = [];
     private FarmingSettings? _farmSettings;
     private List<LevelItem> _levels = [];
@@ -125,20 +126,17 @@ public class GameSettingsManager
                     if (mechanicPacks.TryGetValue(item.MechanicPack, out var mechanics))
                         item.Mechanics = mechanics;
                 }
-
-                // MechanicPackSwapMechanic replaces the item mechanics by its available pack
-                foreach (var item in _items.Values)
-                {
-                    var packName = item?.GetDateMechanicPackName(DateTimeOffset.UtcNow);
-
-                    if (packName is not null && mechanicPacks.TryGetValue(packName, out var mechanics))
-                    {
-                        item!.Mechanics = mechanics;
-                    }
-                }
             }
 
             derivedItemsCount = GameItemInheritance.Resolve(_items);
+
+            foreach (var item in _items.Values)
+            {
+                if (item?.MechanicPacks is null || mechanicPacks is null) continue;
+
+                item.BuildMechanicPackItems(mechanicPacks);
+                _mechanicPackItemNames.Add(item.Name);
+            }
 
             foreach (var item in _items.Values)
             {
@@ -545,6 +543,11 @@ public class GameSettingsManager
             throw new InvalidOperationException("GameSettingsManager not initialized");
 
         return _worldConfigs.TryGetValue(name, out var config) ? config : null;
+    }
+
+    public IReadOnlyList<string> GetMechanicPackItemNames()
+    {
+        return _mechanicPackItemNames;
     }
 
     public ValidateItem? GetValidator(string name)

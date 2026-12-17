@@ -23,6 +23,7 @@ public class SupplyStateTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var party = Faker.WorldObject(itemName: "test_party", className: BuildingClassType.Party, worldFlatId: PartyId);
         var player = Faker.Player(world: Faker.World(objects: [party]));
         player.SetGoods(100);
+        player.RefreshMechanicPack(party);
         await Context.AddAsync(player, TestContext.Current.CancellationToken);
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
         Context.ChangeTracker.Clear();
@@ -39,6 +40,7 @@ public class SupplyStateTest(DatabaseFixture fixture) : IntegrationTest(fixture)
     {
         var party = Faker.WorldObject(itemName: "test_party_future", className: BuildingClassType.Party, worldFlatId: PartyId);
         var player = Faker.Player(world: Faker.World(objects: [party]));
+        player.RefreshMechanicPack(party);
         await Context.AddAsync(player, TestContext.Current.CancellationToken);
         await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
         Context.ChangeTracker.Clear();

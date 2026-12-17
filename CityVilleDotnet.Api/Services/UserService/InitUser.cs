@@ -24,6 +24,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.LastPlayedWorldType, WorldType.Main), cancellationToken);
 
         var hubNames = GameSettingsManager.Instance.GetPreyGroups().SelectMany(x => x.GetHubNames()).ToList();
+        var mechanicPackItemNames = GameSettingsManager.Instance.GetMechanicPackItemNames();
         var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
 
         var playerObjects = context.Set<World>().Where(w => w.Player!.Id == playerId).SelectMany(w => w.Objects);
@@ -36,10 +37,11 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .Include(x => x.Quests)
             .Include(x => x.InventoryItems)
             .Include(x => x.Flags)
+            .Include(x => x.Coupons)
             .Include(x => x.PreyGroups)
             .ThenInclude(x => x.Hunters)
             .Include(x => x.Worlds)
-            .ThenInclude(x => x.Objects.Where(o => o.TempId != -1 || o.EnergyModifier > 0 || hubNames.Contains(o.ItemName)))
+            .ThenInclude(x => x.Objects.Where(o => o.TempId != -1 || o.EnergyModifier > 0 || hubNames.Contains(o.ItemName) || mechanicPackItemNames.Contains(o.ItemName)))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
         var trackedWorld = trackedUser.GetWorld();
@@ -64,6 +66,11 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
         trackedUser.SpawnEligibleQuests(experiments);
         trackedUser.InitializeQuestStartValues();
         trackedUser.GrantEligibleItems(experiments, ownedItemNames);
+
+        foreach (var obj in trackedUser.Worlds.SelectMany(x => x.Objects))
+        {
+            trackedUser.RefreshMechanicPack(obj);
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

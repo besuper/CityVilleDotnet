@@ -109,6 +109,15 @@ public sealed class Place(CityVilleDbContext context, ILogger<Place> logger) : A
         player.HandleQuestsProgress("placeBuildingByName", itemName: request.Building.ItemName);
         player.HandleQuestsProgress("placeByKeyword", itemName: request.Building.ItemName);
 
+        if (obj.GetGameItem()?.MechanicPacks is not null)
+        {
+            await context.Entry(player).Collection(x => x.Quests).Query().LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Flags).LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Coupons).LoadAsync(cancellationToken);
+
+            player.RefreshMechanicPack(obj);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
 
         return new CityVilleResponse().Data(new ASObject

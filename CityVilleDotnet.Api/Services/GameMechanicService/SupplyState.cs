@@ -1,6 +1,5 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
-using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
@@ -28,7 +27,7 @@ internal sealed class SupplyState(CityVilleDbContext context) : AmfService<Suppl
 
         var obj = world.GetBuildingByClientId(request.ObjectId);
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = obj.GetGameItem() ?? throw new Exception($"Can't find game item for {obj.ItemName}");
         var mechanic = gameItem.GetGameEventMechanic("supplyState") ?? throw new Exception($"No supplyState mechanic on {obj.ItemName}");
 
         if (gameItem.IsOpenSupplyState())

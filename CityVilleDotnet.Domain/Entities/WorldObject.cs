@@ -697,7 +697,7 @@ public partial class WorldObject
             PlantTime = plantTime ?? ServerUtils.GetCurrentTime();
         }
         
-        var harvestedItem = GameSettingsManager.Instance.GetItem(ItemName);
+        var harvestedItem = GetGameItem();
 
         if (harvestedItem?.IsStorageSupply() == true || harvestedItem?.IsThemeParkSupply() == true)
         {
@@ -751,7 +751,7 @@ public partial class WorldObject
 
     public void OpenBusiness(int playerLevel)
     {
-        var gameItem = GameSettingsManager.Instance.GetItem(ItemName);
+        var gameItem = GetGameItem();
 
         if (!ClassName.IsBusiness() && gameItem?.GetSupplyStateMechanicClass() is null) throw new Exception("Can't open other than business building, class name is: " + ClassName + "");
         if (State == WorldObjectState.Open || State == WorldObjectState.ClosedHarvestable) throw new Exception($"Building {WorldFlatId} is already open (state {State}, visits {Visits})");
@@ -817,7 +817,7 @@ public partial class WorldObject
 
     public bool UpdateVisits(int visits)
     {
-        var gameItem = GameSettingsManager.Instance.GetItem(ItemName);
+        var gameItem = GetGameItem();
         var isStorageSupply = gameItem?.IsStorageSupply() == true;
         var isThemeParkSupply = gameItem?.IsThemeParkSupply() == true;
 

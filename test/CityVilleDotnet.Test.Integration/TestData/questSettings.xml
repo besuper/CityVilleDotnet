@@ -564,4 +564,9 @@
             <task action="capturePreyByID" type="" groupId="test_prey" total="10" sticky="true"/>
         </tasks>
     </quest>
+    <quest name="q_test_gala_3" delay="1" visible="true" spawns_from="q_test_gala_2" level_block="20">
+        <tasks>
+            <task action="countWorldObjectByName" type="test_gala_max" total="1"/>
+        </tasks>
+    </quest>
 </quests>

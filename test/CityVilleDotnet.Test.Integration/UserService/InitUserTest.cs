@@ -1,10 +1,12 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.UserService;
+using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace CityVilleDotnet.Test.Integration.UserService;
@@ -47,5 +49,29 @@ public class InitUserTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         player.CountInventoryItem("test_grant_pad").Should().Be(0);
         player.Flags.Should().Contain(x => x.Name == "grant_test_grant_level");
+    }
+
+    // test_tower_3 is the last level: it only has a pack while the player holds its coupon
+    [Fact]
+    public async Task InitUser_MechanicPacks_AreRefreshedInEveryWorld()
+    {
+        var tower = Faker.WorldObject(itemName: "test_tower_1", className: BuildingClassType.Skyscraper);
+        var formerWonder = Faker.WorldObject(itemName: "test_tower_3", className: BuildingClassType.Skyscraper, worldFlatId: 5);
+        formerWonder.SetMechanicPack("test_tower_wonder");
+        var downtownWonder = Faker.WorldObject(itemName: "test_tower_3", className: BuildingClassType.Skyscraper, worldFlatId: 7);
+        var player = Faker.Player(world: Faker.World(objects: [tower, formerWonder]));
+        player.AddWorld(Faker.World(type: WorldType.Downtown, objects: [downtownWonder]));
+        player.GiveCoupon("test_tower_coupon", 7);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new InitUser(Context, new ConfigurationBuilder().Build()).HandlePacket([], player.Id, TestContext.Current.CancellationToken);
+
+        var packs = await Context.Set<WorldObject>().AsNoTracking().ToDictionaryAsync(x => x.Id, x => x.MechanicPackName, TestContext.Current.CancellationToken);
+        packs[tower.Id].Should().Be("test_tower_upgrade");
+        packs[formerWonder.Id].Should().BeNull();
+        packs[downtownWonder.Id].Should().Be("test_tower_wonder");
     }
 }

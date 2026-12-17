@@ -62,6 +62,15 @@ public class PlaceFromStorage(CityVilleDbContext context) : AmfService<PlaceFrom
             context.Remove(inventoryItem);
         }
 
+        if (newBuilding.GetGameItem()?.MechanicPacks is not null)
+        {
+            await context.Entry(player).Collection(x => x.Quests).Query().LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Flags).LoadAsync(cancellationToken);
+            await context.Entry(player).Collection(x => x.Coupons).LoadAsync(cancellationToken);
+
+            player.RefreshMechanicPack(newBuilding);
+        }
+
         world.CalculatePopulation();
 
         await context.SaveChangesAsync(cancellationToken);

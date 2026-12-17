@@ -26,6 +26,7 @@ public class WorldObjectStaticStateDtoTest
     {
         var faker = new Faker();
         var party = faker.WorldObject(itemName: "test_party", className: BuildingClassType.Party);
+        party.SetMechanicPack("test_party_biz");
         party.OpenBusiness(1);
         party.UpdateVisits(3);
 

@@ -54,7 +54,7 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             return GatewayService.CreateEmptyResponse();
         }
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = obj.GetGameItem() ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         if (gameItem.CanYieldPopulationItems())
         {

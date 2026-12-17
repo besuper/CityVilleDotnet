@@ -5,6 +5,7 @@ using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.GlobalTableOverride;
 using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -317,5 +318,144 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
 
         storedPlayer.CountInventoryItem("crew_bonus").Should().Be(2);
         crewMembers.Should().BeEmpty();
+    }
+
+    private async Task<Player> SeedPackBuilding(WorldObject building, int level, params (string Name, int Amount)[] materials)
+    {
+        var player = Faker.Player(world: Faker.World(objects: [building]));
+        player.SetLevel(level);
+        player.SetCash(1000);
+
+        foreach (var (name, amount) in materials)
+        {
+            player.AddItem(name, amount);
+        }
+
+        player.RefreshMechanicPack(building);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        return player;
+    }
+
+    // The upgrade gate of test_tower_1 is only declared by its test_tower_upgrade pack
+    [Fact]
+    public async Task UpgradeBuilding_SkyscraperWithMaterials_ConsumesMaterialsInsteadOfCash()
+    {
+        var tower = Faker.WorldObject(itemName: "test_tower_1", className: BuildingClassType.Skyscraper, x: 10, y: 10);
+        var player = await SeedPackBuilding(tower, 1, ("test_tower_tube", 2), ("test_tower_bolts", 5));
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(tower.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var storedTower = storedPlayer.GetWorld().GetBuildingById(tower.WorldFlatId)!;
+
+        storedTower.ItemName.Should().Be("test_tower_2");
+        storedTower.MechanicPackName.Should().Be("test_tower_upgrade");
+        storedPlayer.CountInventoryItem("test_tower_tube").Should().Be(0);
+        storedPlayer.CountInventoryItem("test_tower_bolts").Should().Be(3);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_SkyscraperMissingMaterial_ChangesNothing()
+    {
+        var tower = Faker.WorldObject(itemName: "test_tower_1", className: BuildingClassType.Skyscraper, x: 10, y: 10);
+        var player = await SeedPackBuilding(tower, 1, ("test_tower_tube", 2), ("test_tower_bolts", 1));
+
+        var act = () => new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(tower.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        await act.Should().ThrowAsync<Exception>().WithMessage("Not enough item test_tower_bolts*");
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(tower.WorldFlatId)!.ItemName.Should().Be("test_tower_1");
+        storedPlayer.CountInventoryItem("test_tower_tube").Should().Be(2);
+        storedPlayer.CountInventoryItem("test_tower_bolts").Should().Be(1);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_SkyscraperReachesLastLevel_LeavesUpgradePack()
+    {
+        var tower = Faker.WorldObject(itemName: "test_tower_2", className: BuildingClassType.Skyscraper, x: 10, y: 10);
+        var player = await SeedPackBuilding(tower, 1, ("test_tower_tube", 3), ("test_tower_bolts", 3));
+
+        await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(tower.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        var storedTower = (await LoadPlayerAsync(player.Id)).GetWorld().GetBuildingById(tower.WorldFlatId)!;
+
+        storedTower.ItemName.Should().Be("test_tower_3");
+        storedTower.MechanicPackName.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_GovernmentCenter_ConsumesMaterialsInsteadOfCash()
+    {
+        var govCenter = Faker.WorldObject(itemName: "test_govcenter_1", className: BuildingClassType.MunicipalCenter, x: 10, y: 10);
+        var player = await SeedPackBuilding(govCenter, 1, ("test_govcenter_clock", 4));
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(govCenter.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var storedGovCenter = storedPlayer.GetWorld().GetBuildingById(govCenter.WorldFlatId)!;
+
+        storedGovCenter.ItemName.Should().Be("test_govcenter_2");
+        storedGovCenter.MechanicPackName.Should().Be("test_govcenter_neighborhood");
+        storedPlayer.CountInventoryItem("test_govcenter_clock").Should().Be(0);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    // Below level 15 the barn has no pack and uses the upgrade gate of its own mechanics
+    [Theory]
+    [InlineData(1)]
+    [InlineData(15)]
+    public async Task UpgradeBuilding_BarnWithCompositeGate_ConsumesMaterialsWithOrWithoutPack(int level)
+    {
+        var barn = Faker.WorldObject(itemName: "test_barn_1", className: BuildingClassType.Storage, x: 10, y: 10);
+        var player = await SeedPackBuilding(barn, level, ("test_barn_siding", 5), ("test_barn_nails", 6));
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(barn.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(barn.WorldFlatId)!.ItemName.Should().Be("test_barn_2");
+        storedPlayer.CountInventoryItem("test_barn_siding").Should().Be(0);
+        storedPlayer.CountInventoryItem("test_barn_nails").Should().Be(1);
+        storedPlayer.Cash.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task UpgradeBuilding_OpenGala_StaysOpenWithoutCost()
+    {
+        var gala = Faker.WorldObject(itemName: "test_gala_1", className: BuildingClassType.Party, state: WorldObjectState.Open, x: 10, y: 10);
+        var player = Faker.Player(world: Faker.World(objects: [gala]));
+        player.SetCash(1000);
+        player.Quests.Add(Faker.Quest(name: "q_test_gala_3", length: 1, questType: QuestType.Completed));
+        player.RefreshMechanicPack(gala);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(gala.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var storedGala = storedPlayer.GetWorld().GetBuildingById(gala.WorldFlatId)!;
+
+        storedGala.ItemName.Should().Be("test_gala_2");
+        storedGala.State.Should().Be(WorldObjectState.Open);
+        storedGala.MechanicPackName.Should().Be("test_gala_biz");
+        storedPlayer.Cash.Should().Be(1000);
     }
 }
