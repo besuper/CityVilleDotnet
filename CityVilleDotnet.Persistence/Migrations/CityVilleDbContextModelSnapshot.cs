@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217114554_AddFranchiseUnlocksPurchased";
+    public override string LastMigrationId => "20261217200000_AddPlayerTimestampsAndGraphicsQuality";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -863,6 +863,9 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Goods")
                     .HasColumnType("int");
 
+                b.Property<bool>("GraphicsLowQuality")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("IsNew")
                     .HasColumnType("bit");
 
@@ -954,6 +957,32 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Snuid");
 
                 b.ToTable("Player");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PlayerTimestamp", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(25)
+                    .HasColumnType("nvarchar(25)");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<long>("Time")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("PlayerTimestamp");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PreyCapture", b =>
@@ -2242,6 +2271,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("AppUser");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PlayerTimestamp", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("Timestamps")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.PreyCapture", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.PreyGroup", null)
@@ -2570,6 +2608,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SubLicenses");
 
                 b.Navigation("Tickets");
+
+                b.Navigation("Timestamps");
 
                 b.Navigation("VisitorHelpOrders");
 

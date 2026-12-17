@@ -9,4 +9,7 @@ public class OptionsDto
 
     [JsonPropertyName("musicDisabled")]
     public bool MusicDisabled { get; set; } = false;
+
+    [JsonPropertyName("graphicsLowQuality")]
+    public bool GraphicsLowQuality { get; set; }
 }

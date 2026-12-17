@@ -98,6 +98,7 @@ public static class UserDtoMapper
                     {
                         MusicDisabled = model.MusicDisabled,
                         SfxDisabled = model.SfxDisabled,
+                        GraphicsLowQuality = model.GraphicsLowQuality
                     },
                     PlayerNews = [], // TODO: Implement news
                     ActiveVirals = model.ToActiveViralDtos(),
@@ -106,6 +107,7 @@ public static class UserDtoMapper
                     RollCounter = model.RollCounter,
                     RollCounterMap = model.FeatureRollCounters.ToDictionary(x => x.Feature, x => x.Count),
                     SeenFlags = model.SeenFlags.DistinctBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value is { } value ? (object)value : true),
+                    PlayerTimestamps = model.Timestamps.ToDictionary(x => x.Name, x => x.Time),
                     Coupons = model.Coupons.Where(x => x.WorldFlatId is null).Select(x => x.Name).ToList(),
                     FeatureThemes = model.NightModeActive ? ["night_theme"] : [],
                     AssociatedCoupons = model.Coupons

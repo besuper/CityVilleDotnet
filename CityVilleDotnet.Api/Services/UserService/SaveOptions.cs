@@ -15,7 +15,7 @@ public class SaveOptions(CityVilleDbContext context) : AmfService<SaveOptionsReq
 
         if (player is null) throw new Exception("Player not found");
 
-        player.UpdateSettings(request.Options.MusicDisabled, request.Options.SfxDisabled);
+        player.UpdateSettings(request.Options.MusicDisabled, request.Options.SfxDisabled, request.Options.GraphicsLowQuality);
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -27,6 +27,7 @@ public class SaveOptionsParams
 {
     [AmfParam("musicDisabled")] public bool MusicDisabled { get; set; }
     [AmfParam("sfxDisabled")] public bool SfxDisabled { get; set; }
+    [AmfParam("graphicsLowQuality")] public bool GraphicsLowQuality { get; set; }
 }
 
 public class SaveOptionsRequest

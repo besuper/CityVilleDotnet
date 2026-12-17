@@ -20,6 +20,7 @@ public partial class Player
     public DateTimeOffset LastTrackingTimestamp { get; private set; }
     public bool SfxDisabled { get; private set; }
     public bool MusicDisabled { get; private set; }
+    public bool GraphicsLowQuality { get; private set; }
     public bool NightModeActive { get; private set; }
     public bool WeatherEffectDisabled { get; private set; }
     public List<InventoryItem> InventoryItems { get; set; } = [];
@@ -35,6 +36,7 @@ public partial class Player
     public int EnergyMax { get; private set; }
     public long TimeBeforeNextEnergy { get; private set; }
     public List<SeenFlag> SeenFlags { get; set; } = new();
+    public List<PlayerTimestamp> Timestamps { get; private set; } = [];
     public List<Coupon> Coupons { get; set; } = [];
     public int ExpansionsPurchased { get; private set; }
     public int FranchiseUnlocksPurchased { get; private set; }
@@ -366,10 +368,28 @@ public partial class Player
         LastTrackingTimestamp = DateTimeOffset.Now;
     }
 
-    public void UpdateSettings(bool musicDisabled, bool sfxDisabled)
+    public void UpdateSettings(bool musicDisabled, bool sfxDisabled, bool graphicsLowQuality)
     {
         MusicDisabled = musicDisabled;
         SfxDisabled = sfxDisabled;
+        GraphicsLowQuality = graphicsLowQuality;
+    }
+
+    public void SetTimestamps(IEnumerable<string> names, long time)
+    {
+        foreach (var name in names.Distinct())
+        {
+            var timestamp = Timestamps.FirstOrDefault(x => x.Name == name);
+
+            if (timestamp is null)
+            {
+                Timestamps.Add(new PlayerTimestamp(name, time));
+            }
+            else
+            {
+                timestamp.UpdateTime(time);
+            }
+        }
     }
 
     public int GetEnergyMax()
