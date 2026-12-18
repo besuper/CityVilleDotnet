@@ -45,6 +45,8 @@ public class FarmingSettings
     [XmlAttribute("friendHelpDefaultCoinReward")]
     public required int FriendHelpDefaultCoinReward { get; set; }
 
+    [XmlAttribute("friendHelpSocialMultiplier")] public double FriendHelpSocialMultiplier { get; set; } = 1;
+
     [XmlAttribute("friendVisitWildernessRepGain")]
     public required int FriendVisitWildernessRepGain { get; set; }
 

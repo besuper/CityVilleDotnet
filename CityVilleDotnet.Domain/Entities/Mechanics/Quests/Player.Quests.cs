@@ -72,6 +72,8 @@ public partial class Player
                         case "acceptHotelVIPStatus":
                         case "grantVIPHotelAccess":
                         case "sawFlashMob":
+                        case "placeHeart":
+                        case "helpHeart":
                             quest.Progress[index] += 1;
                             break;
                         case "countLights":

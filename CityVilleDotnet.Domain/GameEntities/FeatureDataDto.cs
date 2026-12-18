@@ -136,7 +136,14 @@ public class WonderCraftingFeatureDto
 
 public class SocialInventoryFeatureDto
 {
+    [JsonPropertyName("inventory")] public HeartStorageDto Inventory { get; set; } = new();
+
     [JsonPropertyName("samObjectIds")] public required Dictionary<string, int> SamObjectIds { get; set; }
+}
+
+public class HeartStorageDto
+{
+    [JsonPropertyName("heart")] public int Heart { get; set; }
 }
 
 public static class FeatureDataDtoMapper
@@ -206,7 +213,11 @@ public static class FeatureDataDtoMapper
             ["detectiveGameWorkerManager"] = new WorkersFeatureDto<EmptyDto> { Workers = new EmptyDto() },
             // FarmVille 2 (game id 118), max level to unlocks every checkFarmville2LevelX quest task
             ["xpromoMetaData"] = new Dictionary<string, XpromoMetaDataDto> { ["118"] = new() { Level = 20 } },
-            ["socialInventory"] = new SocialInventoryFeatureDto { SamObjectIds = [] },
+            ["socialInventory"] = new SocialInventoryFeatureDto
+            {
+                Inventory = new HeartStorageDto { Heart = model.GetAvailableHearts(summaryWorlds) },
+                SamObjectIds = []
+            },
             ["tickets"] = model.Tickets.ToDictionary(x => x.Theme, x => new TicketFeatureDto { Count = x.Count, LastLevel = x.LastLevel, LastCount = x.LastCount }),
             ["permitCenter"] = new PermitCenterFeatureDto { PermitCount = model.GetPermitCenterCount() },
             ["itemCapHelper"] = new ItemCapFeatureDto { ItemCounts = model.GetItemCapCounts() },

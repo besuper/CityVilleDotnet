@@ -53,6 +53,7 @@ public class PreloadWorld(CityVilleDbContext context, ILogger<PreloadWorld> logg
             .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
             .ThenInclude(x => x.FriendPlayer)
             .ThenInclude(x => x!.Worlds.Where(w => w.Type == WorldType.Main))
+            .ThenInclude(w => w.Objects.Where(o => o.HasHeart))
             .Include(x => x.Collections)
             .ThenInclude(x => x.Items)
             .Include(x => x.Licenses)

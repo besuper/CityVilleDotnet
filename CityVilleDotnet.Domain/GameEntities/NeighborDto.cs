@@ -43,7 +43,8 @@ public static class NeighborDtoMapper
     public static NeighborDto ToNeighborDto(this Friend model)
     {
         var friend = model.GetFriend();
-        
+        var mainWorld = friend.GetWorldByType(WorldType.Main);
+
         return new NeighborDto
         {
             Uid = friend.Snuid.ToString(),
@@ -55,7 +56,7 @@ public static class NeighborDtoMapper
             Gold = friend.Gold,
             Xp = friend.Xp,
             SocialLevel = friend.SocialLevel,
-            CityName = friend.GetWorldByType(WorldType.Main)?.WorldName ?? "Unknown city",
+            CityName = mainWorld?.WorldName ?? "Unknown city",
 
             FirstTimeVisit = false,
             RollCall = false,
@@ -65,7 +66,7 @@ public static class NeighborDtoMapper
 
             EnergyLeft = model.GetAvailableEnergy(ServerUtils.GetCurrentTime()),
             LastLoginTimestamp = (int)Math.Max(1, friend.LastTrackingTimestamp.ToUnixTimeSeconds()),
-            HelpRequests = 0,
+            HelpRequests = mainWorld?.Objects.Count(o => o.HasHeart) ?? 0,
             PlayerClassType = -1
         };
     }

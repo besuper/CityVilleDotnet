@@ -158,6 +158,11 @@ public static class WorldObjectDtoMapper
             };
         }
 
+        if (model.HasHeart)
+        {
+            dto.MechanicData["socialInventory"] = new HeartStorageDto { Heart = 1 };
+        }
+
         if (model.CustomName is not null)
         {
             dto.MechanicData["name"] = model.CustomName;

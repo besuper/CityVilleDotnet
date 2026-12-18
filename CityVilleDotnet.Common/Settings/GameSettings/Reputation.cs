@@ -16,4 +16,6 @@ public class ReputationItem
     [XmlAttribute("requiredXP")] public required int RequiredXp { get; set; }
 
     [XmlAttribute("reward")] public required int Reward { get; set; }
+
+    [XmlAttribute("heartCapacity")] public int HeartCapacity { get; set; }
 }

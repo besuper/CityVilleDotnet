@@ -1069,6 +1069,7 @@ public class MechanicItem
     [XmlAttribute("macroPrefix")] public string? MacroPrefix { get; set; }
     [XmlAttribute("placementValidator")] public string? PlacementValidator { get; set; }
     [XmlAttribute("payoutMultipliers")] public string? PayoutMultipliers { get; set; }
+    [XmlAttribute("rewards")] public string? RewardTypes { get; set; }
     [XmlIgnore] public int? Mastery { get; set; }
 
     [XmlAttribute("mastery")]

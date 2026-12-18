@@ -19,6 +19,7 @@ internal sealed class InitNeighbors(CityVilleDbContext context) : AmfService
             .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
             .ThenInclude(x => x.FriendPlayer)
             .ThenInclude(x => x!.Worlds.Where(w => w.Type == WorldType.Main))
+            .ThenInclude(w => w.Objects.Where(o => o.HasHeart))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null)

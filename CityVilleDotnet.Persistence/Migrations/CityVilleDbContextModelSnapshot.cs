@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217210000_AddPopulationObservedOnLastExpansion";
+    public override string LastMigrationId => "20261218142546_AddWorldObjectHeart";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1652,6 +1652,9 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime?>("HarvestLoopStartTime")
                     .HasColumnType("datetime2");
+
+                b.Property<bool>("HasHeart")
+                    .HasColumnType("bit");
 
                 b.Property<long?>("InactiveTime")
                     .HasColumnType("bigint");
