@@ -47,6 +47,7 @@ public class GameSettingsManager
     private Dictionary<string, TicketSetting> _tickets = [];
     private Dictionary<string, CorporationSetting> _corporations = [];
     private int[] _weatherForecast = [];
+    private Dictionary<string, string> _runtimeVars = [];
     private bool _isInitialized;
 
     private GameSettingsManager()
@@ -581,6 +582,28 @@ public class GameSettingsManager
 
             _sunsets[theme] = new SunsetSetting { Theme = theme, EndDate = endDate.GetValue<string>() };
         }
+    }
+
+    public void LoadRuntimeVars(Dictionary<string, string> runtimeVars)
+    {
+        _runtimeVars = runtimeVars;
+    }
+
+    public string? GetRuntimeVar(string? name)
+    {
+        return name is null ? null : _runtimeVars.GetValueOrDefault(name);
+    }
+
+    public int GetRuntimeInt(string? name, string? path = null, int defaultValue = -1)
+    {
+        var value = GetRuntimeVar(name);
+
+        if (value is not null && path is not null)
+        {
+            value = JsonNode.Parse(value)?[path]?.ToString();
+        }
+
+        return int.TryParse(value, out var number) ? number : defaultValue;
     }
 
     public void LoadWeatherForecast(string? json)

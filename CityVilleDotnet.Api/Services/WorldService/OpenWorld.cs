@@ -109,6 +109,8 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
                 .AsSplitQuery()
                 .Include(x => x.Quests)
                 .Include(x => x.InventoryItems)
+                .Include(x => x.Flags)
+                .Include(x => x.Coupons)
                 .Include(x => x.Worlds.Where(w => w.Type == request.WorldType))
                 .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
@@ -119,7 +121,16 @@ public class OpenWorld(CityVilleDbContext context, IConfiguration configuration,
 
             var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
 
-            trackedPlayer.SpawnEligibleQuests(experiments);
+            var playerObjects = context.Set<World>()
+                .AsNoTracking()
+                .Where(w => w.Player!.Id == playerId)
+                .SelectMany(w => w.Objects);
+            
+            var ownedItemNames = await playerObjects.Select(o => o.ItemName)
+                .Union(playerObjects.Where(o => o.TargetBuildingName != null).Select(o => o.TargetBuildingName!))
+                .ToListAsync(cancellationToken);
+
+            trackedPlayer.SpawnEligibleQuests(experiments, ownedItemNames);
             trackedPlayer.InitializeQuestStartValues();
             
             trackedPlayer.HandleQuestsProgress("travel", itemName: request.WorldType.ToDescriptionString());

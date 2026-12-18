@@ -16,7 +16,7 @@ public class PlayerSpawnEligibleQuestsTest
         var player = faker.Player();
         player.CompleteTutorial();
 
-        player.SpawnEligibleQuests(new Dictionary<string, int>());
+        player.SpawnEligibleQuests(new Dictionary<string, int>(), []);
 
         player.Quests.Should().Contain(x => x.Name == "qh_lakefront_tracker");
     }
@@ -28,7 +28,7 @@ public class PlayerSpawnEligibleQuestsTest
         var player = faker.Player();
         player.CompleteTutorial();
 
-        player.SpawnEligibleQuests(new Dictionary<string, int>());
+        player.SpawnEligibleQuests(new Dictionary<string, int>(), []);
 
         player.Quests.Should().NotContain(x => x.Name == "qh_test_hidden");
     }

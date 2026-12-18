@@ -16,6 +16,7 @@ public class CheckInvalidQuests(CityVilleDbContext context, ILogger<CheckInvalid
             return GatewayService.CreateEmptyResponse();
 
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 

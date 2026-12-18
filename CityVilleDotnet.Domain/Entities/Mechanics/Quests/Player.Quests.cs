@@ -705,28 +705,77 @@ public partial class Player
         return removed;
     }
 
-    public void SpawnEligibleQuests(Dictionary<string, int> experiments)
+    public void SpawnEligibleQuests(Dictionary<string, int> experiments, List<string> ownedItemNames)
     {
-        if (IsNew) return;
+        if (IsNew)
+        {
+            return;
+        }
 
         var worldId = LastPlayedWorldType.ToDescriptionString();
         var population = GetWorld().GetCurrentPopulation();
         var now = ServerUtils.TimeProvider.GetUtcNow();
+        var owned = GetOwnedItemNames(ownedItemNames);
 
         foreach (var item in QuestSettingsManager.Instance.GetAllQuests())
         {
-            if (item.SpawnsFrom != "noparent") continue;
-            if (item.Visible != "true" && !QuestSettingsManager.HiddenSpawnableQuests.Contains(item.Name)) continue;
-            if (!string.IsNullOrEmpty(item.Validate) && !IsValidatorValid(item.Validate, experiments, now)) continue;
-            if (item.Experiments is { Count: > 0 }) continue;
-            if (item.RequiredLevel is not null && Level < item.RequiredLevel) continue;
-            if (item.RequiredPopulation is not null && population < item.RequiredPopulation) continue;
+            if (item.SpawnsFrom != "noparent")
+            {
+                continue;
+            }
+            
+            if (item.Visible != "true" && !QuestSettingsManager.HiddenSpawnableQuests.Contains(item.Name))
+            {
+                continue;
+            }
+            
+            if (!string.IsNullOrEmpty(item.Validate) && !IsValidatorValid(item.Validate, experiments, owned, now, item.Name))
+            {
+                continue;
+            }
+            
+            if (!item.IsInExperiments(experiments))
+            {
+                continue;
+            }
+            
+            if (item.RequiredLevel is not null && Level < item.RequiredLevel)
+            {
+                continue;
+            }
+            
+            if (item.RequiredPopulation is not null && population < item.RequiredPopulation)
+            {
+                continue;
+            }
 
-            var worlds = string.IsNullOrEmpty(item.Worlds)
-                ? [WorldType.Main.ToDescriptionString()]
-                : item.Worlds.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var worlds = string.IsNullOrEmpty(item.Worlds) ? [WorldType.Main.ToDescriptionString()] : item.Worlds.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-            if (!worlds.Contains(worldId)) continue;
+            if (!worlds.Contains(worldId))
+            {
+                continue;
+            }
+
+            StartQuest(item);
+        }
+    }
+
+    // TODO remove this when all quests started
+    public void StartMissingSpawnedQuests()
+    {
+        var completed = Quests.Where(x => x.QuestType == QuestType.Completed).Select(x => x.Name).ToHashSet();
+
+        foreach (var item in QuestSettingsManager.Instance.GetAllQuests())
+        {
+            if (item.SpawnsFrom is null || !completed.Contains(item.SpawnsFrom))
+            {
+                continue;
+            }
+
+            if (QuestSettingsManager.Instance.GetItem(item.SpawnsFrom)?.Sequels?.Sequels?.Any(x => x.Name == item.Name) == true)
+            {
+                continue;
+            }
 
             StartQuest(item);
         }

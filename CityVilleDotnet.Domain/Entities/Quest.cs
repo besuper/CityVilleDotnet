@@ -137,15 +137,16 @@ public class Quest
     public List<Quest> StartSequels(Player player)
     {
         var sequels = new List<Quest>();
-        var questItem = QuestSettingsManager.Instance.GetItem(Name);
+        var sequelNames = (QuestSettingsManager.Instance.GetItem(Name)?.Sequels?.Sequels ?? [])
+            .Select(x => x.Name)
+            .Concat(QuestSettingsManager.Instance.GetAllQuests().Where(x => x.SpawnsFrom == Name).Select(x => x.Name))
+            .Distinct();
 
-        if (questItem?.Sequels?.Sequels is null) return sequels;
-
-        foreach (var sequel in questItem.Sequels.Sequels)
+        foreach (var sequelName in sequelNames)
         {
-            var sequelItem = QuestSettingsManager.Instance.GetItem(sequel.Name);
+            var sequelItem = QuestSettingsManager.Instance.GetItem(sequelName);
 
-            if (sequelItem is null) continue;
+            if (sequelItem is null || player.Quests.Any(x => x.Name == sequelName)) continue;
 
             // TODO: Add support for pending tasks
             var newQuest = Create(player, sequelItem.Name, sequelItem.Tasks.Tasks.Count, QuestType.Active);

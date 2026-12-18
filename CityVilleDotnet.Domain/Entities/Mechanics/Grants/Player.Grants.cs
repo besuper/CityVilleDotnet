@@ -8,12 +8,12 @@ public partial class Player
     public void GrantEligibleItems(Dictionary<string, int> experiments, List<string> ownedItemNames)
     {
         var now = ServerUtils.TimeProvider.GetUtcNow();
-        var owned = ownedItemNames.Concat(InventoryItems.Where(x => x.Amount > 0).Select(x => x.Name)).ToHashSet();
+        var owned = GetOwnedItemNames(ownedItemNames);
 
         var grants = GameSettingsManager.Instance.GetGrantItems()
             .Where(x => Flags.All(f => f.Name != GetGrantFlagName(x.Key)))
             .DistinctBy(x => (x.Key, x.NamesList, x.Name))
-            .Where(x => x.Validator is null || IsValidatorValid(x.Validator, experiments, now))
+            .Where(x => x.Validator is null || IsValidatorValid(x.Validator, experiments, owned, now))
             .ToList();
 
         foreach (var name in grants.SelectMany(x => x.GetNames()))

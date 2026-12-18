@@ -1,7 +1,6 @@
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Settings.GameSettings;
 using CityVilleDotnet.Common.Utils;
-using CityVilleDotnet.Domain.Enums;
 
 namespace CityVilleDotnet.Domain.Entities;
 
@@ -21,7 +20,7 @@ public partial class Player
             "isAfterDate" => func.IsAfterDate(ServerUtils.TimeProvider.GetUtcNow()),
             "isLevelAtLeast" => Level >= func.Level,
             "isNotItem" => obj.ItemName != func.ItemName,
-            "isQuestFinished" => Quests.Any(x => x.Name == func.ForQuest && x.QuestType is QuestType.Completed or QuestType.Expired),
+            "isQuestFinished" => IsQuestFinished(func.ForQuest),
             "playerHasNotFlag" => !Flags.Any(x => x.Name == func.Flag && x.Value > 0),
             "playerHasCoupon" => Coupons.Any(x => x.Name == func.CouponName && (x.WorldFlatId is null || (func.CheckObjectId && x.WorldFlatId == obj.WorldFlatId))),
             _ => false

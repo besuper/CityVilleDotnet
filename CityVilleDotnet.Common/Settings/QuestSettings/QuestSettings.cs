@@ -1,4 +1,5 @@
 ﻿using System.Xml.Serialization;
+using CityVilleDotnet.Common.Settings.GameSettings;
 
 namespace CityVilleDotnet.Common.Settings.QuestSettings;
 
@@ -21,6 +22,8 @@ public class QuestItem
     [XmlAttribute("validate")] public string? Validate { get; set; }
 
     [XmlAttribute("visible")] public string? Visible { get; set; }
+
+    [XmlAttribute("validationExpiration")] public string? ValidationExpiration { get; set; }
 
     [XmlElement("experiment")] public List<QuestExperiment>? Experiments { get; set; }
 
@@ -50,6 +53,16 @@ public class QuestItem
     {
         get => RequiredPopulation?.ToString();
         set => RequiredPopulation = string.IsNullOrEmpty(value) ? null : int.Parse(value);
+    }
+
+    public bool IsValidationExpired(DateTimeOffset now)
+    {
+        return SunsetSetting.ParseDate(ValidationExpiration) is { } expiration && expiration <= now;
+    }
+
+    public bool IsInExperiments(IReadOnlyDictionary<string, int> experiments)
+    {
+        return Experiments is null || Experiments.All(x => (x.Variants ?? string.Empty).Split(',').Contains(experiments.GetValueOrDefault(x.Name ?? string.Empty).ToString()));
     }
 }
 

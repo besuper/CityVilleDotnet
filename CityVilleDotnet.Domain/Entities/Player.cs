@@ -1534,12 +1534,12 @@ public partial class Player
         VisitedWorldType = worldType;
     }
 
-    private bool IsValidatorValid(string validatorName, IReadOnlyDictionary<string, int> experiments, DateTimeOffset now)
+    private bool IsValidatorValid(string validatorName, Dictionary<string, int> experiments, List<string> ownedItemNames, DateTimeOffset now, string? questName = null)
     {
-        return GameSettingsManager.Instance.GetValidator(validatorName)?.IsValid(f => IsValidateFuncValid(f, experiments, now)) == true;
+        return GameSettingsManager.Instance.GetValidator(validatorName)?.IsValid(f => IsValidateFuncValid(f, experiments, ownedItemNames, now, questName)) == true;
     }
 
-    private bool IsValidateFuncValid(ValidateFunc func, IReadOnlyDictionary<string, int> experiments, DateTimeOffset now)
+    private bool IsValidateFuncValid(ValidateFunc func, Dictionary<string, int> experiments, List<string> ownedItemNames, DateTimeOffset now, string? questName)
     {
         var variant = func.Experiment is null ? 0 : experiments.GetValueOrDefault(func.Experiment);
 
@@ -1549,8 +1549,49 @@ public partial class Player
             "isVariantGreaterThan" => variant > func.Variant,
             "isVariantLessThan" => (variant != 0 || func.DiscardZero) && variant < func.Variant,
             "isInSimpleExperiment" => variant == 1,
+            "isInVariant" => variant == func.Variant,
+            "isNotInVariant" => variant != func.Variant,
             "isNotSunset" => GameSettingsManager.Instance.GetSunset(func.ForTheme ?? string.Empty) is not { } sunset || !sunset.IsSunset(now),
+            "isAfterDate" => func.IsAfterDate(now),
+            "isBeforeDate" => func.IsBeforeDate(now),
+            "isBeforeDateFromRuntime" => func.IsBeforeRuntimeDate(now),
+            "checkValidator" => func.Validator is not null && IsValidatorValid(func.Validator, experiments, ownedItemNames, now, questName) == func.IsValueTrue,
+            "runtimeVariableGreaterThan" => GameSettingsManager.Instance.GetRuntimeInt(func.ZrtName, func.ZrtPath) > func.ZrtValue,
+            "runtimeVariableLessThan" => GameSettingsManager.Instance.GetRuntimeInt(func.ZrtName, func.ZrtPath) < func.ZrtValue,
+            "runtimeVariableEquals" => GameSettingsManager.Instance.GetRuntimeInt(func.ZrtName, func.ZrtPath) == func.ZrtValue,
+            "playerRequiredCash" => Cash >= GameSettingsManager.Instance.GetRuntimeInt(func.RuntimeVar, defaultValue: 0),
+            "isQuestFinished" => IsQuestFinished(func.ForQuest),
+            "isQuestGroupExpired" => (func.Quests ?? string.Empty).Split(',').Any(name => Quests.Any(x => x.Name == name && x.QuestType == QuestType.Expired)),
+            "isQuestNotExpired" => questName is not null && QuestSettingsManager.Instance.GetItem(questName)?.IsValidationExpired(now) == false,
+            "hasObjectAnywhere" => func.ItemName is not null && GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(func.ItemName).Any(ownedItemNames.Contains),
+            "playerHasCoupon" => Coupons.Any(x => x.Name == func.CouponName && x.WorldFlatId is null),
+            "storageInRange" => func is { Type: "deco_2", Key: "deco_2" } && GetDecoStorageCapacity() >= func.Min && GetDecoStorageCapacity() <= func.Max,
+            "hasFinishedActiveFTUE" => HasFinishedWorldFtue(experiments),
+            "earlyUnlock" => CityAtNightEarlyUnlocked == func.IsValueTrue,
+            "nightModeAvailable" => NightModeAvailable == func.IsValueTrue,
+            // we never sends geoData
+            "notInGeoCountry" => true,
             _ => false
+        };
+    }
+
+    private bool IsQuestFinished(string? questName)
+    {
+        return Quests.Any(x => x.Name == questName && x.QuestType is QuestType.Completed or QuestType.Expired);
+    }
+
+    private List<string> GetOwnedItemNames(List<string> ownedItemNames)
+    {
+        return ownedItemNames.Concat(InventoryItems.Where(x => x.Amount > 0).Select(x => x.Name)).ToList();
+    }
+
+    private bool HasFinishedWorldFtue(Dictionary<string, int> experiments)
+    {
+        return LastPlayedWorldType switch
+        {
+            WorldType.Main => Flags.Any(x => x.Name == "completed_tutorial" && x.Value == 1),
+            WorldType.Downtown => GetWorld().IsFtueCompleted() || experiments.GetValueOrDefault("cv_merged_population_appraisal") == 3,
+            _ => true
         };
     }
 }

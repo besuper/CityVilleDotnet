@@ -72,10 +72,31 @@ public class ValidateFunc
     [XmlAttribute("couponName")] public string? CouponName { get; set; }
     [XmlAttribute("value")] public string? Value { get; set; }
     [XmlAttribute("checkObjectId")] public bool CheckObjectId { get; set; }
+    [XmlAttribute("validator")] public string? Validator { get; set; }
+    [XmlAttribute("quests")] public string? Quests { get; set; }
+    [XmlAttribute("runtimeVar")] public string? RuntimeVar { get; set; }
+    [XmlAttribute("zrtName")] public string? ZrtName { get; set; }
+    [XmlAttribute("zrtPath")] public string? ZrtPath { get; set; }
+    [XmlAttribute("zrtValue")] public int ZrtValue { get; set; }
+    [XmlAttribute("key")] public string? Key { get; set; }
+    [XmlAttribute("min")] public int Min { get; set; }
+    [XmlAttribute("max")] public int Max { get; set; }
+
+    public bool IsValueTrue => string.IsNullOrEmpty(Value) || Value == "true";
 
     public bool IsAfterDate(DateTimeOffset now)
     {
         return SunsetSetting.ParseDate(Date) is { } date && now > date;
+    }
+
+    public bool IsBeforeDate(DateTimeOffset now)
+    {
+        return SunsetSetting.ParseDate(Date) is { } date && now < date;
+    }
+
+    public bool IsBeforeRuntimeDate(DateTimeOffset now)
+    {
+        return SunsetSetting.ParseDate(GameSettingsManager.Instance.GetRuntimeVar(RuntimeVar)) is { } date && now < date;
     }
 
     public bool IsValid(int playerLevel)
