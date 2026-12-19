@@ -869,6 +869,26 @@ public partial class Player
         return used;
     }
 
+    public void BuyCouponGate(string itemName, string gateName)
+    {
+        var gate = GameSettingsManager.Instance.GetItem(itemName)?.GetGates().FirstOrDefault(x => x.Name == gateName && x.Type == "coupon") ?? throw new DomainException(GameErrorType.InvalidData, $"Unknown coupon gate {gateName} on {itemName}");
+
+        if (gate.CashCost <= 0)
+        {
+            throw new DomainException(GameErrorType.InvalidData, $"Coupon gate {gateName} on {itemName} can't be bought");
+        }
+
+        var keys = gate.Keys.Where(x => x is not null).Select(x => x!.Name).ToList();
+        var missing = keys.Where(x => !HasCoupon(x)).ToList();
+
+        RemoveCash(gate.CashCost - gate.CashCost / keys.Count * (keys.Count - missing.Count));
+
+        foreach (var coupon in missing)
+        {
+            GiveCoupon(coupon);
+        }
+    }
+
     // InventoryGate::checkForKeys
     public bool HasInventoryGateKeys(string itemName, string gateName)
     {
