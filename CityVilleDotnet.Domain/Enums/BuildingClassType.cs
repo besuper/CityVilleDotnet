@@ -82,5 +82,6 @@ public enum BuildingClassType
     MoneyVault = 79,
     PreFabSite = 80,
     SantaSleigh = 81,
-    GondolaStation = 82
+    GondolaStation = 82,
+    GondolaTrack = 83
 }
