@@ -1582,6 +1582,7 @@ public partial class Player
             "hasFinishedActiveFTUE" => HasFinishedWorldFtue(experiments),
             "earlyUnlock" => CityAtNightEarlyUnlocked == func.IsValueTrue,
             "nightModeAvailable" => NightModeAvailable == func.IsValueTrue,
+            "returnFalse" => false,
             // we never sends geoData
             "notInGeoCountry" => true,
             _ => IsUnknownValidateFuncValid(func)

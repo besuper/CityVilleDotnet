@@ -30,6 +30,8 @@ public class WorldDto
 
     [JsonPropertyName("worldCreated")] public string? WorldCreated { get; set; }
 
+    [JsonPropertyName("visitorCenterMessage")] public string? VisitorCenterMessage { get; set; }
+
     [JsonPropertyName("macroObjects")] public Dictionary<string, MacroObjectDto?> MacroObjects { get; set; } = [];
 
     [JsonPropertyName("macroObjectIdCounter")]
@@ -60,6 +62,7 @@ public static class WorldDtoMapper
             LastExpansionTier = model.LastExpansionTier,
             WorldId = model.Type.ToDescriptionString(),
             WorldCreated = model.WorldCreated,
+            VisitorCenterMessage = model.VisitorCenterMessage,
             MacroObjects = model.ToMacroObjectsDto(),
             MacroObjectIdCounter = model.MacroObjectIdCounter,
             FeatureData = new WorldFeatureDataDto { IncentivizedExpansions = model.ToIncentivizedExpansionsDto() }

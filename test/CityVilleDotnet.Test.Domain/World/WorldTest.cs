@@ -159,4 +159,17 @@ public class WorldTest
         site.IsConstructionComplete().Should().BeTrue();
         world.NextBuildingId.Should().Be(7);
     }
+
+    [Fact]
+    public void World_SetVisitorCenterMessage_ReplacesMessage()
+    {
+        var faker = new Faker();
+        var world = faker.World();
+        var message = faker.Random.String2(150);
+
+        world.SetVisitorCenterMessage(faker.Random.String2(150));
+        world.SetVisitorCenterMessage(message);
+
+        world.VisitorCenterMessage.Should().Be(message);
+    }
 }

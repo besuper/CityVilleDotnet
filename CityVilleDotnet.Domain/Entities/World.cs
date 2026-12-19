@@ -29,6 +29,7 @@ public partial class World
     public WorldType Type { get; set; } = WorldType.Main;
     public Player? Player { get; set; }
     public string? WorldCreated { get; private set; }
+    public string? VisitorCenterMessage { get; private set; }
     public int MacroObjectIdCounter { get; private set; }
     public int LastExpansionTier { get; private set; }
     public List<MacroObject> MacroObjects { get; set; } = [];
@@ -524,6 +525,11 @@ public partial class World
         WorldName = newName;
 
         return newName;
+    }
+
+    public void SetVisitorCenterMessage(string message)
+    {
+        VisitorCenterMessage = message;
     }
 
     public void ReplaceBuildingFromLotOrder(LotOrder lotOrder)

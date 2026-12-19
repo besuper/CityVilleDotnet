@@ -17,6 +17,7 @@ public class WorldConfiguration : IEntityTypeConfiguration<World>
         builder.Property(x => x.PendingWorldName).HasMaxLength(32);
         builder.Property(x => x.NextBuildingId);
         builder.Property(x => x.WorldCreated).HasMaxLength(32);
+        builder.Property(x => x.VisitorCenterMessage).HasMaxLength(150);
         builder.Property(x => x.MacroObjectIdCounter);
 
         builder.HasMany(x => x.MapRects).WithOne().IsRequired();
