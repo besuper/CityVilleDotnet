@@ -2,6 +2,7 @@
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Settings.GameSettings;
 using CityVilleDotnet.Common.Settings.QuestSettings;
+using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
@@ -185,19 +186,9 @@ public partial class Player
                     continue;
             }
 
-            if (!string.IsNullOrEmpty(itemModifier.Validate))
+            if (!string.IsNullOrEmpty(itemModifier.Validate) && !IsModifierValid(itemModifier.Validate))
             {
-                var isValid = IsCityAtNightModifierValid(itemModifier.Validate);
-
-                if (isValid is null)
-                {
-                    StaticLogger.Current.LogWarning("Skipping modifier with validate={Validate} for {ItemName}", itemModifier.Validate, gameItem.Name);
-                }
-
-                if (isValid is not true)
-                {
-                    continue;
-                }
+                continue;
             }
 
             // TODO: Maybe implement this
@@ -260,6 +251,11 @@ public partial class Player
                 }
             }
         }
+    }
+
+    private bool IsModifierValid(string validate)
+    {
+        return IsCityAtNightModifierValid(validate) ?? IsValidatorValid(validate, GameSettingsManager.Instance.GetExperiments(), [], ServerUtils.TimeProvider.GetUtcNow());
     }
 
     private void ApplyRollRewards(Roll roll, double multiplier, double coinMultiplier = 1, double premiumGoodsMultiplier = 1, double goodsMultiplier = 1, double xpMultiplier = 1, double energyMultiplier = 1)

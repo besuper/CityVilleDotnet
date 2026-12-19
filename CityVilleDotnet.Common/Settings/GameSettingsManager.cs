@@ -48,6 +48,7 @@ public class GameSettingsManager
     private Dictionary<string, CorporationSetting> _corporations = [];
     private int[] _weatherForecast = [];
     private Dictionary<string, string> _runtimeVars = [];
+    private Dictionary<string, int> _experiments = [];
     private bool _isInitialized;
 
     private GameSettingsManager()
@@ -587,6 +588,16 @@ public class GameSettingsManager
     public void LoadRuntimeVars(Dictionary<string, string> runtimeVars)
     {
         _runtimeVars = runtimeVars;
+    }
+
+    public void LoadExperiments(Dictionary<string, int> experiments)
+    {
+        _experiments = experiments;
+    }
+
+    public Dictionary<string, int> GetExperiments()
+    {
+        return _experiments;
     }
 
     public string? GetRuntimeVar(string? name)

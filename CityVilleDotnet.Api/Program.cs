@@ -19,6 +19,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using CityVilleDotnet.Api.Data;
 using CityVilleDotnet.Api.Middleware;
+using CityVilleDotnet.Api.Pages;
 using CityVilleDotnet.Common.Global;
 using CityVilleDotnet.Common.Utils;
 using FluentValidation;
@@ -238,6 +239,7 @@ GameSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService
 GameSettingsManager.Instance.ApplySunsetOverrides(app.Configuration["runtimeVars:SUNSET_OVERRIDES"]);
 GameSettingsManager.Instance.LoadWeatherForecast(app.Configuration["runtimeVars:WEATHER"]);
 GameSettingsManager.Instance.LoadRuntimeVars(app.Configuration.GetSection("runtimeVars").GetChildren().ToDictionary(x => x.Key, x => x.Value ?? string.Empty));
+GameSettingsManager.Instance.LoadExperiments((app.Configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant));
 QuestSettingsManager.Instance.Initialize(scope.ServiceProvider.GetRequiredService<ILogger<QuestSettingsManager>>());
 
 await SamanthaSeeder.SeedAsync(app.Services);

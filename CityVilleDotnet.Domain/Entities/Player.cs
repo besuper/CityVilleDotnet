@@ -1562,7 +1562,8 @@ public partial class Player
             "playerRequiredCash" => Cash >= GameSettingsManager.Instance.GetRuntimeInt(func.RuntimeVar, defaultValue: 0),
             "isQuestFinished" => IsQuestFinished(func.ForQuest),
             "isQuestGroupExpired" => (func.Quests ?? string.Empty).Split(',').Any(name => Quests.Any(x => x.Name == name && x.QuestType == QuestType.Expired)),
-            "isQuestNotExpired" => questName is not null && QuestSettingsManager.Instance.GetItem(questName)?.IsValidationExpired(now) == false,
+            "isQuestActivated" => (func.ForQuest ?? questName) is { } activatedQuestName && Quests.Any(x => x.Name == activatedQuestName && x.QuestType == QuestType.Active),
+            "isQuestNotExpired" =>questName is not null && QuestSettingsManager.Instance.GetItem(questName)?.IsValidationExpired(now) == false,
             "hasObjectAnywhere" => func.ItemName is not null && GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(func.ItemName).Any(ownedItemNames.Contains),
             "playerHasCoupon" => Coupons.Any(x => x.Name == func.CouponName && x.WorldFlatId is null),
             "storageInRange" => func is { Type: "deco_2", Key: "deco_2" } && GetDecoStorageCapacity() >= func.Min && GetDecoStorageCapacity() <= func.Max,
@@ -1571,8 +1572,15 @@ public partial class Player
             "nightModeAvailable" => NightModeAvailable == func.IsValueTrue,
             // we never sends geoData
             "notInGeoCountry" => true,
-            _ => false
+            _ => IsUnknownValidateFuncValid(func)
         };
+    }
+
+    private static bool IsUnknownValidateFuncValid(ValidateFunc func)
+    {
+        StaticLogger.Current.LogWarning("Unknown validator function {FuncName} considered invalid", func.Name);
+
+        return false;
     }
 
     private bool IsQuestFinished(string? questName)
