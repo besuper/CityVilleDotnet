@@ -71,6 +71,50 @@ public class PlayerConsumeInventoryGateTest
     }
 
     [Fact]
+    public void Player_ConsumeInventoryGate_ValidatorUnlocksGate_DoesNotRequireKeys()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+        var buildingItem = GameSettingsManager.Instance.GetItem(BuildingName)!;
+
+        player.AddItem(MaterialName);
+
+        var removed = player.ConsumeInventoryGate(buildingItem, "validator_unlocked");
+
+        removed.Should().BeEmpty();
+        player.CountInventoryItem(MaterialName).Should().Be(1);
+    }
+
+    [Fact]
+    public void Player_ConsumeInventoryGate_ValidatorKeepsGateLocked_RemovesKeys()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+        var buildingItem = GameSettingsManager.Instance.GetItem(BuildingName)!;
+
+        player.AddItem(MaterialName, 2);
+
+        var removed = player.ConsumeInventoryGate(buildingItem, "validator_locked");
+
+        removed.Should().ContainSingle(x => x.Name == MaterialName);
+        player.HasItem(MaterialName).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Player_ConsumeInventoryGate_UnknownValidator_ThrowsWhenMissingKeys()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+        var buildingItem = GameSettingsManager.Instance.GetItem(BuildingName)!;
+
+        player.AddItem(MaterialName);
+
+        var act = () => player.ConsumeInventoryGate(buildingItem, "validator_unknown");
+
+        act.Should().Throw<Exception>().WithMessage("Not enough item*");
+    }
+
+    [Fact]
     public void Player_ConsumeInventoryGate_GateNotFound_ReturnsEmpty()
     {
         var faker = new Faker();

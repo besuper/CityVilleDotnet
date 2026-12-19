@@ -323,7 +323,12 @@ public partial class Player
     public List<InventoryItem> ConsumeInventoryGate(GameItem buildingItem, string gateName)
     {
         var removed = new List<InventoryItem>();
-        
+
+        if (IsGateValidatorUnlocked(buildingItem.GetGates().FirstOrDefault(x => x.Name == gateName)))
+        {
+            return removed;
+        }
+
         foreach (var key in buildingItem.GetInventoryGateKeys(gateName))
         {
             if (key.KeepOnComplete) continue;
@@ -1532,6 +1537,13 @@ public partial class Player
     public void VisitWorld(WorldType worldType)
     {
         VisitedWorldType = worldType;
+    }
+
+    private bool IsGateValidatorUnlocked(GatesItem? gate)
+    {
+        return gate?.Validate is { Length: > 0 } validatorName
+               && GameSettingsManager.Instance.GetValidator(validatorName) is not null
+               && !IsValidatorValid(validatorName, GameSettingsManager.Instance.GetExperiments(), [], ServerUtils.TimeProvider.GetUtcNow());
     }
 
     private bool IsValidatorValid(string validatorName, Dictionary<string, int> experiments, List<string> ownedItemNames, DateTimeOffset now, string? questName = null)

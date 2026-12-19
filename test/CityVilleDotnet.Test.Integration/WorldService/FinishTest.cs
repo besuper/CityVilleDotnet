@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.WorldService;
 using CityVilleDotnet.Common.Enums;
+using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
@@ -117,6 +118,45 @@ public class FinishTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var player = await Context.Set<Player>().Include(x => x.InventoryItems).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
         player.HasItem("test_gate_material").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Finish_BuildGateUnlockedByValidator_FinishesWithoutGateItems()
+    {
+        var previousExperiments = GameSettingsManager.Instance.GetExperiments();
+        GameSettingsManager.Instance.LoadExperiments(new Dictionary<string, int> { ["test_watercrops_main"] = 3 });
+
+        try
+        {
+            var building = Faker.WorldObject(itemName: "test_watercrops_building", className: BuildingClassType.Municipal, x: 10, y: 20);
+            building.SetAsConstructionSite("construction_3x3_2stage", 2);
+            building.AddConstructionStage();
+            building.AddConstructionStage();
+            var world = Faker.World(objects: [building]);
+            var user = Faker.Player(world: world);
+            user.SetLevel(25);
+            user.AddItem("test_gate_material", 2);
+
+            await Context.AddAsync(user, TestContext.Current.CancellationToken);
+            await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+            var handler = new Finish(Context);
+            var request = CreateFinishRequest(building.WorldFlatId);
+
+            var response = await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
+
+            response["errorType"].Should().Be(0);
+
+            var player = await Context.Set<Player>().Include(x => x.InventoryItems).FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+            player.CountInventoryItem("test_gate_material").Should().Be(2);
+
+            var updatedObj = await Context.Set<WorldObject>().FirstAsync(o => o.Id == building.Id, TestContext.Current.CancellationToken);
+            updatedObj.ItemName.Should().Be("test_watercrops_building");
+        }
+        finally
+        {
+            GameSettingsManager.Instance.LoadExperiments(previousExperiments);
+        }
     }
 
     [Fact]

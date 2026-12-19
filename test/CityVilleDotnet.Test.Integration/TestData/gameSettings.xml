@@ -596,6 +596,27 @@
                         <member name="crew_test_1" amount="1"/>
                     </key>
                 </gate>
+                <gate type="inventory" name="validator_unlocked" validate="test_gate_unreachable_validation">
+                    <key name="test_gate_material" viral="request" amount="2"/>
+                </gate>
+                <gate type="inventory" name="validator_locked" validate="test_gate_reached_validation">
+                    <key name="test_gate_material" viral="request" amount="2"/>
+                </gate>
+                <gate type="inventory" name="validator_unknown" validate="test_gate_unknown_validation">
+                    <key name="test_gate_material" viral="request" amount="2"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_watercrops_building" type="municipal" buyable="true">
+            <requiredLevel>1</requiredLevel>
+            <cost>1000</cost>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <construction>construction_3x3_2stage</construction>
+            <gates>
+                <gate type="inventory" name="build" validate="test_watercrops_buildable_gate" unlockSkipsUI="true">
+                    <key name="test_gate_material" viral="feed" amount="6" removeAllOnComplete="true"/>
+                </gate>
             </gates>
         </item>
         <item name="test_pre_build_building" type="municipal" buyable="true">
@@ -2456,6 +2477,23 @@
     </mechanicPacks>
 
     <validators>
+        <validate name="test_gate_unreachable_validation">
+            <allOf>
+                <func _class="ScriptingConditionsUtil" _name="playerRequiredLevel" level="999"/>
+            </allOf>
+        </validate>
+        <validate name="test_gate_reached_validation">
+            <allOf>
+                <func _class="ScriptingConditionsUtil" _name="playerRequiredLevel" level="0"/>
+            </allOf>
+        </validate>
+        <validate name="test_watercrops_buildable_gate">
+            <allOf>
+                <func _class="ExperimentValidationUtil" _name="isVariantGreaterThan" experiment="test_watercrops_main" variant="2"/>
+                <func _class="ExperimentValidationUtil" _name="isVariantLessThan" experiment="test_watercrops_buildablegate" variant="3"/>
+                <func _class="ScriptingConditionsUtil" _name="playerRequiredLevel" level="20"/>
+            </allOf>
+        </validate>
         <validate name="test_storage_upgrades">
             <allOf>
                 <func _class="GlobalValidationUtil" _name="isLevelAtLeast" level="15"/>

@@ -768,6 +768,7 @@ public class GatesItem
     [XmlAttribute("masteryLevel")] public int MasteryLevel { get; set; }
     [XmlAttribute("dynamicTuning")] public string? DynamicTuning { get; set; }
     [XmlAttribute("sticky")] public bool Sticky { get; set; }
+    [XmlAttribute("validate")] public string? Validate { get; set; }
     [XmlElement("key")] public required List<GateKey?> Keys { get; set; }
 }
 
