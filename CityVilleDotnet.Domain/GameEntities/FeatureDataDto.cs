@@ -170,6 +170,7 @@ public static class FeatureDataDtoMapper
             ["incentivizedExpansions"] = model.GetWorld().ToIncentivizedExpansionsDto(),
             ["helperClicks"] = new EmptyDto(),
             ["viralAck"] = model.ToViralAckDtos(),
+            ["earlyUnlocks"] = model.EarlyUnlocks.ToDictionary(x => x.Name, _ => true),
             ["matchup"] = new EmptyDto(),
             ["trickOrTreat"] = new EmptyDto(),
             ["poll"] = new EmptyDto(),

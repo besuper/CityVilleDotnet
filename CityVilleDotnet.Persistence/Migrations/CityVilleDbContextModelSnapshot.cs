@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219161953_AddWorldVisitorCenterMessage";
+    public override string LastMigrationId => "20261219163249_AddEarlyUnlocks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -255,6 +255,29 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorldObjectId");
 
                 b.ToTable("CrewMember");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.EarlyUnlock", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("EarlyUnlock");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.FeatureRollCounter", b =>
@@ -2127,6 +2150,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Player");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.EarlyUnlock", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("EarlyUnlocks")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.FeatureRollCounter", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
@@ -2582,6 +2614,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Coupons");
 
                 b.Navigation("CraftingParts");
+
+                b.Navigation("EarlyUnlocks");
 
                 b.Navigation("FeatureRollCounters");
 

@@ -46,6 +46,7 @@ public class GameSettingsManager
     private Dictionary<string, SunsetSetting> _sunsets = [];
     private Dictionary<string, TicketSetting> _tickets = [];
     private Dictionary<string, CorporationSetting> _corporations = [];
+    private Dictionary<string, EarlyUnlockSetting> _earlyUnlocks = [];
     private int[] _weatherForecast = [];
     private Dictionary<string, string> _runtimeVars = [];
     private Dictionary<string, int> _experiments = [];
@@ -241,6 +242,7 @@ public class GameSettingsManager
             _sunsets = gameSettings.Sunsets.GroupBy(x => x.Theme).ToDictionary(x => x.Key, x => x.Last());
             _tickets = gameSettings.Tickets.GroupBy(x => x.Name).ToDictionary(x => x.Key, x => x.Last());
             _corporations = gameSettings.Corporations.ToDictionary(x => x.Name);
+            _earlyUnlocks = gameSettings.EarlyUnlocks.ToDictionary(x => x.Name);
 
             var globalTableMechanics = _items.Values
                 .SelectMany(x => x?.Mechanics?.GameEventMechanics ?? [])
@@ -571,6 +573,11 @@ public class GameSettingsManager
     public SunsetSetting? GetSunset(string theme)
     {
         return _sunsets.GetValueOrDefault(theme);
+    }
+
+    public EarlyUnlockSetting? GetEarlyUnlock(string name)
+    {
+        return _earlyUnlocks.GetValueOrDefault(name);
     }
 
     public void ApplySunsetOverrides(string? json)

@@ -38,4 +38,5 @@ public class GameSettings
     [XmlArray("sunsets"), XmlArrayItem("sunset")] public List<SunsetSetting> Sunsets { get; set; } = [];
     [XmlArray("tickets"), XmlArrayItem("ticket")] public List<TicketSetting> Tickets { get; set; } = [];
     [XmlArray("corporations"), XmlArrayItem("corporation")] public List<CorporationSetting> Corporations { get; set; } = [];
+    [XmlArray("earlyUnlocks"), XmlArrayItem("earlyUnlock")] public List<EarlyUnlockSetting> EarlyUnlocks { get; set; } = [];
 }

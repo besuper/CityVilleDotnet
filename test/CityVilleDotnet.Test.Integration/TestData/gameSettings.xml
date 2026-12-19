@@ -2556,6 +2556,11 @@
         </sunset>
     </sunsets>
 
+    <earlyUnlocks>
+        <earlyUnlock name="test_early_unlock" cashCostExp="test_early_unlock_exp" cashCost0="15" bonusItem="test_res_base"/>
+        <earlyUnlock name="test_early_unlock_flat" cashCost="10"/>
+    </earlyUnlocks>
+
     <levels_cv_level_regrade_var_0>
         <level num="1" requiredXP="0" energyMax="12"/>
         <level num="2" requiredXP="4" energyMax="13"/>
