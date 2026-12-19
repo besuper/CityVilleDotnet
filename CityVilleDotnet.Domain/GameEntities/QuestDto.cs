@@ -81,6 +81,11 @@ public static class QuestDtoMapper
                     break;
                 }
                 case "countNewNeighbors":
+                    if (model.GetExtraData("neighbors") is null)
+                    {
+                        break;
+                    }
+
                     extraData["neighbors"] = model.GetExtraDataSubKeys("neighbors");
                     extraData["total"] = int.Parse(tasks[index].Total);
                     extraData["max"] = tasks[index].Max;
