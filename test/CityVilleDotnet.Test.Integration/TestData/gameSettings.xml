@@ -411,6 +411,16 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_city_sign" type="decoration" buyable="false">
+            <sizeX>2</sizeX>
+            <sizeY>2</sizeY>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="RenameSign">
+                    <mechanic type="signMessage" className="ObjectRenameMechanic" priority="1" allowRename="true"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
         <item name="test_tutorial_social_business" type="business" buyable="false">
             <sizeX>3</sizeX>
             <sizeY>3</sizeY>

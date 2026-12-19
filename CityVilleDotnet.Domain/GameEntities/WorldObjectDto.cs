@@ -173,6 +173,11 @@ public static class WorldObjectDtoMapper
             dto.MechanicData["universityLogo"] = model.UniversityLogo;
         }
 
+        if (model.SignMessage is not null)
+        {
+            dto.MechanicData["signMessage"] = model.SignMessage;
+        }
+
         if (model.HarvestEndTime is not null)
         {
             dto.MechanicData["harvestEndTS"] = ServerUtils.ToUnixTimeSeconds(model.HarvestEndTime.Value);

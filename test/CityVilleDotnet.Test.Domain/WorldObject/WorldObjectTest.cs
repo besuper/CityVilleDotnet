@@ -36,6 +36,21 @@ public class WorldObjectTest
     }
 
     [Fact]
+    public void WorldObject_SetSignMessage_ReplacesMessage()
+    {
+        var faker = new Faker();
+        var sign = faker.WorldObject();
+        var message = faker.Random.String2(10);
+
+        sign.SignMessage.Should().BeNull();
+
+        sign.SetSignMessage(faker.Random.String2(10));
+        sign.SetSignMessage(message);
+
+        sign.SignMessage.Should().Be(message);
+    }
+
+    [Fact]
     public void WorldObject_AddBonusPopulation_ClampsToMaxIncrease()
     {
         var faker = new Faker();
