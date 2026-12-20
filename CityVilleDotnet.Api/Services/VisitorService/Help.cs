@@ -56,6 +56,7 @@ public class Help(CityVilleDbContext context, ILogger<Help> logger) : AmfService
                 coins = settings.FriendHelpDefaultCoinReward;
                 break;
             case "constructionSiteConstruct":
+            case "constructionSiteAccel":
                 reputation = settings.FriendVisitConstructionRepGain;
                 coins = settings.FriendHelpDefaultCoinReward;
                 break;
