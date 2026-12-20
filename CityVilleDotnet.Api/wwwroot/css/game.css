@@ -1,0 +1,25 @@
+#cvGame { width: 960px; height: 756px; }
+#cvRotate, .cv-overlay-btn { display: none; }
+
+@media (pointer: coarse) {
+    html, body { overflow: hidden; }
+    .cv-overlay-btn { display: block; position: fixed; left: 4px; z-index: 1046; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .5); color: #fff; font-size: 1.25rem; }
+    #cvMenuToggle { top: 4px; }
+    #cvCheatToggle { bottom: 4px; }
+    #cheatCard { display: none; }
+    body.cv-cheat-open #cheatCard { display: flex; position: fixed; left: 4px; bottom: 44px; z-index: 1045; width: min(420px, calc(100vw - 8px)); max-height: calc(100dvh - 52px); overflow-y: auto; margin: 0 !important; }
+    body.cv-cheat-open #cheatCard .card-header { display: none !important; }
+    body.cv-cheat-open #cheatPanel { display: block; }
+    #cheatCard input { font-size: 16px; }
+    .cv-navbar { display: none; }
+    body.cv-menu-open .cv-navbar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 1045; padding: 0 8px 0 48px; }
+    .cv-navbar .container { padding: 0; }
+    .cv-navbar .container > a { display: none !important; }
+    #cvGame { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 1040; background: #000; touch-action: none; }
+    #flashOuterContainer { transform-origin: 0 0; }
+    #flashContent, #cvGame object, #cvGame ruffle-object, #cvGame ruffle-embed, #cvGame swf2es-player { width: 100% !important; height: 100% !important; }
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+    #cvRotate { display: flex; position: fixed; inset: 0; z-index: 1050; background: #000; color: #fff; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+}
