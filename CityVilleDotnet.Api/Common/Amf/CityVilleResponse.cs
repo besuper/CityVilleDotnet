@@ -1,6 +1,4 @@
 ﻿using CityVilleDotnet.Common.Enums;
-using CityVilleDotnet.Common.Utils;
-using CityVilleDotnet.Domain.Enums;
 using FluorineFx;
 
 namespace CityVilleDotnet.Api.Common.Amf;
@@ -39,12 +37,6 @@ public class CityVilleResponse
     public CityVilleResponse GameData(object data)
     {
         Metadata["gamedata"] = data;
-        return this;
-    }
-
-    public CityVilleResponse PushData(object data)
-    {
-        Metadata["pushdata"] = data;
         return this;
     }
 

@@ -1,6 +1,5 @@
 ﻿using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
-using CityVilleDotnet.Persistence;
 using FluorineFx;
 
 namespace CityVilleDotnet.Api.Services.UserService;

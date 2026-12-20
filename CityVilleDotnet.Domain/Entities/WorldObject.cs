@@ -1280,18 +1280,6 @@ public partial class WorldObject
         return (int)Math.Max(Math.Ceiling(GetUnroundedCostToMakeReady(airplaneGrowTimeDiscount)), 1);
     }
 
-    public string GetDeepItemName()
-    {
-        var defaultItemName = GetItemName();
-        var gameItem = GameSettingsManager.Instance.GetItem(defaultItemName);
-
-        if (gameItem?.DerivesFrom is null) return defaultItemName;
-
-        var derivedItem = gameItem.GetFirstDeriveItem(gameItem);
-
-        return derivedItem.Name;
-    }
-
     public WorldObject GetGreenHousePlot()
     {
         return new WorldObject("plot_crop", BuildingClassType.Plot, ContractName, Deleted, TempId, State, Direction, BuildTime, PlantTime, X, Y, Z ?? 0, 0);
