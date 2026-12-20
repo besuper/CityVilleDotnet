@@ -14,7 +14,10 @@
 	<script type="text/javascript" src="swfobject.min.js"></script>
 	
 	<script>
-		document.cookie = "nativeFlash=" + (navigator.plugins && navigator.plugins["Shockwave Flash"] ? "1" : "0") + "; path=/; max-age=31536000; SameSite=Lax";
+		const cvNativeFlash = !!(navigator.plugins && navigator.plugins["Shockwave Flash"]);
+		const cvFlashPlayer = cvNativeFlash ? "native" : "@(Model.UseSwf2Es ? "swf2es" : "ruffle")";
+		
+		document.cookie = "nativeFlash=" + (cvNativeFlash ? "1" : "0") + "; path=/; max-age=31536000; SameSite=Lax";
 	</script>
 	
 	<script>
@@ -83,8 +86,7 @@
 <div id="cvGame" class="mx-auto">
 	<div id="flashOuterContainer">
 		<div id="flashContent">
-			<object id="flashapp" name="flashapp" width="960" height="756" type="application/x-shockwave-flash"
-			        data="Preloader.swf">
+			<object id="flashapp" name="flashapp" width="960" height="756" type="application/x-shockwave-flash" data="Preloader.swf">
 				<param name="allowFullScreen" value="true"/>
 				<param name="flashvars" value="@Model.BuildFlashVars()"/>
 			</object>
@@ -153,9 +155,31 @@
 		console.log("ZStats", Array.prototype.slice.call(arguments));
 	}
 
+	const cvLoadSteps = [];
+	let cvLoadStatsSent = false;
+
 	function recordLoadStats(step) {
 		console.log("Load step completed: " + step);
+		
+		cvLoadSteps.push({ name: String(step).replace(/\W/g, "_").slice(0, 64), ms: Math.round(performance.now()) });
 	}
+
+	function sendLoadStats(completed) {
+		if (cvLoadStatsSent) {
+			return;
+		}
+
+		cvLoadStatsSent = true;
+		cvLoadSteps.push({ name: completed ? "ready" : "left", ms: Math.round(performance.now()) });
+		
+		const body = JSON.stringify({ flashPlayer: cvFlashPlayer, completed: completed, steps: cvLoadSteps.slice(0, 200) });
+		
+		navigator.sendBeacon("@($"{Request.PathBase}/record_load_stats")", new Blob([body], { type: "application/json" }));
+	}
+
+	addEventListener("pagehide", function () {
+		sendLoadStats(false);
+	});
 
 	function notifyJSClientIsReady() {
 		console.log("notifyJSClientIsReady called");
@@ -164,6 +188,8 @@
 			getFlashApp().permissionDialogClosed("publish_stream", true);
 			getFlashApp().permissionDialogClosed("publish_actions", true);
 		}, 0);
+
+		sendLoadStats(true);
 	}
 
 	function showStreamPermissions(permission) {
