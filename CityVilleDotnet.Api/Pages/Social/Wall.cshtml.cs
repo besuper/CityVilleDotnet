@@ -136,7 +136,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         }
 
         var helper = await LoadHelperAsync(appUser.Id, ct);
-        var post = await LoadPostAsync(postId, ct);
+        var post = await QueryPostsForHelp().FirstOrDefaultAsync(x => x.Id == postId, ct);
         var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
 
         if (helper is null || post is null || !post.CanHelp(helper.Id, now))
@@ -191,30 +191,26 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Account/Login");
         }
 
+        var ids = postIds.Distinct().Take(PageSize).ToList();
+        var posts = await QueryPostsForHelp().Where(x => ids.Contains(x.Id)).ToListAsync(ct);
+        var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
         var helped = 0;
 
-        foreach (var postId in postIds.Distinct().Take(PageSize))
+        try
         {
-            var post = await LoadPostAsync(postId, ct);
-            var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
-
-            if (post is null || !post.CanHelp(helper.Id, now))
-            {
-                continue;
-            }
-
-            try
+            foreach (var post in posts.Where(x => x.CanHelp(helper.Id, now)))
             {
                 post.Help(helper, now);
-                await dbContext.SaveChangesAsync(ct);
-            }
-            catch (Exception e) when (e is DomainException or DbUpdateException)
-            {
-                TempData["Error"] = localizer["WallHelpError"].Value;
-                break;
+                helped++;
             }
 
-            helped++;
+            await dbContext.SaveChangesAsync(ct);
+        }
+        catch (Exception e) when (e is DomainException or DbUpdateException)
+        {
+            TempData["Error"] = localizer["WallHelpError"].Value;
+
+            return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
         }
 
         if (helped > 0)
@@ -246,9 +242,9 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .FirstOrDefaultAsync(x => x.AppUser!.Id == appUserId, ct);
     }
 
-    private async Task<SocialPost?> LoadPostAsync(int postId, CancellationToken ct)
+    private IQueryable<SocialPost> QueryPostsForHelp()
     {
-        return await dbContext.Set<SocialPost>()
+        return dbContext.Set<SocialPost>()
             .AsSplitQuery()
             .Include(x => x.TargetPlayer)
             .Include(x => x.Helpers)
@@ -276,8 +272,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .ThenInclude(o => o!.Workers)
             .Include(x => x.Player)
             .ThenInclude(x => x!.PreyGroups)
-            .ThenInclude(x => x.Hunters)
-            .FirstOrDefaultAsync(x => x.Id == postId, ct);
+            .ThenInclude(x => x.Hunters);
     }
 
     private FeedText RenderRequest(SocialPost post, bool isMine, string culture)
