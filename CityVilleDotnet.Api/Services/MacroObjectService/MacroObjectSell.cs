@@ -21,6 +21,9 @@ public class MacroObjectSell(CityVilleDbContext context) : AmfService<MacroObjec
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.MechanicCounters)
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.Slots)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.MacroObjects.Where(m => m.Name == request.MacroObjectName))
             .Include(x => x.InventoryItems)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);

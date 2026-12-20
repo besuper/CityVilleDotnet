@@ -83,7 +83,7 @@ public partial class World
     {
         var remaining = amount;
 
-        foreach (var obj in Objects.Where(x => x.ClassName == BuildingClassType.Residence))
+        foreach (var obj in Objects.Where(x => x.ClassName is BuildingClassType.Residence or BuildingClassType.CustomResidence))
         {
             if (remaining <= 0) break;
 

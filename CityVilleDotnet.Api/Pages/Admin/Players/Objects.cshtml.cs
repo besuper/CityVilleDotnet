@@ -134,6 +134,8 @@ public class ObjectsModel(CityVilleDbContext dbContext, IStringLocalizer<Resourc
             .ThenInclude(x => x.MechanicCounters)
             .Include(x => x.Objects)
             .ThenInclude(x => x.FranchiseLocation)
+            .Include(x => x.Objects)
+            .ThenInclude(x => x.Slots)
             .FirstOrDefaultAsync(x => x.Player!.Id == id && x.Type == SelectedWorld, ct);
     }
 

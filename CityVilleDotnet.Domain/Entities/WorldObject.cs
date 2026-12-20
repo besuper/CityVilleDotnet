@@ -236,15 +236,39 @@ public partial class WorldObject
         var populations = GameSettingsManager.Instance.GetItem(ItemName)?.GetPopulations() ?? [];
 
         return populations
+            .Select((x, index) => index == 0 ? AddFloorPopulations(x) : x)
             .Select((x, index) => (x, index == 0 ? x.Minimum + Math.Clamp(GetBonusPopulation(), 0, Math.Max(0, x.Maximum - x.Minimum)) : x.Minimum))
             .ToList();
     }
 
+    private PopulationItem AddFloorPopulations(PopulationItem population)
+    {
+        if (ClassName != BuildingClassType.CustomResidence)
+        {
+            return population;
+        }
+
+        var floors = Slots
+            .Select(x => GameSettingsManager.Instance.GetItem(x.ItemName)?.Population)
+            .OfType<PopulationItem>()
+            .ToList();
+
+        return new PopulationItem
+        {
+            Id = population.Id,
+            Min = population.Minimum + floors.Sum(x => x.Minimum),
+            Max = population.Maximum + floors.Sum(x => x.Maximum),
+            Cap = (population.Cap ?? 0) + floors.Sum(x => x.Cap ?? 0)
+        };
+    }
+
     public int AddBonusPopulation(int amount)
     {
-        var population = GameSettingsManager.Instance.GetItem(ItemName)?.Population;
+        var itemPopulation = GameSettingsManager.Instance.GetItem(ItemName)?.Population;
 
-        if (population is null) return 0;
+        if (itemPopulation is null) return 0;
+
+        var population = AddFloorPopulations(itemPopulation);
 
         var maxIncrease = population.Maximum - population.Minimum;
 

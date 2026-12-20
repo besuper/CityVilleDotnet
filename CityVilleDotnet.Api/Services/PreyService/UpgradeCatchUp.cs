@@ -21,6 +21,10 @@ internal sealed class UpgradeCatchUp(CityVilleDbContext context) : AmfService<Up
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.MechanicCounters)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.Slots)
             .Include(x => x.PreyGroups.Where(g => g.GroupId == request.GroupId))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 

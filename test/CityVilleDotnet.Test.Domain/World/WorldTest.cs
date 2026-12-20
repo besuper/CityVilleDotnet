@@ -119,6 +119,35 @@ public class WorldTest
     }
 
     [Fact]
+    public void World_CalculatePopulation_CustomResidence_IncludesFloors()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence);
+        residence.FillSlot(0, "test_customres_good_floor1", 5);
+        residence.FillSlot(1, "test_customres_good_floor2", 5);
+        var world = faker.World(objects: [residence]);
+
+        world.CalculatePopulation();
+
+        world.GetCurrentPopulation().Should().Be(900);
+        world.PopulationMin.Should().Be(900);
+        world.PopulationMax.Should().Be(1640);
+    }
+
+    [Fact]
+    public void World_AddBonusPopulation_CustomResidence_ReceivesBonus()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence);
+        var world = faker.World(objects: [residence]);
+
+        var applied = world.AddBonusPopulation(50);
+
+        applied.Should().Be(50);
+        residence.GetBonusPopulation().Should().Be(50);
+    }
+
+    [Fact]
     public void World_HasRemodelHeadquarters_WithHeadquarters_ReturnsTrue()
     {
         var faker = new Faker();

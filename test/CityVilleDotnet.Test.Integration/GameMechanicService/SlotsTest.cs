@@ -18,6 +18,7 @@ public class SlotsTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 {
     private const int ThemeParkId = 5;
     private const int AttractionId = 6;
+    private const int CustomResidenceId = 7;
 
     [Fact]
     public async Task Slots_BuildInPlace_InplaceSlot_FillsSlotAndConsumesGateMaterials()
@@ -174,6 +175,52 @@ public class SlotsTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         var act = () => new Slots(Context).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<Exception>();
+    }
+
+    [Fact]
+    public async Task Slots_FillSlot_CustomResidenceFloor_RecalculatesWorldPopulation()
+    {
+        var residence = Faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence, worldFlatId: CustomResidenceId);
+        var cottage = Faker.WorldObject(itemName: "res_cottage3", worldFlatId: CustomResidenceId + 1);
+        var player = Faker.Player(world: Faker.World(objects: [residence, cottage]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var request = CreateCustomResidenceRequest("fillSlot", [0, "test_customres_good_floor1"]);
+        var response = await new Slots(Context).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        player.GetWorld().GetCurrentPopulation().Should().Be(520);
+        player.GetWorld().PopulationMax.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task Slots_EmptySlot_CustomResidenceFloor_RemovesFloorPopulation()
+    {
+        var residence = Faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence, worldFlatId: CustomResidenceId);
+        residence.FillSlot(0, "test_customres_good_floor1", 5);
+        residence.AddBonusPopulation(300);
+        var world = Faker.World(objects: [residence]);
+        world.CalculatePopulation();
+        var player = Faker.Player(world: world);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var request = CreateCustomResidenceRequest("emptySlot", [0]);
+        await new Slots(Context).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+
+        player.GetWorld().GetCurrentPopulation().Should().Be(200);
+    }
+
+    private static SlotsRequest CreateCustomResidenceRequest(string operation, object[] args)
+    {
+        return new SlotsRequest
+        {
+            ObjectId = CustomResidenceId,
+            Action = new SlotsActionRequest { Operation = operation, Args = args }
+        };
     }
 
     private static SlotsRequest CreateRequest(string operation, int? slotIndex = null, int? objectId = null, BuildingPlaceRequest? objectData = null)

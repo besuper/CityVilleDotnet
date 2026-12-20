@@ -30,4 +30,41 @@ public class WorldObjectFloorTest
 
         act.Should().Throw<Exception>().WithMessage("No floor on object*");
     }
+
+    [Fact]
+    public void WorldObject_GetPopulationYields_CustomResidence_AddsFloorPopulations()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence);
+        residence.FillSlot(0, "test_customres_good_floor1", 5);
+
+        var (population, yield) = residence.GetPopulationYields().Single();
+
+        population.Minimum.Should().Be(500);
+        population.Maximum.Should().Be(920);
+        yield.Should().Be(500);
+    }
+
+    [Fact]
+    public void WorldObject_GetPopulationYields_NotCustomResidence_IgnoresSlots()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.Residence);
+        residence.FillSlot(0, "test_customres_good_floor1", 5);
+
+        residence.GetPopulationYields().Single().Yield.Should().Be(100);
+    }
+
+    [Fact]
+    public void WorldObject_AddBonusPopulation_CustomResidence_FloorsIncreaseCapacity()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_customres_1", className: BuildingClassType.CustomResidence);
+        residence.FillSlot(0, "test_customres_good_floor1", 5);
+
+        var applied = residence.AddBonusPopulation(1000);
+
+        applied.Should().Be(420);
+        residence.GetPopulationYields().Single().Yield.Should().Be(920);
+    }
 }
