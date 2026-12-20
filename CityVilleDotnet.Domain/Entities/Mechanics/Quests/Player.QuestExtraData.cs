@@ -1,4 +1,5 @@
 using CityVilleDotnet.Common.Settings;
+using CityVilleDotnet.Common.Settings.QuestSettings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Domain.EnumExtensions;
@@ -22,7 +23,7 @@ public partial class Player
         for (var index = 0; index < tasks.Count; index++)
         {
             var startKeys = GetQuestStartKey(tasks[index].Action);
-            var currentValue = GetQuestCurrentValue(tasks[index].Action);
+            var currentValue = GetQuestCurrentValue(tasks[index]);
 
             if (startKeys is null || currentValue is null)
             {
@@ -51,10 +52,11 @@ public partial class Player
         };
     }
 
-    private int? GetQuestCurrentValue(string action)
+    private int? GetQuestCurrentValue(QuestTask task)
     {
-        return action switch
+        return task.Action switch
         {
+            "incrementalPopulationCount" when task.PopulationId is not null => GetWorldByType(LastPlayedWorldType)?.GetCurrentPopulation(task.PopulationId),
             "incrementalPopulationCount" => GetWorldByType(LastPlayedWorldType)?.GetCurrentPopulation(),
             "incrementalExpansionCount" => ExpansionsPurchased,
             "gainLevels" => Level,

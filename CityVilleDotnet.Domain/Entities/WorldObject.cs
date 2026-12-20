@@ -231,13 +231,22 @@ public partial class WorldObject
         return newValue - current;
     }
 
+    public List<(PopulationItem Population, int Yield)> GetPopulationYields()
+    {
+        var populations = GameSettingsManager.Instance.GetItem(ItemName)?.GetPopulations() ?? [];
+
+        return populations
+            .Select((x, index) => (x, index == 0 ? x.Minimum + Math.Clamp(GetBonusPopulation(), 0, Math.Max(0, x.Maximum - x.Minimum)) : x.Minimum))
+            .ToList();
+    }
+
     public int AddBonusPopulation(int amount)
     {
         var population = GameSettingsManager.Instance.GetItem(ItemName)?.Population;
 
-        if (population?.Min is null || population.Max is null) return 0;
+        if (population is null) return 0;
 
-        var maxIncrease = population.Max.Value - population.Min.Value;
+        var maxIncrease = population.Maximum - population.Minimum;
 
         if (maxIncrease <= 0) return 0;
 

@@ -1608,6 +1608,18 @@
             <sizeX>3</sizeX>
             <sizeY>3</sizeY>
         </item>
+        <item name="test_multipop_house" type="residence" buyable="false" multipop="true">
+            <population id="citizen" min="20" max="80" cap="60"/>
+            <population id="ghost" max="50"/>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+        </item>
+        <item name="test_singlepop_house" type="residence" buyable="false">
+            <population id="citizen" min="100" max="100"/>
+            <population id="ghost" min="30" max="30"/>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+        </item>
         <item name="test_city_light" type="decoration" buyable="false" placeable="false">
             <inventoryChecks>
                 <inventoryCheck type="add" callback="onItemAdd">

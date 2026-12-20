@@ -64,6 +64,29 @@ public class WorldObjectTest
     }
 
     [Fact]
+    public void WorldObject_GetPopulationYields_Multipop_BonusOnlyOnFirstPopulation()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_multipop_house");
+        residence.AddBonusPopulation(15);
+
+        var yields = residence.GetPopulationYields();
+
+        yields.Select(x => (x.Population.Id, x.Yield)).Should().Equal(("citizen", 35), ("ghost", 50));
+    }
+
+    [Fact]
+    public void WorldObject_GetPopulationYields_NotMultipop_ReturnsOnlyFirstPopulation()
+    {
+        var faker = new Faker();
+        var residence = faker.WorldObject(itemName: "test_singlepop_house");
+
+        var yields = residence.GetPopulationYields();
+
+        yields.Select(x => (x.Population.Id, x.Yield)).Should().Equal(("citizen", 100));
+    }
+
+    [Fact]
     public void WorldObject_AddBonusPopulation_AccumulatesAcrossCalls()
     {
         var faker = new Faker();

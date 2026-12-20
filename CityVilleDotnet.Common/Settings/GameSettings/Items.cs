@@ -70,7 +70,10 @@ public class GameItem
     [XmlElement("grantedExpansionsOnPlace")] public string? GrantedExpansionsOnPlace { get; set; }
     [XmlElement("grantedExpansionsOnFinish")] public string? GrantedExpansionsOnFinish { get; set; }
 
-    [XmlElement("population")] public PopulationItem? Population { get; set; }
+    [XmlAttribute("multipop")] public string? MultipopString { get; set; }
+    [XmlIgnore] public bool IsMultipop => MultipopString == "true";
+    [XmlElement("population")] public List<PopulationItem> Populations { get; set; } = [];
+    [XmlIgnore] public PopulationItem? Population => Populations.FirstOrDefault();
     [XmlElement("appraisal")] public List<AppraisalDefinitionItem> Appraisals { get; set; } = [];
     [XmlElement("upgrade")] public UpgradeItem? Upgrade { get; set; }
 
@@ -538,6 +541,11 @@ public class GameItem
         return Commodity.FirstOrDefault()?.Name;
     }
 
+    public IEnumerable<PopulationItem> GetPopulations()
+    {
+        return IsMultipop ? Populations : Populations.Take(1);
+    }
+
     public int? GetPopulationAddQuantity()
     {
         var check = InventoryChecks?.Checks.FirstOrDefault(x => x.Params?.IsPopulationItem == true && x.Type == "add");
@@ -813,6 +821,8 @@ public class ShockwaveItem
 
 public class PopulationItem
 {
+    [XmlAttribute("id")] public string? Id { get; set; }
+
     [XmlAttribute("min")]
     public string? MinString
     {
@@ -839,6 +849,9 @@ public class PopulationItem
     }
 
     [XmlIgnore] public int? Cap { get; set; }
+
+    [XmlIgnore] public int Minimum => Min ?? Max ?? 0;
+    [XmlIgnore] public int Maximum => Max ?? Min ?? 0;
 }
 
 [Serializable]

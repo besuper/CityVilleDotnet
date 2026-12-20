@@ -11,7 +11,7 @@ using QuestEntity = CityVilleDotnet.Domain.Entities.Quest;
 
 namespace CityVilleDotnet.Test.Domain.Quest;
 
-// See qm_test_castle, qm_test_book_chapter, qm_test_night_light and qm_test_stock_levels in TestData/questSettings.xml
+// See qm_test_castle, qm_test_book_chapter, qm_test_ghost_population, qm_test_night_light and qm_test_stock_levels in TestData/questSettings.xml
 [Collection("Domain")]
 public class PlayerQuestStartValuesTest
 {
@@ -121,6 +121,21 @@ public class PlayerQuestStartValuesTest
         quest.Progress.Should().Equal(100, 0, 0);
         quest.GetExtraData("incrementalPopulation", "world_downtown").Should().Be(400);
         quest.ExtraData.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Player_HandleQuestsProgress_PopulationId_OnlyCountsThatPopulation()
+    {
+        var faker = new Faker();
+        var player = faker.Player(world: faker.World(objects: [faker.WorldObject(itemName: "test_multipop_house")]));
+        var quest = StartQuest(player, "qm_test_ghost_population");
+
+        player.GetWorld().AddBuilding(faker.WorldObject(itemName: "test_multipop_house"));
+        player.GetWorld().AddBuilding(faker.WorldObject(itemName: "test_singlepop_house"));
+        player.HandleQuestsProgress("");
+
+        quest.GetExtraData("incrementalPopulation", "world_main").Should().Be(50);
+        quest.Progress.Should().Equal(50);
     }
 
     [Fact]

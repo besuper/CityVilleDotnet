@@ -95,6 +95,30 @@ public class WorldTest
     }
 
     [Fact]
+    public void World_CalculatePopulation_Multipop_SumsEveryPopulation()
+    {
+        var faker = new Faker();
+        var world = faker.World(objects: [faker.WorldObject(itemName: "test_multipop_house")]);
+
+        world.CalculatePopulation();
+
+        world.GetCurrentPopulation().Should().Be(70);
+        world.PopulationMin.Should().Be(70);
+        world.PopulationMax.Should().Be(130);
+        world.PopulationCap.Should().Be(60);
+    }
+
+    [Fact]
+    public void World_GetCurrentPopulation_PopulationId_CountsOnlyThatPopulation()
+    {
+        var faker = new Faker();
+        var world = faker.World(objects: [faker.WorldObject(itemName: "test_multipop_house"), faker.WorldObject(itemName: "test_singlepop_house")]);
+
+        world.GetCurrentPopulation("ghost").Should().Be(50);
+        world.GetCurrentPopulation("citizen").Should().Be(120);
+    }
+
+    [Fact]
     public void World_HasRemodelHeadquarters_WithHeadquarters_ReturnsTrue()
     {
         var faker = new Faker();

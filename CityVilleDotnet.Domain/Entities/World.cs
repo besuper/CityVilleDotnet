@@ -74,6 +74,11 @@ public partial class World
         return Population;
     }
 
+    public int GetCurrentPopulation(string populationId)
+    {
+        return Objects.SelectMany(x => x.GetPopulationYields()).Where(x => x.Population.Id == populationId).Sum(x => x.Yield);
+    }
+
     public int AddBonusPopulation(int amount)
     {
         var remaining = amount;
@@ -126,20 +131,12 @@ public partial class World
         var maxPopulation = 0;
         var populationCap = 0;
 
-        foreach (var item in Objects)
+        foreach (var (population, yield) in Objects.SelectMany(x => x.GetPopulationYields()))
         {
-            var gameItem = GameSettingsManager.Instance.GetItem(item.ItemName);
-
-            if (gameItem?.Population is null) continue;
-
-            var itemMin = gameItem.Population.Min ?? 0;
-            var itemMax = gameItem.Population.Max ?? 0;
-            var itemCap = gameItem.Population.Cap ?? 0;
-
-            populationCap += itemCap;
-            minPopulation += itemMin;
-            maxPopulation += itemMax;
-            currentPopulation += itemMin + Math.Clamp(item.GetBonusPopulation(), 0, Math.Max(0, itemMax - itemMin));
+            populationCap += population.Cap ?? 0;
+            minPopulation += population.Minimum;
+            maxPopulation += population.Maximum;
+            currentPopulation += yield;
         }
 
         PopulationCap = populationCap;

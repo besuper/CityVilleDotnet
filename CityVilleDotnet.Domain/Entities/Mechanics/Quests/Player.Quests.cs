@@ -266,7 +266,7 @@ public partial class Player
                 // TODO: Clean the old += of gainLevels incrementalExpansionCount and countLights => now use current - start
                 if (GetQuestStartKey(actionTask) is { } start)
                 {
-                    if (quest.GetExtraData(start.Key, start.SubKey) is { } startValue && GetQuestCurrentValue(actionTask) is { } currentValue)
+                    if (quest.GetExtraData(start.Key, start.SubKey) is { } startValue && GetQuestCurrentValue(task) is { } currentValue)
                     {
                         SetStateProgress(quest, index, task, (int)Math.Max(0, currentValue - startValue));
                     }
