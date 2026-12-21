@@ -25,6 +25,8 @@
 			Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });
 		}
 	</script>
+
+	<script type="text/javascript" src="~/js/client-errors.js" asp-append-version="true" data-url="@($"{Request.PathBase}/record_client_error")"></script>
 	
 	@if (Model.UseSwf2Es)
 	{
@@ -120,10 +122,12 @@
 
 	function ZStatsCount() {
 		console.log("ZStats", Array.prototype.slice.call(arguments));
+		recordFlashError(Array.prototype.slice.call(arguments));
 	}
 
 	function ZStatsCountSample() {
 		console.log("ZStats", Array.prototype.slice.call(arguments));
+		recordFlashError(Array.prototype.slice.call(arguments, 1));
 	}
 
 	const cvLoadSteps = [];
