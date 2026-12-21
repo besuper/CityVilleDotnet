@@ -364,6 +364,15 @@ namespace CityVilleDotnet.Api.Resources {
                 return ResourceManager.GetString("UsernameMinLength", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Username must be at most 16 characters.
+        /// </summary>
+        public static string UsernameMaxLength {
+            get {
+                return ResourceManager.GetString("UsernameMaxLength", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Username is required.

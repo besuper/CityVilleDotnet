@@ -102,6 +102,9 @@
     <data name="UsernameMinLength" xml:space="preserve">
         <value>El nombre de usuario debe tener al menos 4 caracteres</value>
     </data>
+    <data name="UsernameMaxLength" xml:space="preserve">
+        <value>El nombre de usuario debe tener como máximo 16 caracteres</value>
+    </data>
     <data name="UsernameRequired" xml:space="preserve">
         <value>Es necesario introducir el nombre de usuario</value>
     </data>

@@ -50,6 +50,9 @@
     <data name="UsernameMinLength" xml:space="preserve">
         <value>Username must be at least 4 characters</value>
     </data>
+    <data name="UsernameMaxLength" xml:space="preserve">
+        <value>Username must be at most 16 characters</value>
+    </data>
     <data name="UsernameInvalidChars" xml:space="preserve">
         <value>Username can only contain letters and numbers</value>
     </data>
