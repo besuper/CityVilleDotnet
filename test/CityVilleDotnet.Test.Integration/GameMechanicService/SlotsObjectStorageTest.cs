@@ -72,6 +72,52 @@ public class SlotsObjectStorageTest(DatabaseFixture fixture) : IntegrationTest(f
         house.StorageSlotIndex.Should().Be(0);
     }
 
+    private async Task<Player> SeedGovernmentCenter(string packName)
+    {
+        var govCenter = Faker.WorldObject(itemName: "test_govcenter_2", className: BuildingClassType.MunicipalCenter, x: 1, y: 1, worldFlatId: HoodId);
+        govCenter.SetMechanicPack(packName);
+        var municipal = Faker.WorldObject(itemName: "test_mun_upgradable", className: BuildingClassType.Municipal, x: 10, y: 10, worldFlatId: FirstHouseId);
+        var player = Faker.Player(world: Faker.World(objects: [govCenter, municipal]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        return player;
+    }
+
+    [Fact]
+    public async Task Slots_StorageFromMechanicPack_StoresThenRemovesObject()
+    {
+        var player = await SeedGovernmentCenter("test_govcenter_neighborhood");
+
+        var storeResponse = await Store(player, FirstHouseId);
+
+        storeResponse["errorType"].Should().Be(0);
+        var stored = (await LoadObjects()).Single(x => x.WorldFlatId == FirstHouseId);
+        stored.StoredInId.Should().Be(HoodId);
+        stored.StorageSlotIndex.Should().Be(0);
+
+        var removeResponse = await Remove(player, 0);
+
+        removeResponse["errorType"].Should().Be(0);
+        var placed = (await LoadObjects()).Single(x => x.WorldFlatId == FirstHouseId);
+        placed.StoredInId.Should().BeNull();
+        placed.X.Should().Be(20);
+        placed.Y.Should().Be(22);
+    }
+
+    [Fact]
+    public async Task Slots_StoreObject_MechanicPackWithoutStorage_ThrowsException()
+    {
+        var player = await SeedGovernmentCenter("test_govcenter_wonder");
+
+        var act = () => Store(player, FirstHouseId);
+
+        await act.Should().ThrowAsync<Exception>().WithMessage("No object storage on test_govcenter_2");
+        (await LoadObjects()).Single(x => x.WorldFlatId == FirstHouseId).StoredInId.Should().BeNull();
+    }
+
     [Fact]
     public async Task Slots_StoreObject_SecondCall_LoadsAlreadyStoredObjectsAndUsesNextSlot()
     {

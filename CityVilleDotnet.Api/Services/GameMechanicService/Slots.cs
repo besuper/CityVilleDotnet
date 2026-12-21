@@ -40,7 +40,7 @@ internal sealed class Slots(CityVilleDbContext context) : AmfService<SlotsReques
 
         var obj = world.GetBuildingByClientId(request.ObjectId);
 
-        var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
+        var gameItem = obj.GetGameItem() ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
         var slotsMechanic = gameItem.Mechanics?.GetMechanicByGameMode("all")?.GetMechanicItemByType("slots");
 

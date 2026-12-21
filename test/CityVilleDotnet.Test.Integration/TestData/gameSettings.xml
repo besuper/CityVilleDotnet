@@ -2077,6 +2077,10 @@
             <sizeX>8</sizeX>
             <sizeY>8</sizeY>
             <crewStorage>true</crewStorage>
+            <storageUnit name="municipalcenter">
+                <maxCapacity>3</maxCapacity>
+                <initialCapacity>2</initialCapacity>
+            </storageUnit>
             <gates>
                 <gate type="crew" name="storage" target="self">
                     <key name="required_crew" amount="12" cashCost="5"/>
@@ -2097,6 +2101,11 @@
                 <allOf>
                     <func _class="GlobalValidationUtil" _name="playerHasNotFlag" flag="test_govcenter_expired"/>
                     <func _class="MapResourceValidationUtil" _name="isNotItem" itemName="test_govcenter_2"/>
+                </allOf>
+            </validate>
+            <validate name="storage">
+                <allOf>
+                    <func _class="ItemValidationUtil" _name="isType" type="municipal"/>
                 </allOf>
             </validate>
             <validate name="wonderValidation">
@@ -2452,6 +2461,9 @@
                 <gameEventMechanics gameMode="GMPlay">
                     <mechanic type="harvestLoop" className="TimerCouponMechanic"/>
                 </gameEventMechanics>
+                <gameEventMechanics gameMode="manualWonderStart">
+                    <mechanic type="toaster" className="ToasterMechanic" toaster="starttimer"/>
+                </gameEventMechanics>
             </mechanics>
         </mechanicPack>
         <mechanicPack name="test_govcenter_upgrade">
@@ -2472,6 +2484,9 @@
             <mechanics>
                 <gameEventMechanics gameMode="GMPlay">
                     <mechanic type="harvestState" className="MunicipalCenterHarvestMechanic" dataSourceType="slots"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMMechanicStore">
+                    <mechanic type="slots" className="MunicipalCenterStorageMechanic" priority="1"/>
                 </gameEventMechanics>
             </mechanics>
         </mechanicPack>

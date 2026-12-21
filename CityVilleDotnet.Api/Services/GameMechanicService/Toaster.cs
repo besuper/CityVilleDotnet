@@ -1,6 +1,5 @@
 using CityVilleDotnet.Api.Common.Amf;
 using CityVilleDotnet.Api.Features.Gateway.Endpoint;
-using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
 using FluorineFx;
@@ -23,7 +22,7 @@ public class Toaster(CityVilleDbContext context) : AmfService<ToasterRequest>
 
         var owner = player.GetWorld().GetBuildingByClientId(request.ObjectId);
 
-        var gameItem = GameSettingsManager.Instance.GetItem(owner.ItemName) ?? throw new Exception($"Can't find game item for {owner.ItemName}");
+        var gameItem = owner.GetGameItem() ?? throw new Exception($"Can't find game item for {owner.ItemName}");
 
         if (gameItem.Mechanics?.GetMechanicByGameMode(request.GameMode)?.GetMechanicItemByType("toaster") is null)
             throw new Exception($"No toaster mechanic found for {owner.ItemName} in game mode {request.GameMode}");
