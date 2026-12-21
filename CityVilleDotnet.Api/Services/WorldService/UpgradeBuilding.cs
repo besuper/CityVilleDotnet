@@ -75,15 +75,6 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
         var upgradeGateName = gameItem.GetGameEventMechanic("upgrade")?.GateName ?? (obj.ClassName == BuildingClassType.Municipal ? "pre_upgrade" : null);
 
         var keysItem = obj.ClassName == BuildingClassType.CustomResidence ? obj.GetLastFloorItem() : gameItem;
-        
-        var gateKeyCount = upgradeGateName is null ? 0 : keysItem.GetInventoryGateKeys(upgradeGateName).Count;
-        var isCouponGate = gameItem.GetGates().Any(x => x.Name == upgradeGateName && x.Type == "coupon");
-
-        // No inventory gate, just remove the cash
-        if (gateKeyCount == 0 && !isCouponGate && gameItem.Upgrade.CashCost is not null && preyGroup is null)
-        {
-            player.RemoveCash(Convert.ToInt32(gameItem.Upgrade.CashCost));
-        }
 
         // If the item has an inventory gate, we remove the items
         if (upgradeGateName is not null)

@@ -321,6 +321,57 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
         crewMembers.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1000)]
+    public async Task UpgradeBuilding_CrewGateComplete_UpgradesWithoutCash(int cash)
+    {
+        var municipal = Faker.WorldObject(itemName: "test_crew_mun_upgradable", className: BuildingClassType.Municipal, x: 10, y: 10);
+        municipal.AddCrewMember(null);
+        municipal.AddCrewMember(null);
+        municipal.AddCrewMember(null);
+        var player = Faker.Player(world: Faker.World(objects: [municipal]));
+        player.SetCash(cash);
+        player.AddItem("crew_bonus", 2);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(municipal.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(municipal.WorldFlatId)!.ItemName.Should().Be("test_mun_cash_upgradable_2");
+        storedPlayer.CountInventoryItem("crew_bonus").Should().Be(2);
+        storedPlayer.Cash.Should().Be(cash);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1000)]
+    public async Task UpgradeBuilding_NoUpgradeGate_UpgradesWithoutCash(int cash)
+    {
+        var municipal = Faker.WorldObject(itemName: "test_mun_cash_upgradable", className: BuildingClassType.Municipal, x: 10, y: 10);
+        var player = Faker.Player(world: Faker.World(objects: [municipal]));
+        player.SetCash(cash);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(municipal.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+
+        storedPlayer.GetWorld().GetBuildingById(municipal.WorldFlatId)!.ItemName.Should().Be("test_mun_cash_upgradable_2");
+        storedPlayer.Cash.Should().Be(cash);
+    }
+
     private async Task<Player> SeedPackBuilding(WorldObject building, int level, params (string Name, int Amount)[] materials)
     {
         var player = Faker.Player(world: Faker.World(objects: [building]));

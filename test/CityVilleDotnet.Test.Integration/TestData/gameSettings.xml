@@ -532,7 +532,7 @@
                     <key name="required_crew" amount="3" cashCost="3"/>
                 </gate>
             </gates>
-            <upgrade item="test_mun_cash_upgradable_2">
+            <upgrade item="test_mun_cash_upgradable_2" cashcost="50">
                 <requirements>
                 </requirements>
             </upgrade>
