@@ -12,6 +12,7 @@ public class CompleteTutorial(CityVilleDbContext context) : AmfService
     public override async Task<ASObject> HandlePacket(object[] @params, Guid playerId, CancellationToken cancellationToken)
     {
         var player = await context.Set<Player>()
+            .AsSplitQuery()
             .Include(x => x.Quests)
             .Include(x => x.Flags)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);

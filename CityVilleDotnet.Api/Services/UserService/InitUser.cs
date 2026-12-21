@@ -174,7 +174,15 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
 
         if (!user.IsNew)
         {
-            quests["QuestComponent"] = AmfConverter.Convert(user.ToQuestComponent());
+            var questComponent = user.ToQuestComponent();
+
+            // avoid grantItemOnInit crash (#1009)
+            foreach (var quest in questComponent)
+            {
+                quest.IsNew = false;
+            }
+
+            quests["QuestComponent"] = AmfConverter.Convert(questComponent);
         }
 
         if (userObj is null) throw new DomainException(GameErrorType.ForceReload, "Error while initializing user");
