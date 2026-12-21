@@ -75,6 +75,7 @@ public static class UserDtoMapper
                     CollectionTradeIns = model.Collections.Where(x => x.TradeIns > 0).ToDictionary(x => x.Name, x => x.TradeIns),
                     Energy = model.Energy,
                     EnergyMax = model.EnergyMax,
+                    OnePlusEnergy = model.OnePlusEnergy,
                     LastEnergyCheck = model.GetLastCheckEnergyTimestamp(),
                     RegenerableResources = new() { ["gas"] = gas },
                     RegenerableLastUpdates = new() { ["gas"] = gasLastCheck },

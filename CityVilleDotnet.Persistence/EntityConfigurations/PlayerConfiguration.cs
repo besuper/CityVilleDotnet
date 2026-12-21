@@ -22,6 +22,7 @@ public class PlayerConfiguration : IEntityTypeConfiguration<Player>
         builder.Property(x => x.Xp);
         builder.Property(x => x.Energy);
         builder.Property(x => x.EnergyMax);
+        builder.Property(x => x.OnePlusEnergy);
         builder.Property(x => x.ExpansionsPurchased);
         builder.Property(x => x.FranchiseUnlocksPurchased);
         builder.Property(x => x.RollCounter);

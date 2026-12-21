@@ -421,6 +421,19 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_deco_max_energy" type="decoration" buyable="true">
+            <sizeX>2</sizeX>
+            <sizeY>2</sizeY>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="OnBuildComplete">
+                    <mechanic type="increaseMaxEnergy" className="IncreaseMaxEnergyMechanic" priority="1" blockOthers="true"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="sellObject">
+                    <mechanic type="increaseMaxEnergy" className="IncreaseMaxEnergyMechanic" priority="2" blockOthers="true"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
         <item name="test_tutorial_social_business" type="business" buyable="false">
             <sizeX>3</sizeX>
             <sizeY>3</sizeY>

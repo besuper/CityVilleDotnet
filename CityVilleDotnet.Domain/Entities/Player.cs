@@ -34,6 +34,7 @@ public partial class Player
     public int SocialXp { get; private set; }
     public int Energy { get; private set; }
     public int EnergyMax { get; private set; }
+    public bool OnePlusEnergy { get; private set; }
     public long TimeBeforeNextEnergy { get; private set; }
     public List<SeenFlag> SeenFlags { get; set; } = new();
     public List<PlayerTimestamp> Timestamps { get; private set; } = [];
@@ -396,6 +397,17 @@ public partial class Player
                 timestamp.UpdateTime(time);
             }
         }
+    }
+
+    public void SetOnePlusEnergy(bool active)
+    {
+        if (OnePlusEnergy == active)
+        {
+            return;
+        }
+
+        OnePlusEnergy = active;
+        EnergyMax += active ? 1 : -1;
     }
 
     public int GetEnergyMax()

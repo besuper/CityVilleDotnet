@@ -57,6 +57,7 @@ public class PlayerDto
     [JsonPropertyName("energy")] public int Energy { get; set; } = 12;
 
     [JsonPropertyName("energyMax")] public int EnergyMax { get; set; } = 12;
+    [JsonPropertyName("onePlusEnergy")] public bool OnePlusEnergy { get; set; }
     [JsonPropertyName("lastEnergyCheck")] public int LastEnergyCheck { get; set; } = 0;
     [JsonPropertyName("regenerableResources")] public Dictionary<string, int> RegenerableResources { get; set; } = [];
     [JsonPropertyName("regenerableLastUpdates")] public Dictionary<string, long> RegenerableLastUpdates { get; set; } = [];

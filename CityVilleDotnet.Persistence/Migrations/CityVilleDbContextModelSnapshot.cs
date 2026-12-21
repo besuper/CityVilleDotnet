@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219183049_AddWorldObjectSignMessage";
+    public override string LastMigrationId => "20261221211009_AddOnePlusEnergy";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -920,6 +920,9 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit");
 
                 b.Property<bool>("NightModeAvailable")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("OnePlusEnergy")
                     .HasColumnType("bit");
 
                 b.Property<int>("PopulationObservedOnLastExpansion")
