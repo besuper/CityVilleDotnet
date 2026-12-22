@@ -80,6 +80,7 @@ public class GameItem
     [XmlElement("cost")] public ItemCost? CostSetting { get; set; }
     [XmlIgnore] public int? Cost => CostSetting?.Value;
     [XmlElement("trackCountInFeatureData")] public bool TrackCountInFeatureData { get; set; }
+    [XmlElement("isDummyObject")] public bool IsDummyObject { get; set; }
     [XmlElement("endDate")] public string? EndDate { get; set; }
     [XmlElement("unlock")] public string? Unlock { get; set; }
 

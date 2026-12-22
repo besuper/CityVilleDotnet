@@ -909,7 +909,7 @@ public partial class WorldObject
             State = WorldObjectState.Grown;
         }
 
-        if (ClassName == BuildingClassType.Business)
+        if (ClassName == BuildingClassType.Business && !item.IsDummyObject)
         {
             State = WorldObjectState.ClosedHarvestable;
 
