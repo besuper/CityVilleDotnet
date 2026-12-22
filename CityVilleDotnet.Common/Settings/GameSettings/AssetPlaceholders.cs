@@ -19,7 +19,9 @@ public static class AssetPlaceholders
         [(4, 6)] = "/assets/construction/buildup4x6_2_SE.png",
         [(6, 4)] = "/assets/construction/buildup4x6_2_SW.png",
         [(4, 8)] = "/assets/construction/buildup4x8_2_SE.png",
-        [(8, 4)] = "/assets/construction/buildup4x8_2_SW.png"
+        [(8, 4)] = "/assets/construction/buildup4x8_2_SW.png",
+        [(2, 8)] = "/assets/construction/buildup4x6_2_SE.png",
+        [(8, 2)] = "/assets/construction/buildup4x6_2_SW.png"
     };
 
     private static readonly Dictionary<(int X, int Y), string> Bases = new()

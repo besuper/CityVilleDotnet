@@ -146,7 +146,7 @@ public class GameSettingsManager
             {
                 if (item?.SizeX is null || item.SizeY is null) continue;
 
-                foreach (var image in item.Images.Where(x => x.Name == "static"))
+                foreach (var image in item.Images.Where(x => x.Name == "static" || x.Name?.StartsWith("stage_") == true))
                 {
                     foreach (var (url, placeholder) in AssetPlaceholders.FromStaticImage(image, item.SizeX.Value, item.SizeY.Value))
                     {
