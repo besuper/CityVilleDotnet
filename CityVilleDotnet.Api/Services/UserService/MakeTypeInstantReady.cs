@@ -21,6 +21,8 @@ public class MakeTypeInstantReady(CityVilleDbContext context, ILogger<MakeTypeIn
         { "business", BuildingClassType.Business },
         { "airplane", BuildingClassType.Airplane },
         { "helicopter", BuildingClassType.Heliport },
+        { "santasleigh", BuildingClassType.SantaSleigh },
+        { "shuttle", BuildingClassType.LaunchPad },
     };
 
     public override async Task<ASObject> HandlePacket(MakeTypeInstantReadyRequest request, Guid playerId, CancellationToken cancellationToken)

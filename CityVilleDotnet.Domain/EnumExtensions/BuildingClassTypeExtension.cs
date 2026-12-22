@@ -85,6 +85,7 @@ public static class BuildingClassTypeExtension
         [BuildingClassType.DockHouse] = BuildingClassType.BasePier,
         [BuildingClassType.SuperNeighborhood] = BuildingClassType.Neighborhood,
         [BuildingClassType.LaunchPad] = BuildingClassType.Airplane,
+        [BuildingClassType.SantaSleigh] = BuildingClassType.LaunchPad,
         [BuildingClassType.FarmersMarketConstructionSite] = BuildingClassType.ConstructionSite
     };
 

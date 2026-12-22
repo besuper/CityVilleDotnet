@@ -162,6 +162,7 @@ public class GameItem
     [XmlElement("helicopterType")] public string? HelicopterType { get; set; }
     [XmlElement("helicopterBldgCount")] public int? HelicopterBuildingCount { get; set; }
     [XmlElement("inventoryItemCost")] public InventoryItemCostItem? InventoryItemCost { get; set; }
+    [XmlElement("instantReadyCost")] public int InstantReadyCost { get; set; }
 
     public double GetAnyDataDouble(string key, double defaultValue)
     {

@@ -485,7 +485,8 @@ public partial class WorldObject
         BuildingClassType.Headquarter => WorldObjectState.Base,
         BuildingClassType.Plot or BuildingClassType.Factory or BuildingClassType.Ship or BuildingClassType.FerryShip
             or BuildingClassType.HarvestableShip or BuildingClassType.Airplane or BuildingClassType.Aircraftcarrier
-            or BuildingClassType.Heliport or BuildingClassType.Amphitheater or BuildingClassType.LaunchPad => WorldObjectState.Plowed,
+            or BuildingClassType.Heliport or BuildingClassType.Amphitheater or BuildingClassType.LaunchPad
+            or BuildingClassType.SantaSleigh => WorldObjectState.Plowed,
         BuildingClassType.Residence or BuildingClassType.Municipal or BuildingClassType.Landmark or BuildingClassType.Skyscraper
             or BuildingClassType.University or BuildingClassType.ZooEnclosure or BuildingClassType.Corporation
             or BuildingClassType.CustomResidence or BuildingClassType.XPromoBuilding => WorldObjectState.Planted,
@@ -1270,6 +1271,7 @@ public partial class WorldObject
             BuildingClassType.Corporation => CorporationCostToMakeReady(),
             BuildingClassType.Airplane => AirplaneCostToMakeReady(airplaneGrowTimeDiscount),
             BuildingClassType.LaunchPad => 3,
+            BuildingClassType.SantaSleigh => GameSettingsManager.Instance.GetItem(ItemName)?.InstantReadyCost ?? 0,
             BuildingClassType.Heliport => HeliportCostToMakeReady(),
             _ => throw new NotImplementedException()
         };
