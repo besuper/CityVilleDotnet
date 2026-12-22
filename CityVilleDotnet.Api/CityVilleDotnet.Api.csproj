@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AspNet.Security.OAuth.Discord" Version="11.0.0" />
+		<PackageReference Include="AspNet.Security.OAuth.Discord" Version="11.0.1" />
 		<PackageReference Include="FastEndpoints" Version="9.0.0" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
 		<PackageReference Include="Humanizer.Core" Version="3.0.10" />
