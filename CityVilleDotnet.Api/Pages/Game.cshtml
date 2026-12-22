@@ -225,6 +225,24 @@
 		console.log("completeSendRequest called:", b)
 	}
 
+	function getFacebookId(uid, snid, callback) {
+		setTimeout(function () {
+			callback({ [uid]: uid });
+		}, 0);
+	}
+
+	FB = {
+		"ui": function (options, callback) {
+			if (options.method === "friends.add") {
+				window.open("/Friends/List", "_blank");
+			}
+
+			setTimeout(function () {
+				callback(null);
+			}, 0);
+		}
+	};
+
 	ZYFrameManager = {
 		"reloadApp": function () {
 			console.log("Reload App");
