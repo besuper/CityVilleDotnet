@@ -125,7 +125,7 @@ public class FallbackAssetMiddleware(
     {
         context.Response.StatusCode = 200;
         context.Response.ContentType = contentType;
-        context.Response.Headers.CacheControl = "private, max-age=2592000"; // 1 month
-        context.Response.Headers.Expires = DateTime.UtcNow.AddMonths(1).ToString("R");
+        context.Response.Headers.CacheControl = "private, max-age=3600";
+        context.Response.Headers.Expires = DateTime.UtcNow.AddHours(1).ToString("R");
     }
 }

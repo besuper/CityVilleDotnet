@@ -196,6 +196,7 @@ app.Use(async (ctx, next) =>
     if (ctx.Request.Path.StartsWithSegments("/assets") && !(await ctx.AuthenticateAsync()).Succeeded)
     {
         ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+        ctx.Response.Headers.CacheControl = "no-store";
         return;
     }
 
@@ -209,6 +210,10 @@ app.UseStaticFiles(new StaticFileOptions
         if (ctx.Context.Request.Path.StartsWithSegments("/assets"))
         {
             ctx.Context.Response.Headers.CacheControl = "private, max-age=2592000";
+        }
+        else if (ctx.File.Name.EndsWith(".xml") || ctx.File.Name.EndsWith(".amf.z"))
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache";
         }
     }
 });
