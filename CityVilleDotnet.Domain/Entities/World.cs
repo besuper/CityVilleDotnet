@@ -519,6 +519,11 @@ public partial class World
     {
         var newName = name.Trim();
 
+        if (newName.Length > 32)
+        {
+            newName = newName[..32].TrimEnd();
+        }
+
         WorldName = newName;
 
         return newName;

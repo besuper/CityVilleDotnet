@@ -35,6 +35,6 @@ public class SetCityNameValidator : AbstractValidator<SetCityNameRequest>
 {
     public SetCityNameValidator()
     {
-        RuleFor(x => x.CityName).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.CityName).NotEmpty().MaximumLength(64);
     }
 }
