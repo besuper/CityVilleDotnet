@@ -45,7 +45,10 @@ public sealed class Loot(CityVilleDbContext context) : AmfService<LootRequest>
 
         return new CityVilleResponse().Data(new ASObject
         {
-            ["loot"] = animalName
+            ["data"] = new ASObject
+            {
+                ["loot"] = animalName
+            }
         });
     }
 }

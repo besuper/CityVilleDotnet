@@ -35,7 +35,7 @@ public class LootTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         // GetZooDonationNpcPrice falls back to 20 for a non-standard enclosure
         player.Cash.Should().Be(80);
 
-        var data = response["data"] as ASObject;
+        var data = (response["data"] as ASObject)?["data"] as ASObject;
         data.Should().NotBeNull();
 
         var loot = data["loot"] as string;
