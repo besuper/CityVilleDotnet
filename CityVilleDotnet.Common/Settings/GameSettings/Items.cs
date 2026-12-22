@@ -1115,6 +1115,7 @@ public class MechanicItem
     [XmlAttribute("validate")] public string? Validate { get; set; }
     [XmlAttribute("duration")] public double Duration { get; set; }
     [XmlAttribute("upgradeActionMechanic")] public bool UpgradeActionMechanic { get; set; }
+    [XmlAttribute("rollOwner")] public bool RollOwner { get; set; }
     [XmlAttribute("trackCustomerSources")] public bool TrackCustomerSources { get; set; }
     [XmlAttribute("mysteryBusinessReq")] public int MysteryBusinessReq { get; set; }
     [XmlAttribute("countSelf")] public bool CountSelf { get; set; }

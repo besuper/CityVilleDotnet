@@ -57,6 +57,11 @@ public class GreenHouseHarvest(CityVilleDbContext context, IConfiguration config
         {
             player.CollectDoobersRewards(plotObj.ContractName, coinMultiplier: 1);
         }
+
+        if (gameItem.GetGameEventMechanic("greenHouseHarvest")?.RollOwner == true)
+        {
+            player.CollectDoobersRewards(gameItem.Name);
+        }
         
         player.RollPreySpawns(world, gameItem, experiments);
 
