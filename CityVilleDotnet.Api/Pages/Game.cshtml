@@ -9,45 +9,26 @@
 @model CityVilleDotnet.Api.Pages.GameModel
 
 @section Header {
-	<script type="text/javascript" src="jquery.min.js"></script>
-	<script type="text/javascript" src="flash_integration.min.js"></script>
-	
-	<script>
-		const cvNativeFlash = !!(navigator.plugins && navigator.plugins["Shockwave Flash"]);
-		const cvFlashPlayer = cvNativeFlash ? "native" : "@(Model.UseSwf2Es ? "swf2es" : "ruffle")";
-		
-		document.cookie = "nativeFlash=" + (cvNativeFlash ? "1" : "0") + "; path=/; max-age=31536000; SameSite=Lax";
+	<script src="~/jquery.min.js" asp-append-version="true"></script>
+	<script src="~/flash_integration.min.js" asp-append-version="true"></script>
 
-		const cvTouch = matchMedia("(pointer: coarse)").matches;
-		const cvIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-		
-		if (cvTouch) {
-			Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });
-		}
-	</script>
+	<script type="application/json" id="cvGameConfig">@Html.Raw(Model.BuildClientConfig())</script>
+	<script src="~/js/game.js" asp-append-version="true"></script>
+	<script src="~/js/client-errors.js" asp-append-version="true" data-url="@($"{Request.PathBase}/record_client_error")"></script>
 
-	<script type="text/javascript" src="~/js/client-errors.js" asp-append-version="true" data-url="@($"{Request.PathBase}/record_client_error")"></script>
-	
 	@if (Model.UseSwf2Es)
 	{
-		<script type="module">
-			if (!(navigator.plugins && navigator.plugins["Shockwave Flash"])) {
-				const { configure, replaceFlash } = await import("https://unpkg.com/swf2es@0.1");
-				configure({ cache: true });
-				replaceFlash();
-			}
-		</script>
+		<script type="module" src="~/js/swf2es-loader.js" asp-append-version="true"></script>
 	}
 	else
 	{
-		<script type="text/javascript" src="ruffle/ruffle.js?v=8"></script>
+		<script src="~/ruffle/ruffle.js" asp-append-version="true"></script>
 	}
 
-	<link type="text/css" rel="stylesheet" href="~/css/game.css"/>
+	<link rel="stylesheet" href="~/css/game.css" asp-append-version="true"/>
 }
 
-<button id="cvMenuToggle" class="cv-overlay-btn" type="button" aria-label="@Localizer["ToggleMenu"]"
-        onclick="document.body.classList.toggle('cv-menu-open'); this.firstElementChild.classList.toggle('bi-x-lg'); this.firstElementChild.classList.toggle('bi-list');">
+<button id="cvMenuToggle" class="cv-overlay-btn" type="button" aria-label="@Localizer["ToggleMenu"]">
 	<i class="bi bi-list"></i>
 </button>
 
@@ -70,8 +51,7 @@
 @section Navbar {
 	<div class="d-flex align-items-center me-lg-3 my-2" title="@Localizer["GameLanguage"]">
 		<label class="mb-0 me-2 text-secondary" for="gameLocale"><i class="bi bi-globe2"></i></label>
-		<select id="gameLocale" class="form-select form-select-sm w-auto" aria-label="@Localizer["GameLanguage"]"
-		        onchange="document.cookie = 'gameLocale=' + this.value + '; path=/; max-age=31536000; SameSite=Lax'; window.location.reload();">
+		<select id="gameLocale" class="form-select form-select-sm w-auto" aria-label="@Localizer["GameLanguage"]">
 			@foreach (var gameLocale in LocaleUtils.GameLocales)
 			{
 				var culture = CultureInfo.GetCultureInfo(gameLocale.Replace('_', '-'));
@@ -83,240 +63,8 @@
 
 @if (Model.EnableCheat)
 {
-	<button id="cvCheatToggle" class="cv-overlay-btn" type="button" aria-label="@Localizer["CheatMenu"]"
-	        onclick="document.body.classList.toggle('cv-cheat-open'); this.firstElementChild.classList.toggle('bi-chevron-up'); this.firstElementChild.classList.toggle('bi-chevron-down');">
+	<button id="cvCheatToggle" class="cv-overlay-btn" type="button" aria-label="@Localizer["CheatMenu"]">
 		<i class="bi bi-chevron-up"></i>
 	</button>
 	await Html.RenderPartialAsync("_CheatMenu");
 }
-
-<script>
-	function getUserInfo() {
-		console.log("getUserInfo called");
-
-		return {
-			"zid": @(Model.Uid),
-			"uid": "@(Model.Uid)",
-			"first_name": "@Model.UserName",
-			"name": "@Model.UserName",
-			"sex": "M",
-			"pic_square": "@($"{Request.Scheme}://{Request.Host}{Request.PathBase}{Model.PictureUrl}")",
-			"level": @(Model.Level)
-		};
-	}
-
-	function getFriendData() {
-		console.log("getFriendData called");
-
-		return @Html.Raw(Model.FriendList);
-	}
-
-	function getAppFriendIds() {
-		console.log("getAppFriendIds called");
-		return [];
-	}
-
-	function onGameLoaded(seen, popp, canvas) {
-		console.log("Game is loaded " + seen + ", " + popp + ", " + canvas);
-	}
-
-	function ZStatsCount() {
-		console.log("ZStats", Array.prototype.slice.call(arguments));
-		recordFlashError(Array.prototype.slice.call(arguments));
-	}
-
-	function ZStatsCountSample() {
-		console.log("ZStats", Array.prototype.slice.call(arguments));
-		recordFlashError(Array.prototype.slice.call(arguments, 1));
-	}
-
-	const cvLoadSteps = [];
-	let cvLoadStatsSent = false;
-
-	function recordLoadStats(step) {
-		console.log("Load step completed: " + step);
-		
-		cvLoadSteps.push({ name: String(step).replace(/\W/g, "_").slice(0, 64), ms: Math.round(performance.now()) });
-	}
-
-	function sendLoadStats(completed) {
-		if (cvLoadStatsSent) {
-			return;
-		}
-
-		cvLoadStatsSent = true;
-		cvLoadSteps.push({ name: completed ? "ready" : "left", ms: Math.round(performance.now()) });
-		
-		const body = JSON.stringify({ flashPlayer: cvFlashPlayer, completed: completed, steps: cvLoadSteps.slice(0, 200) });
-		
-		navigator.sendBeacon("@($"{Request.PathBase}/record_load_stats")", new Blob([body], { type: "application/json" }));
-	}
-
-	addEventListener("pagehide", function () {
-		sendLoadStats(false);
-	});
-
-	function notifyJSClientIsReady() {
-		console.log("notifyJSClientIsReady called");
-
-		setTimeout(function () {
-			getFlashApp().permissionDialogClosed("publish_stream", true);
-			getFlashApp().permissionDialogClosed("publish_actions", true);
-		}, 0);
-
-		sendLoadStats(true);
-	}
-
-	function showStreamPermissions(permission) {
-		setTimeout(function () {
-			getFlashApp().permissionDialogClosed(permission, true);
-		}, 0);
-	}
-
-	function getAssetOverrides() {
-		console.log("getAssetOverrides called");
-		return {};
-	}
-
-	function getRuntimeVars() {
-		return @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RuntimeVars));
-	}
-
-	function getExperiments() {
-		return @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Experiments));
-	}
-
-	function getLocaleOverrides() {
-		return null;
-	}
-
-	function getFlashApp() {
-		return document.getElementById('flashapp');
-	}
-
-	function sendRequest(handler, ids, data) {
-		const xhr = new XMLHttpRequest();
-		
-		const fail = function () {
-			console.warn("sendRequest failed: HTTP " + xhr.status);
-			getFlashApp().onRequestSent("error", "", data, []);
-		};
-
-		xhr.open("POST", "/social/send-request");
-		xhr.setRequestHeader("Content-Type", "application/json");
-		
-		xhr.onerror = fail;
-		xhr.onload = function () {
-			if (xhr.status !== 200) {
-				fail();
-				return;
-			}
-
-			const result = JSON.parse(xhr.responseText);
-			getFlashApp().onRequestSent(result.error, result.type, data, result.ids);
-		};
-		
-		xhr.send(JSON.stringify({ handler: handler, ids: (ids || []).map(String), data: data }));
-
-		return true;
-	}
-
-	function completeSendRequest(b) {
-		console.log("completeSendRequest called:", b)
-	}
-
-	function getFacebookId(uid, snid, callback) {
-		setTimeout(function () {
-			callback({ [uid]: uid });
-		}, 0);
-	}
-
-	FB = {
-		"ui": function (options, callback) {
-			if (options.method === "friends.add") {
-				window.open("/Friends/List", "_blank");
-			}
-
-			setTimeout(function () {
-				callback(null);
-			}, 0);
-		}
-	};
-
-	ZYFrameManager = {
-		"reloadApp": function () {
-			console.log("Reload App");
-			window.location.reload();
-		},
-		"navigateTo": function (url, silentLoad) {
-			console.log("Navigate To " + url + " - " + silentLoad);
-
-			if (/^gifts\.php/i.test(url)) {
-				const queryIndex = url.indexOf("?");
-				window.open("/Social/Gifts" + (queryIndex >= 0 ? url.substring(queryIndex) : ""), "_blank");
-			}
-
-			if (/^invite\.php/i.test(url)) {
-				window.location.href = "/Friends/List";
-			}
-
-			if (/^crew\.php/i.test(url)) {
-				const objectId = /[?&]mId=(\d+)/.exec(url);
-				const gateName = /[?&]gname=([^&]*)/.exec(url);
-
-				if (objectId) {
-					const xhr = new XMLHttpRequest();
-					xhr.open("POST", "/social/crew-request");
-					xhr.setRequestHeader("Content-Type", "application/json");
-					xhr.send(JSON.stringify({ objectId: parseInt(objectId[1], 10), gateName: gateName ? decodeURIComponent(gateName[1]) : null }));
-				}
-			}
-
-			if (/^hotel\.php\?action=requestVIP/i.test(url)) {
-				const hotelId = /[?&]hid=(\d+)/.exec(url);
-				const ownerId = /[?&]uid=(\d+)/.exec(url);
-
-				if (hotelId && ownerId) {
-					const xhr = new XMLHttpRequest();
-					xhr.open("POST", "/social/hotel-vip-request");
-					xhr.setRequestHeader("Content-Type", "application/json");
-					xhr.send(JSON.stringify({ hotelId: parseInt(hotelId[1], 10), ownerId: parseInt(ownerId[1], 10) }));
-				}
-			}
-		},
-		"openTab": function (a, b, c) {
-			console.log("Open Tab" + a + " - " + b + " - " + c);
-		},
-		"switchToTab": function (a) {
-			console.log("Switch To Tab" + a);
-		}
-	}
-
-	// Resize the game for mobile clients
-	if (cvTouch) {
-		const fitGame = function () {
-			const scale = Math.min(1, innerWidth / 960, innerHeight / 756);
-			const container = document.getElementById("flashOuterContainer");
-			container.style.width = (innerWidth / scale) + "px";
-			container.style.height = (innerHeight / scale) + "px";
-			container.style.transform = "scale(" + scale + ")";
-		};
-		addEventListener("resize", fitGame);
-		fitGame();
-	}
-
-	window.RufflePlayer = window.RufflePlayer || {};
-	window.RufflePlayer.config = {
-		allowScriptAccess: true,
-		autoplay: "on",
-		unmuteOverlay: "hidden",
-		logLevel: "warn",
-		polyfills: true,
-		allowFullscreen: true,
-		wmode: "window",
-		deviceFontRenderer: "canvas",
-		maxExecutionDuration: 360,
-		quality: cvTouch ? "low" : "high",
-		preferredRenderer: cvIos ? "wgpu-webgl" : null
-	};
-</script>

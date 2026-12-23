@@ -20,7 +20,7 @@
 					<input type="radio" name="gift" value="@gift.Name" class="mb-2" checked="@(gift.Name == Model.SelectedGift)"/>
 					@if (gift.IconUrl is not null)
 					{
-						<img src="@gift.IconUrl" alt="" loading="lazy" class="mx-auto" style="width: 64px; height: 64px; object-fit: contain"/>
+						<img src="@gift.IconUrl" alt="" loading="lazy" class="mx-auto cv-size-64 object-fit-contain"/>
 					}
 					<span class="small text-dark mt-1">@gift.DisplayName</span>
 				</label>
@@ -32,7 +32,7 @@
 		<i class="bi bi-tools me-2 text-primary"></i>@Localizer["GiftsMaterials"]
 	</h6>
 	<input type="search" id="materialSearch" class="form-control mb-3" placeholder="@Localizer["GiftsSearchMaterial"]"/>
-	<div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 mb-4 overflow-auto" style="max-height: 320px">
+	<div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 mb-4 overflow-auto cv-materials">
 		@foreach (var material in Model.Materials)
 		{
 			<div class="col mb-3 cv-material" data-name="@material.DisplayName.ToLowerInvariant()">
@@ -40,7 +40,7 @@
 					<input type="radio" name="gift" value="@material.Name" class="mb-2" checked="@(material.Name == Model.SelectedGift)"/>
 					@if (material.IconUrl is not null)
 					{
-						<img src="@material.IconUrl" alt="" loading="lazy" class="mx-auto" style="width: 48px; height: 48px; object-fit: contain"/>
+						<img src="@material.IconUrl" alt="" loading="lazy" class="mx-auto cv-size-48 object-fit-contain"/>
 					}
 					<span class="small text-dark mt-1">@material.DisplayName</span>
 				</label>
@@ -60,7 +60,7 @@
 				<div class="col mb-3">
 					<label class="card border-0 shadow-sm h-100 p-2 mb-0 d-flex flex-row align-items-center">
 						<input type="checkbox" name="recipients" value="@recipient.Snuid" class="me-2" disabled="@recipient.AlreadyGifted" checked="@(recipient.Snuid == Model.SelectedRecipient && !recipient.AlreadyGifted)"/>
-						<img src="@recipient.Picture" alt="" class="rounded-circle border me-2 flex-shrink-0" style="width: 40px; height: 40px; object-fit: cover"/>
+						<img src="@recipient.Picture" alt="" class="rounded-circle border me-2 flex-shrink-0 cv-size-40 object-fit-cover"/>
 						<span class="small">
 							<span class="fw-bold text-dark d-block">@recipient.Name</span>
 							@if (recipient.AlreadyGifted)
@@ -86,14 +86,6 @@
 	}
 </form>
 
-<script>
-	document.getElementById('materialSearch').addEventListener('input', function () {
-		const query = this.value.trim().toLowerCase();
-		const materials = document.querySelectorAll('.cv-material');
-
-		for (let i = 0; i < materials.length; i++) {
-			const hidden = query !== '' && materials[i].getAttribute('data-name').indexOf(query) === -1;
-			materials[i].style.display = hidden ? 'none' : '';
-		}
-	});
-</script>
+@section Scripts {
+	<script src="~/js/gifts.js" asp-append-version="true"></script>
+}

@@ -3,7 +3,7 @@
 @model CityVilleDotnet.Api.Pages.Account.LoginModel
 
 <div class="d-flex align-items-center justify-content-center min-vh-100 bg-light px-3">
-    <div class="card shadow-sm" style="max-width: 400px; width: 100%;">
+    <div class="card shadow-sm w-100 cv-auth-card">
         <div class="card-header text-center">
             <h2 class="mb-0">@Localizer["Login_"]</h2>
         </div>
@@ -17,7 +17,7 @@
             @if (Model.DiscordEnabled)
             {
                 <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="mb-3">
-                    <button type="submit" class="w-100 btn btn-lg text-white" style="background-color: #5865F2;">
+                    <button type="submit" class="w-100 btn btn-lg text-white cv-btn-discord">
                         <i class="bi bi-discord me-2"></i>@Localizer["ContinueWithDiscord"]
                     </button>
                 </form>

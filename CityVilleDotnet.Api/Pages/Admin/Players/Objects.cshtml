@@ -16,7 +16,7 @@
 	<div class="card-body">
 		<form method="get" class="row gx-2">
 			<div class="col-12 col-md-3 mb-2">
-				<select class="form-select" name="SelectedWorld" onchange="this.form.submit()">
+				<select class="form-select" name="SelectedWorld" id="worldSelect">
 					@foreach (var world in Model.AvailableWorlds)
 					{
 						<option value="@world" selected="@(world == Model.SelectedWorld)">@world</option>
@@ -171,23 +171,5 @@
 </div>
 
 @section Scripts {
-	<script>
-		document.addEventListener("DOMContentLoaded", () => {
-			document.querySelectorAll('.cv-edit-object').forEach(button => {
-				button.addEventListener('click', () => {
-					const data = button.dataset;
-
-					document.getElementById('editObjectTitle').textContent = data.id;
-					document.getElementById('editObjectId').value = data.id;
-					document.getElementById('editObjectItem').value = data.item;
-					document.getElementById('editObjectClass').value = data.class;
-					document.getElementById('editObjectState').value = data.state;
-					document.getElementById('editObjectX').value = data.x;
-					document.getElementById('editObjectY').value = data.y;
-					document.getElementById('editObjectZ').value = data.z;
-					document.getElementById('editObjectDirection').value = data.direction;
-				});
-			});
-		});
-	</script>
+	<script src="~/js/admin-objects.js" asp-append-version="true"></script>
 }

@@ -61,21 +61,21 @@
 					@foreach (var entry in Model.Entries)
 					{
 						<tr>
-							<td class="text-nowrap small text-muted" style="width:1%">
+							<td class="text-nowrap small text-muted cv-col-min">
 								@(entry.Date?.ToString("dd/MM/yyyy")) @entry.Time
 							</td>
-							<td style="width:1%"><span class="badge @LogsModel.GetLevelBadge(entry.Level)">@entry.Level</span></td>
+							<td class="cv-col-min"><span class="badge @LogsModel.GetLevelBadge(entry.Level)">@entry.Level</span></td>
 							<td class="small">
 								@if (entry.Message.Length > previewLength)
 								{
 									<details>
 										<summary class="font-monospace text-break">@(entry.Message[..previewLength])…</summary>
-										<pre class="small text-break mb-0 mt-1" style="white-space:pre-wrap">@entry.Message</pre>
+										<pre class="small text-break mb-0 mt-1 cv-pre-wrap">@entry.Message</pre>
 									</details>
 								}
 								else
 								{
-									<pre class="small text-break mb-0" style="white-space:pre-wrap">@entry.Message</pre>
+									<pre class="small text-break mb-0 cv-pre-wrap">@entry.Message</pre>
 								}
 							</td>
 						</tr>

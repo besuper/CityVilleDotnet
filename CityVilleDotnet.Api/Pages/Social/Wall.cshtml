@@ -80,7 +80,7 @@
 					<div class="d-flex mt-2">
 						@if (post.Text.ImageUrl is not null)
 						{
-							<img src="@post.Text.ImageUrl" alt="" class="me-3" style="width: 90px; height: 90px; object-fit: contain"/>
+							<img src="@post.Text.ImageUrl" alt="" class="me-3 cv-size-90 object-fit-contain"/>
 						}
 						<div>
 							<div class="text-dark">@(post.Text.Title ?? Localizer["WallGenericPost", post.AuthorName].Value)</div>

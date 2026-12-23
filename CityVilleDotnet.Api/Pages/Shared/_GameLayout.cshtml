@@ -70,7 +70,7 @@
             <div class="dropdown">
                 <div class="d-flex align-items-center p-2 rounded cv-hover" role="button"
                      data-bs-toggle="dropdown" aria-expanded="false">
-                    <img class="rounded me-2" src="@(ViewData["ProfilePictureUrl"] ?? "/blank.png")" style="width: 50px; height: 50px" alt="Profile" />
+                    <img class="rounded me-2 cv-size-50" src="@(ViewData["ProfilePictureUrl"] ?? "/blank.png")" alt="Profile" />
                     <div class="d-none d-lg-block">
                         <div class="fw-bold text-dark small">@ViewData["PlayerName"]</div>
                         <div class="text-info small"><i
@@ -140,5 +140,6 @@
 
 <partial name="_Footer"/>
 <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

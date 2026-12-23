@@ -1,13 +1,13 @@
 ﻿using System.Globalization;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Domain.GameEntities;
 using CityVilleDotnet.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CityVilleDotnet.Common.Utils;
@@ -23,7 +23,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         "dialogs/TooltipAssets.swf", "dialogs/PopulationAssets.swf"
     ];
 
-    public string FriendList { get; set; } = "[]";
+    public List<SocialNetworkUserDto> FriendList { get; set; } = [];
     public string Uid { get; set; } = "333";
     public string UserName { get; set; } = "Steve";
     public int Level { get; set; } = 1;
@@ -74,8 +74,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             UserName = user.Username;
             Level = user.Level;
             PictureUrl = user.ProfilePictureUrl ?? "/blank.png";
-            FriendList = JsonSerializer.Serialize(user.GetSocialNetworkUserFriendsList($"{Request.Scheme}://{Request.Host}{Request.PathBase}"),
-                new JsonSerializerOptions { WriteIndented = false, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            FriendList = user.GetSocialNetworkUserFriendsList($"{Request.Scheme}://{Request.Host}{Request.PathBase}");
         }
         else
         {
@@ -87,6 +86,22 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         ViewData["ProfilePictureUrl"] = PictureUrl;
 
         return Page();
+    }
+
+    public string BuildClientConfig()
+    {
+        return JsonSerializer.Serialize(new
+        {
+            uid = Uid,
+            userName = UserName,
+            level = Level,
+            pictureUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}{PictureUrl}",
+            loadStatsUrl = $"{Request.PathBase}/record_load_stats",
+            fallbackPlayer = UseSwf2Es ? "swf2es" : "ruffle",
+            friends = FriendList,
+            runtimeVars = RuntimeVars,
+            experiments = Experiments
+        });
     }
 
     public string BuildFlashVars()

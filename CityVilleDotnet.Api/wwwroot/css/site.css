@@ -28,3 +28,24 @@
     height: 56px;
     object-fit: cover;
 }
+
+.cv-size-24 { width: 24px; height: 24px; }
+.cv-size-40 { width: 40px; height: 40px; }
+.cv-size-48 { width: 48px; height: 48px; }
+.cv-size-50 { width: 50px; height: 50px; }
+.cv-size-64 { width: 64px; height: 64px; }
+.cv-size-90 { width: 90px; height: 90px; }
+
+.cv-col-min { width: 1%; }
+.cv-col-80 { width: 80px; }
+.cv-col-220 { width: 220px; }
+.cv-col-260 { width: 260px; }
+
+.cv-auth-card { max-width: 400px; }
+.cv-footer { max-width: 760px; }
+.cv-materials { max-height: 320px; }
+.cv-pre-wrap { white-space: pre-wrap; }
+.cv-progress { height: 10px; }
+
+.cv-text-discord { color: #5865F2; }
+.cv-btn-discord { --bs-btn-bg: #5865F2; --bs-btn-hover-bg: #5865F2; --bs-btn-active-bg: #5865F2; }

@@ -54,13 +54,7 @@
 
 <partial name="_Footer"/>
 <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
-<script>
-    document.addEventListener("submit", e => {
-        const message = e.target.dataset.confirm;
-
-        if (message && !confirm(message)) e.preventDefault();
-    });
-</script>
+<script src="~/js/admin.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

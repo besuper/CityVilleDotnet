@@ -3,7 +3,7 @@
 @model CityVilleDotnet.Api.Pages.Account.RegisterModel
 
 <div class="d-flex align-items-center justify-content-center min-vh-100 bg-light px-3">
-    <div class="card shadow-sm" style="max-width: 400px; width: 100%;">
+    <div class="card shadow-sm w-100 cv-auth-card">
         <div class="card-header text-center">
             <h2 class="mb-0">@Localizer["Register"]</h2>
         </div>
@@ -17,7 +17,7 @@
             @if (Model.DiscordEnabled)
             {
                 <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="mb-3">
-                    <button type="submit" class="w-100 btn btn-lg text-white" style="background-color: #5865F2;">
+                    <button type="submit" class="w-100 btn btn-lg text-white cv-btn-discord">
                         <i class="bi bi-discord me-2"></i>@Localizer["ContinueWithDiscord"]
                     </button>
                 </form>
@@ -27,7 +27,7 @@
                 <summary class="w-100 btn btn-link text-muted small text-decoration-none mb-2@(Model.DiscordEnabled ? "" : " d-none")">
                     @Localizer["OrUsePassword"] <i class="bi bi-chevron-down"></i>
                 </summary>
-                <form id="registerForm" method="post" novalidate>
+                <form data-submit-once method="post" novalidate>
                     <div class="form-floating mb-3">
                         <input asp-for="Input.Username" type="text" class="form-control" id="floatingUsername" placeholder="Username" autocomplete="username" aria-required="true" />
                         <label for="floatingUsername">@Html.DisplayNameFor(m => m.Input.Username)</label>
@@ -46,15 +46,10 @@
                         <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
                     </div>
 
-                    <button id="registerSubmit" type="submit" class="w-100 btn btn-primary btn-lg">
+                    <button type="submit" class="w-100 btn btn-primary btn-lg">
                         @Localizer["Register"]
                     </button>
                 </form>
-                <script>
-                    document.getElementById('registerForm').addEventListener('submit', function () {
-                        document.getElementById('registerSubmit').disabled = true;
-                    });
-                </script>
             </details>
 
             <div class="mt-3 text-center">
@@ -67,3 +62,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+	<script src="~/js/submit-once.js" asp-append-version="true"></script>
+}
