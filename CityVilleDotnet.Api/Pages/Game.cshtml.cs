@@ -126,7 +126,7 @@ public class GameModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             ["generateSchema"] = "1",
             ["sn_app_url"] = "",
             ["snapiEnable"] = "1",
-            ["game_config_url"] = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/gameSettings_rev2013.xml?v=2",
+            ["game_config_url"] = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/gameSettings_rev2013.xml?v=4",
             ["quest_url"] = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/questSettings_rev2013.xml?v=1",
             ["effects_config_url"] = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/effectsConfig.xml",
             ["creatives_url"] = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/creatives.xml?v=1",
