@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using AwesomeAssertions;
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Api.Common.Social;
 using CityVilleDotnet.Api.Pages.Social;
 using CityVilleDotnet.Api.Resources;
@@ -12,8 +13,6 @@ using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -136,10 +135,6 @@ public class WallTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
     private WallModel CreatePage(Player currentPlayer)
     {
-        var userManager = new UserManager<ApplicationUser>(new UserStore<ApplicationUser>(Context), Options.Create(new IdentityOptions()),
-            new PasswordHasher<ApplicationUser>(), [], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!,
-            NullLogger<UserManager<ApplicationUser>>.Instance);
-
         var localizer = new StringLocalizer<SharedResource>(new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance));
 
         // the renderer only reads lang files for item rewards, none of these virals give one
@@ -147,10 +142,10 @@ public class WallTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         var httpContext = new DefaultHttpContext
         {
-            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, currentPlayer.AppUser!.Id)], "Test"))
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(PlayerClaims.PlayerId, currentPlayer.Id.ToString())], "Test"))
         };
 
-        return new WallModel(userManager, Context, feedTextRenderer, localizer)
+        return new WallModel(Context, feedTextRenderer, localizer)
         {
             PageContext = new PageContext
             {

@@ -1,12 +1,12 @@
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
 using FastEndpoints;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CityVilleDotnet.Api.Features.Cheat.Endpoint;
 
-internal sealed class AddInventoryItem(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, IConfiguration configuration) : Endpoint<AddInventoryItemRequest>
+internal sealed class AddInventoryItem(CityVilleDbContext dbContext, IConfiguration configuration) : Endpoint<AddInventoryItemRequest>
 {
     public override void Configure()
     {
@@ -23,9 +23,7 @@ internal sealed class AddInventoryItem(UserManager<ApplicationUser> userManager,
             return;
         }
 
-        var currentUser = await userManager.GetUserAsync(HttpContext.User);
-
-        if (currentUser is null)
+        if (HttpContext.User.GetPlayerId() is not { } playerId)
         {
             await Send.UnauthorizedAsync(ct);
             return;
@@ -36,7 +34,7 @@ internal sealed class AddInventoryItem(UserManager<ApplicationUser> userManager,
             .Include(x => x!.InventoryItems)
             .Include(x => x.Cars)
             .Include(x => x.CraftingParts.Where(p => p.Name == req.ItemName))
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == currentUser.Id, ct);
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
 
         if (player is null)
         {

@@ -1,12 +1,12 @@
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Persistence;
 using FastEndpoints;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CityVilleDotnet.Api.Features.Cheat.Endpoint;
 
-internal sealed class UpdateResources(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, IConfiguration configuration) : Endpoint<UpdateResourcesRequest>
+internal sealed class UpdateResources(CityVilleDbContext dbContext, IConfiguration configuration) : Endpoint<UpdateResourcesRequest>
 {
     public override void Configure()
     {
@@ -23,9 +23,7 @@ internal sealed class UpdateResources(UserManager<ApplicationUser> userManager, 
             return;
         }
 
-        var currentUser = await userManager.GetUserAsync(HttpContext.User);
-
-        if (currentUser is null)
+        if (HttpContext.User.GetPlayerId() is not { } playerId)
         {
             await Send.UnauthorizedAsync(ct);
             return;
@@ -33,10 +31,9 @@ internal sealed class UpdateResources(UserManager<ApplicationUser> userManager, 
 
         var player = await dbContext.Set<Player>()
             .AsSplitQuery()
-            .Include(x => x.AppUser)
             .Include(x => x.Worlds)
             .ThenInclude(x => x.Objects.Where(o => o.EnergyModifier > 0))
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == currentUser.Id, ct);
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
 
         if (player is null)
         {

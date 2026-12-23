@@ -1,13 +1,12 @@
 using System.Security.Claims;
 using AwesomeAssertions;
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Api.Pages.Friends;
 using CityVilleDotnet.Api.Resources;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Test.Integration.Fixtures;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -65,18 +64,14 @@ public class ListTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
     private ListModel CreatePage(Player currentPlayer)
     {
-        var userManager = new UserManager<ApplicationUser>(new UserStore<ApplicationUser>(Context), Options.Create(new IdentityOptions()),
-            new PasswordHasher<ApplicationUser>(), [], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!,
-            NullLogger<UserManager<ApplicationUser>>.Instance);
-
         var localizer = new StringLocalizer<SharedResource>(new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance));
 
         var httpContext = new DefaultHttpContext
         {
-            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, currentPlayer.AppUser!.Id)], "Test"))
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(PlayerClaims.PlayerId, currentPlayer.Id.ToString())], "Test"))
         };
 
-        return new ListModel(userManager, Context, localizer)
+        return new ListModel(Context, localizer)
         {
             PageContext = new PageContext
             {

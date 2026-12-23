@@ -1,8 +1,8 @@
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.GameEntities;
 using CityVilleDotnet.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +11,10 @@ using Microsoft.Extensions.Localization;
 namespace CityVilleDotnet.Api.Pages.Friends;
 
 [Authorize]
-public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
+public class ListModel(CityVilleDbContext dbContext, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
 {
     private const int PageSize = 12;
 
-    public ApplicationUser? CurrentUser { get; set; }
     public List<FriendDto> SuggestedPlayers { get; set; } = [];
     public List<FriendDto> AcceptedFriends { get; set; } = [];
     public List<FriendDto> SentFriends { get; set; } = [];
@@ -37,25 +36,24 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
     public async Task<IActionResult> OnGetAsync(int acceptedPage = 1, int sentPage = 1, int receivedPage = 1, CancellationToken ct = default)
     {
-        var user = await GetCurrentUserAsync(ct);
+        var playerId = User.GetPlayerId();
 
-        if (user?.AppUser is null)
+        var player = await dbContext.Set<Player>()
+            .AsNoTracking()
+            .Include(x => x.Friends.Where(f => f.FriendPlayer!.Snuid != -1))
+            .ThenInclude(x => x.FriendPlayer)
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
+
+        if (player is null)
+        {
             return RedirectToPage("/Account/Login");
+        }
 
-        CurrentUser = user.AppUser;
         AcceptedPage = Math.Max(1, acceptedPage);
         SentPage = Math.Max(1, sentPage);
         ReceivedPage = Math.Max(1, receivedPage);
 
-        var allFriends = await dbContext.Set<Player>()
-            .AsNoTracking()
-            .Where(x => x.AppUser!.Id.Equals(CurrentUser.Id))
-            .Include(x => x.Friends)
-            .ThenInclude(x => x.FriendPlayer)
-            .SelectMany(x => x.Friends, (_, friend) => friend)
-            .Where(x => x.FriendPlayer!.Snuid != -1)
-            .Select(x => x.ToDto())
-            .ToListAsync(ct);
+        var allFriends = player.Friends.Select(x => x.ToDto()).ToList();
 
         var accepted = allFriends.Where(x => x.Status == FriendshipStatus.Accepted).OrderBy(x => x.UserName).ToList();
         var sent = allFriends.Where(x => x.Status == FriendshipStatus.Pending && !x.Requested).OrderBy(x => x.UserName).ToList();
@@ -80,7 +78,7 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Take(PageSize)
             .ToList();
 
-        var excludedIds = user.Friends.Select(x => x.GetFriend().Id).Append(user.Id).ToList();
+        var excludedIds = player.Friends.Select(x => x.GetFriend().Id).Append(player.Id).ToList();
 
         SuggestedPlayers = await dbContext.Set<Player>()
             .AsNoTracking()
@@ -91,9 +89,9 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Select(x => new FriendDto { UserName = x.Username, Level = x.Level, ProfilePictureUrl = x.ProfilePictureUrl })
             .ToListAsync(ct);
 
-        ViewData["PlayerName"] = user.Username;
-        ViewData["PlayerLevel"] = user.Level;
-        ViewData["ProfilePictureUrl"] = user.ProfilePictureUrl ?? "/blank.png";
+        ViewData["PlayerName"] = player.Username;
+        ViewData["PlayerLevel"] = player.Level;
+        ViewData["ProfilePictureUrl"] = player.ProfilePictureUrl ?? "/blank.png";
 
         return Page();
     }
@@ -106,12 +104,17 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
-        var player = await GetCurrentUserAsync(ct);
+        var playerId = User.GetPlayerId();
 
-        if (player?.AppUser is null)
+        var player = await dbContext.Set<Player>()
+            .Include(x => x.Friends)
+            .ThenInclude(x => x.FriendPlayer)
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
+
+        if (player is null)
+        {
             return RedirectToPage("/Account/Login");
-
-        CurrentUser = player.AppUser;
+        }
 
         var targetPlayer = await dbContext.Set<Player>().FirstOrDefaultAsync(x => x.Username == Username, ct);
 
@@ -137,9 +140,6 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
         TempData["Success"] = localizer["FriendRequestSent", Username].Value;
 
-        ViewData["PlayerName"] = player.Username;
-        ViewData["PlayerLevel"] = player.Level;
-
         await dbContext.SaveChangesAsync(ct);
 
         return RedirectToPage("/Friends/List");
@@ -153,16 +153,15 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
-        var user = await GetCurrentUserAsync(ct);
-
-        if (user?.AppUser is null) return RedirectToPage("/Account/Login");
-
-        CurrentUser = user.AppUser;
+        if (User.GetPlayerId() is not { } playerId)
+        {
+            return RedirectToPage("/Account/Login");
+        }
 
         var friendship = await dbContext.Set<Friend>()
             .Include(x => x.Player)
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == user.Id && x.FriendPlayer!.Username == userName, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == playerId && x.FriendPlayer!.Username == userName, ct);
 
         if (friendship is null)
         {
@@ -173,7 +172,7 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         var targetFriendship = await dbContext.Set<Friend>()
             .Include(x => x.Player)
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == user.Id, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == playerId, ct);
 
         if (targetFriendship is null)
         {
@@ -185,9 +184,6 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         targetFriendship.Status = FriendshipStatus.Accepted;
 
         TempData["Success"] = localizer["FriendNowFriends", userName].Value;
-
-        ViewData["PlayerName"] = user.Username;
-        ViewData["PlayerLevel"] = user.Level;
 
         await dbContext.SaveChangesAsync(ct);
 
@@ -202,17 +198,15 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
-        var user = await GetCurrentUserAsync(ct);
-
-        if (user?.AppUser is null)
+        if (User.GetPlayerId() is not { } playerId)
+        {
             return RedirectToPage("/Account/Login");
-
-        CurrentUser = user.AppUser;
+        }
 
         var friendship = await dbContext.Set<Friend>()
             .Include(x => x.Player)
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == user.Id && x.FriendPlayer!.Username == userName, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == playerId && x.FriendPlayer!.Username == userName, ct);
 
         if (friendship is null)
         {
@@ -223,7 +217,7 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         var targetFriendship = await dbContext.Set<Friend>()
             .Include(x => x.Player)
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == user.Id, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == playerId, ct);
 
         dbContext.Set<Friend>().Remove(friendship);
 
@@ -231,9 +225,6 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             dbContext.Set<Friend>().Remove(targetFriendship);
 
         TempData["Success"] = localizer["FriendRequestRejected", userName].Value;
-
-        ViewData["PlayerName"] = user.Username;
-        ViewData["PlayerLevel"] = user.Level;
 
         await dbContext.SaveChangesAsync(ct);
         return RedirectToPage("/Friends/List");
@@ -247,16 +238,14 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
-        var user = await GetCurrentUserAsync(ct);
-
-        if (user?.AppUser is null)
+        if (User.GetPlayerId() is not { } playerId)
+        {
             return RedirectToPage("/Account/Login");
-
-        CurrentUser = user.AppUser;
+        }
 
         var friendship = await dbContext.Set<Friend>()
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == user.Id && x.FriendPlayer!.Username == userName, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == playerId && x.FriendPlayer!.Username == userName, ct);
 
         if (friendship is null)
         {
@@ -266,16 +255,13 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
         var targetFriendship = await dbContext.Set<Friend>()
             .Include(x => x.Player)
-            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == user.Id, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == playerId, ct);
 
         dbContext.Set<Friend>().Remove(friendship);
 
         if (targetFriendship is not null) dbContext.Set<Friend>().Remove(targetFriendship);
 
         TempData["Success"] = localizer["FriendRequestCancelled", userName].Value;
-
-        ViewData["PlayerName"] = user.Username;
-        ViewData["PlayerLevel"] = user.Level;
 
         await dbContext.SaveChangesAsync(ct);
         return RedirectToPage("/Friends/List");
@@ -289,16 +275,14 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
-        var user = await GetCurrentUserAsync(ct);
-
-        if (user?.AppUser is null)
+        if (User.GetPlayerId() is not { } playerId)
+        {
             return RedirectToPage("/Account/Login");
-
-        CurrentUser = user.AppUser;
+        }
 
         var friendship = await dbContext.Set<Friend>()
             .Include(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.Player!.Id == user.Id && x.FriendPlayer!.Username == userName, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == playerId && x.FriendPlayer!.Username == userName, ct);
 
         if (friendship is null)
         {
@@ -307,7 +291,7 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         }
 
         var targetFriendship = await dbContext.Set<Friend>()
-            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == user.Id, ct);
+            .FirstOrDefaultAsync(x => x.Player!.Id == friendship.FriendPlayer!.Id && x.FriendPlayer!.Id == playerId, ct);
 
         dbContext.Set<Friend>().Remove(friendship);
 
@@ -318,19 +302,5 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
         await dbContext.SaveChangesAsync(ct);
         return RedirectToPage("/Friends/List");
-    }
-
-    private async Task<Player?> GetCurrentUserAsync(CancellationToken ct)
-    {
-        CurrentUser = await userManager.GetUserAsync(User);
-
-        if (CurrentUser is null)
-            return null;
-
-        return await dbContext.Set<Player>()
-            .Include(x => x.AppUser)
-            .Include(x => x.Friends)
-            .ThenInclude(x => x.FriendPlayer)
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == CurrentUser.Id, ct);
     }
 }

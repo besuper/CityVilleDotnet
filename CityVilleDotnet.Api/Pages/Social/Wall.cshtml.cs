@@ -1,4 +1,5 @@
 using System.Globalization;
+using CityVilleDotnet.Api.Common.Identity;
 using CityVilleDotnet.Api.Common.Social;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Settings;
@@ -8,7 +9,6 @@ using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +17,7 @@ using Microsoft.Extensions.Localization;
 namespace CityVilleDotnet.Api.Pages.Social;
 
 [Authorize]
-public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, FeedTextRenderer feedTextRenderer, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
+public class WallModel(CityVilleDbContext dbContext, FeedTextRenderer feedTextRenderer, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
 {
     public const string FriendsTab = "friends";
     public const string CommunityTab = "community";
@@ -33,7 +33,8 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
     public async Task<IActionResult> OnGetAsync(string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
     {
-        var player = await GetCurrentPlayerAsync(ct);
+        var playerId = User.GetPlayerId();
+        var player = await dbContext.Set<Player>().FirstOrDefaultAsync(x => x.Id == playerId, ct);
 
         if (player is null)
         {
@@ -128,14 +129,12 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
     public async Task<IActionResult> OnPostHelpAsync(int postId, string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
     {
-        var appUser = await userManager.GetUserAsync(User);
-
-        if (appUser is null)
+        if (User.GetPlayerId() is not { } playerId)
         {
             return RedirectToPage("/Account/Login");
         }
 
-        var helper = await LoadHelperAsync(appUser.Id, ct);
+        var helper = await LoadHelperAsync(playerId, ct);
         var post = await QueryPostsForHelp().FirstOrDefaultAsync(x => x.Id == postId, ct);
         var now = ServerUtils.TimeProvider.GetUtcNow().UtcDateTime;
 
@@ -177,14 +176,12 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
 
     public async Task<IActionResult> OnPostHelpAllAsync(List<int> postIds, string? tab, bool helpable, int pageNumber = 1, CancellationToken ct = default)
     {
-        var appUser = await userManager.GetUserAsync(User);
-
-        if (appUser is null)
+        if (User.GetPlayerId() is not { } playerId)
         {
             return RedirectToPage("/Account/Login");
         }
 
-        var helper = await LoadHelperAsync(appUser.Id, ct);
+        var helper = await LoadHelperAsync(playerId, ct);
 
         if (helper is null)
         {
@@ -221,7 +218,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
         return RedirectToPage("/Social/Wall", new { tab, helpable, pageNumber });
     }
 
-    private async Task<Player?> LoadHelperAsync(string appUserId, CancellationToken ct)
+    private async Task<Player?> LoadHelperAsync(Guid playerId, CancellationToken ct)
     {
         return await dbContext.Set<Player>()
             .AsSplitQuery()
@@ -239,7 +236,7 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             .Include(x => x.HotelGuests)
             .Include(x => x.PreyGroups)
             .ThenInclude(x => x.Hunters)
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == appUserId, ct);
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
     }
 
     private IQueryable<SocialPost> QueryPostsForHelp()
@@ -311,18 +308,6 @@ public class WallModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
     {
         return await dbContext.Set<SocialPost>()
             .AnyAsync(x => x.Type != SocialPostType.Feed && x.TargetPlayer!.Id == player.Id && x.ExpiresAt > now && !x.Helpers.Any(), ct);
-    }
-
-    private async Task<Player?> GetCurrentPlayerAsync(CancellationToken ct)
-    {
-        var appUser = await userManager.GetUserAsync(User);
-
-        if (appUser is null)
-        {
-            return null;
-        }
-
-        return await dbContext.Set<Player>().FirstOrDefaultAsync(x => x.AppUser!.Id == appUser.Id, ct);
     }
 
     private async Task<List<Guid>> GetAcceptedFriendIdsAsync(Guid playerId, CancellationToken ct)

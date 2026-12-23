@@ -4,7 +4,6 @@ using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +12,7 @@ using Microsoft.Extensions.Localization;
 namespace CityVilleDotnet.Api.Pages;
 
 [Authorize]
-public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbContext dbContext, ProfilePictureStorage profilePictures, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
+public class ProfileModel(CityVilleDbContext dbContext, ProfilePictureStorage profilePictures, IStringLocalizer<Resources.SharedResource> localizer) : PageModel
 {
     public string UserName { get; set; } = string.Empty;
     public int Level { get; set; }
@@ -89,9 +88,8 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
             return result;
         }
 
-        var currentUser = await userManager.GetUserAsync(User);
-
-        var player = await dbContext.Set<Player>().FirstOrDefaultAsync(x => x.AppUser!.Id == currentUser!.Id, ct);
+        var playerId = User.GetPlayerId();
+        var player = await dbContext.Set<Player>().FirstOrDefaultAsync(x => x.Id == playerId, ct);
 
         if (player is null)
             return RedirectToPage("/Account/Login");
@@ -110,21 +108,18 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
 
     private async Task<IActionResult> LoadProfileAsync(CancellationToken ct)
     {
-        var currentUser = await userManager.GetUserAsync(User);
-
-        if (currentUser is null)
-            return RedirectToPage("/Account/Login");
+        var playerId = User.GetPlayerId();
 
         var player = await dbContext.Set<Player>()
             .AsNoTracking()
             .Include(x => x.Worlds.Where(w => w.Type == WorldType.Main))
-            .FirstOrDefaultAsync(x => x.AppUser!.Id == currentUser.Id, ct);
+            .FirstOrDefaultAsync(x => x.Id == playerId, ct);
 
         if (player is null)
             return RedirectToPage("/Account/Login");
 
         FriendsCount = await dbContext.Set<Player>()
-            .Where(x => x.AppUser!.Id == currentUser.Id)
+            .Where(x => x.Id == playerId)
             .SelectMany(x => x.Friends)
             .CountAsync(x => x.Status == FriendshipStatus.Accepted && x.FriendPlayer!.Snuid != -1, ct);
 
