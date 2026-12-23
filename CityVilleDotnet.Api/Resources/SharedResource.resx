@@ -459,6 +459,9 @@
     <data name="FriendUserNotFound" xml:space="preserve">
         <value>User not found.</value>
     </data>
+    <data name="FriendCannotAddSelf" xml:space="preserve">
+        <value>You cannot add yourself as a friend.</value>
+    </data>
     <data name="FriendAlreadyInList" xml:space="preserve">
         <value>This user is already in your friend list.</value>
     </data>

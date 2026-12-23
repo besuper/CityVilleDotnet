@@ -121,6 +121,12 @@ public class ListModel(UserManager<ApplicationUser> userManager, CityVilleDbCont
             return RedirectToPage("/Friends/List");
         }
 
+        if (targetPlayer.Id == player.Id)
+        {
+            TempData["Error"] = localizer["FriendCannotAddSelf"].Value;
+            return RedirectToPage("/Friends/List");
+        }
+
         if (player.HasFriend(targetPlayer))
         {
             TempData["Error"] = localizer["FriendAlreadyInList"].Value;

@@ -449,6 +449,9 @@
     <data name="FriendUserNotFound" xml:space="preserve">
         <value>Utilisateur introuvable.</value>
     </data>
+    <data name="FriendCannotAddSelf" xml:space="preserve">
+        <value>Vous ne pouvez pas vous ajouter vous-même en ami.</value>
+    </data>
     <data name="FriendAlreadyInList" xml:space="preserve">
         <value>Cet utilisateur est déjà dans votre liste d'amis.</value>
     </data>
