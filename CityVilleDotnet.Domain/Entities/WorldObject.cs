@@ -989,7 +989,7 @@ public partial class WorldObject
 
     public void UpdateTrackState(WorldObjectState state)
     {
-        if (ClassName != BuildingClassType.MonorailTrack || state < WorldObjectState.StraightNeSw)
+        if (ClassName is not (BuildingClassType.MonorailTrack or BuildingClassType.GondolaTrack) || state < WorldObjectState.StraightNeSw)
         {
             throw new DomainException(GameErrorType.InvalidState, $"Can't set state {state} on {ItemName}");
         }

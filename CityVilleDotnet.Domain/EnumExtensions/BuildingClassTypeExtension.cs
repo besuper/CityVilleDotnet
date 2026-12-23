@@ -45,7 +45,8 @@ public static class BuildingClassTypeExtension
         ["aircraftcarrier"] = "Aircraftcarrier", ["xpromoBuilding"] = "XPromoBuilding",
         ["space_shuttle"] = "SpaceShuttle", ["rainbowDecoration"] = "RainbowDecoration",
         ["PartnerBuild"] = "PartnerBuild", ["monorailstation"] = "MonorailStation",
-        ["monorailtrack"] = "MonorailTrack"
+        ["monorailtrack"] = "MonorailTrack", ["gondolatrack"] = "GondolaTrack",
+        ["gondolastation"] = "GondolaStation"
     };
 
     // ItemClassDefinitions.getClassByType: item className, then type mapping, else Decoration
@@ -70,6 +71,7 @@ public static class BuildingClassTypeExtension
         [BuildingClassType.RainbowDecoration] = BuildingClassType.Decoration,
         [BuildingClassType.Stadium] = BuildingClassType.Decoration,
         [BuildingClassType.MonorailTrack] = BuildingClassType.Decoration,
+        [BuildingClassType.GondolaTrack] = BuildingClassType.Decoration,
         [BuildingClassType.ParkingLot] = BuildingClassType.Road,
         [BuildingClassType.Bridge] = BuildingClassType.ParkingLot,
         [BuildingClassType.BridgePart] = BuildingClassType.ParkingLot,

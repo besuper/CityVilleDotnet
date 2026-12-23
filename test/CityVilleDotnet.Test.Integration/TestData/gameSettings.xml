@@ -1862,6 +1862,7 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_gondola_track" type="gondolatrack"/>
         <item name="test_farmers_market" type="farmers_market" className="SimpleOpenResource">
             <harvestLoopConfig>
                 <timerDuration>3600</timerDuration>
