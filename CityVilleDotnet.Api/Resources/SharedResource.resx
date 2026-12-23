@@ -699,4 +699,16 @@
     <data name="SettingsDiscordDescription" xml:space="preserve">
         <value>Link your Discord account so you never lose access to your account.</value>
     </data>
+    <data name="Close" xml:space="preserve">
+        <value>Close</value>
+    </data>
+    <data name="ErrorTitle" xml:space="preserve">
+        <value>Something went wrong</value>
+    </data>
+    <data name="ErrorDescription" xml:space="preserve">
+        <value>An unexpected error occurred while processing your request. Please try again later.</value>
+    </data>
+    <data name="ErrorDetails" xml:space="preserve">
+        <value>Error details</value>
+    </data>
 </root>

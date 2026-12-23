@@ -1,4 +1,3 @@
-@using System.Reflection
 @using CityVilleDotnet.Api.Common.Identity
 @using Microsoft.AspNetCore.Authorization
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resources.SharedResource> Localizer
@@ -11,55 +10,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <partial name="_Head"/>
     <title>CityVilleDotnet</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
-    <link type="text/css" rel="stylesheet" href="~/css/site.css"/>
 
     @await RenderSectionAsync("Header", required: false)
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
+<body data-bs-no-jquery class="bg-light d-flex flex-column min-vh-100">
 <nav class="navbar navbar-expand-lg cv-navbar sticky-top border-bottom bg-white">
     <div class="container">
         <a class="d-flex align-items-center text-decoration-none py-2" href="#">
-            <span class="font-outfit font-weight-bold h5 text-dark">CityVille<span
+            <span class="font-outfit fw-bold h5 text-dark">CityVille<span
                     class="text-primary">.NET</span></span>
         </a>
 
-        <button class="navbar-toggler border-secondary rounded" type="button" data-toggle="collapse"
-                data-target="#cvNavbar">
+        <button class="navbar-toggler border-secondary rounded" type="button" data-bs-toggle="collapse"
+                data-bs-target="#cvNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="cvNavbar">
-            <ul class="navbar-nav mr-auto ml-lg-4">
+            <ul class="navbar-nav me-auto ms-lg-4">
                 <li class="nav-item">
-                    <a class="nav-link text-secondary font-weight-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
+                    <a class="nav-link text-secondary fw-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
                        asp-page="/Game" title="Game">
-                        <i class="bi bi-play-fill mr-2"></i>
+                        <i class="bi bi-play-fill me-2"></i>
                         @Localizer["Play"]
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-secondary font-weight-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
+                    <a class="nav-link text-secondary fw-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
                        asp-page="/Friends/List" title="Friends">
-                        <i class="bi bi-people mr-2"></i>
+                        <i class="bi bi-people me-2"></i>
                         @Localizer["Friends"]
                         @await Component.InvokeAsync("SocialNotifications", new { friendRequests = true })
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-secondary font-weight-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
+                    <a class="nav-link text-secondary fw-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
                        asp-page="/Social/Wall" title="Wall">
-                        <i class="bi bi-chat-square-heart mr-2"></i>
+                        <i class="bi bi-chat-square-heart me-2"></i>
                         @Localizer["Wall"]
                         @await Component.InvokeAsync("SocialNotifications", new { friendRequests = false })
                     </a>
@@ -67,9 +56,9 @@
                 @if (isAdmin)
                 {
                     <li class="nav-item">
-                        <a class="nav-link text-danger font-weight-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
+                        <a class="nav-link text-danger fw-bold d-flex align-items-center rounded px-3 py-2 my-2 mx-1 cv-hover"
                            asp-page="/Admin/Index" title="Admin">
-                            <i class="bi bi-shield-lock mr-2"></i>
+                            <i class="bi bi-shield-lock me-2"></i>
                             @Localizer["Admin"]
                         </a>
                     </li>
@@ -80,25 +69,25 @@
 
             <div class="dropdown">
                 <div class="d-flex align-items-center p-2 rounded cv-hover" role="button"
-                     data-toggle="dropdown" aria-expanded="false">
-                    <img class="rounded mr-2" src="@(ViewData["ProfilePictureUrl"] ?? "/blank.png")" style="width: 50px; height: 50px" alt="Profile" />
+                     data-bs-toggle="dropdown" aria-expanded="false">
+                    <img class="rounded me-2" src="@(ViewData["ProfilePictureUrl"] ?? "/blank.png")" style="width: 50px; height: 50px" alt="Profile" />
                     <div class="d-none d-lg-block">
-                        <div class="font-weight-bold text-dark small">@ViewData["PlayerName"]</div>
+                        <div class="fw-bold text-dark small">@ViewData["PlayerName"]</div>
                         <div class="text-info small"><i
                                 class="bi bi-star-fill"></i> @Localizer["Level"] @ViewData["PlayerLevel"]
                         </div>
                     </div>
-                    <svg class="cv-chevron d-none d-lg-block text-secondary ml-2" xmlns="http://www.w3.org/2000/svg"
+                    <svg class="cv-chevron d-none d-lg-block text-secondary ms-2" xmlns="http://www.w3.org/2000/svg"
                          width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
                         <path
                             d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
                     </svg>
                 </div>
-                <ul class="dropdown-menu dropdown-menu-right shadow-lg border rounded p-2 mt-2">
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded p-2 mt-2">
                     <li>
                         <a class="dropdown-item d-flex align-items-center rounded py-2 px-3 text-secondary"
                            asp-page="/Profile" title="Profile">
-                            <svg class="mr-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
+                            <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
                                  stroke="currentColor"
                                  stroke-width="1.4" stroke-linecap="round">
                                 <circle cx="8" cy="5" r="3"/>
@@ -110,7 +99,7 @@
                     <li>
                         <a class="dropdown-item d-flex align-items-center rounded py-2 px-3 text-secondary"
                            asp-page="/Settings" title="Settings">
-                            <svg class="mr-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
+                            <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
                                  stroke="currentColor"
                                  stroke-width="1.4" stroke-linecap="round">
                                 <circle cx="8" cy="8" r="2.5"/>
@@ -126,7 +115,7 @@
                     <li>
                         <a class="dropdown-item d-flex align-items-center rounded py-2 px-3 text-danger"
                            asp-page="/Account/Logout" title="Logout">
-                            <svg class="mr-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
+                            <svg class="me-2" width="15" height="15" viewBox="0 0 16 16" fill="none"
                                  stroke="currentColor"
                                  stroke-width="1.4" stroke-linecap="round">
                                 <path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M11 11l3-3-3-3M6 8h8"/>
@@ -143,25 +132,13 @@
 <div class="container py-4 flex-grow-1">
     <div class="d-flex justify-content-center">
         <div class="w-100">
+            <partial name="_Alerts"/>
             @RenderBody()
         </div>
     </div>
 </div>
 
-<footer class="mt-auto">
-    <div style="max-width:760px; margin: 0 auto;">
-        <hr class="my-2">
-        <p class="text-center text-muted small mb-3">
-            CityVilleDotnet
-            build: @(Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "dev")
-        </p>
-    </div>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-        crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
-        crossorigin="anonymous"></script>
+<partial name="_Footer"/>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 </body>
 </html>

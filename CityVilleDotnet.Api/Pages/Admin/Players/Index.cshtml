@@ -1,9 +1,9 @@
 @page
 @model CityVilleDotnet.Api.Pages.Admin.Players.IndexModel
 
-<h4 class="font-outfit font-weight-bold text-dark mb-4">
-	<i class="bi bi-people-fill mr-2 text-primary"></i>@Localizer["Players"]
-	<span class="badge badge-primary ml-1">@Model.TotalCount</span>
+<h4 class="font-outfit fw-bold text-dark mb-4">
+	<i class="bi bi-people-fill me-2 text-primary"></i>@Localizer["Players"]
+	<span class="badge text-bg-primary ms-1">@Model.TotalCount</span>
 </h4>
 
 <div class="card border-0 shadow-sm mb-4">
@@ -11,11 +11,9 @@
 		<form method="get">
 			<div class="input-group">
 				<input type="text" class="form-control" name="Search" value="@Model.Search" maxlength="32" placeholder="@Localizer["SearchPlayer"]"/>
-				<div class="input-group-append">
-					<button type="submit" class="btn btn-primary font-weight-bold">
-						<i class="bi bi-search mr-1"></i>@Localizer["Search"]
-					</button>
-				</div>
+				<button type="submit" class="btn btn-primary fw-bold">
+					<i class="bi bi-search me-1"></i>@Localizer["Search"]
+				</button>
 			</div>
 		</form>
 	</div>
@@ -43,12 +41,12 @@
 					{
 						<tr>
 							<td>
-								<a asp-page="/Admin/Players/Edit" asp-route-id="@player.Id" class="font-weight-bold">
-									<img src="@(player.ProfilePictureUrl ?? "/blank.png")" alt="" class="rounded mr-2" style="width:24px;height:24px;"/>@player.Username
+								<a asp-page="/Admin/Players/Edit" asp-route-id="@player.Id" class="fw-bold text-decoration-none">
+									<img src="@(player.ProfilePictureUrl ?? "/blank.png")" alt="" class="rounded me-2" style="width:24px;height:24px;"/>@player.Username
 								</a>
 								@if (player.IsAdmin)
 								{
-									<span class="badge badge-danger ml-1">@Localizer["Admin"]</span>
+									<span class="badge text-bg-danger ms-1">@Localizer["Admin"]</span>
 								}
 							</td>
 							<td>@player.Snuid</td>
@@ -59,7 +57,7 @@
 							<td>
 								@if (player.LastTrackingTimestamp >= Model.OnlineThreshold)
 								{
-									<span class="badge badge-success">@Localizer["Online"]</span>
+									<span class="badge text-bg-success">@Localizer["Online"]</span>
 								}
 								else if (player.LastTrackingTimestamp > DateTimeOffset.MinValue)
 								{

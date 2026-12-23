@@ -45,9 +45,6 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
     [BindProperty]
     public IFormFile? PictureUpload { get; set; }
 
-    public string? ErrorMessage { get; set; }
-    public string? SuccessMessage { get; set; }
-
     private static readonly HashSet<string> AllowedExtensions = [".png", ".jpg", ".jpeg"];
     private const int MaxFileSizeMb = 2;
 
@@ -64,13 +61,13 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
 
         if (PictureUpload is null || PictureUpload.Length == 0)
         {
-            ErrorMessage = localizer["SelectFile"];
+            TempData["Error"] = localizer["SelectFile"].Value;
             return result;
         }
 
         if (PictureUpload.Length > MaxFileSizeMb * 1024 * 1024)
         {
-            ErrorMessage = localizer["FileTooLarge", MaxFileSizeMb];
+            TempData["Error"] = localizer["FileTooLarge", MaxFileSizeMb].Value;
             return result;
         }
 
@@ -78,7 +75,7 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
 
         if (!AllowedExtensions.Contains(ext))
         {
-            ErrorMessage = localizer["OnlyPngJpg"];
+            TempData["Error"] = localizer["OnlyPngJpg"].Value;
             return result;
         }
 
@@ -88,7 +85,7 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
 
         if (pictureUrl is null)
         {
-            ErrorMessage = localizer["OnlyPngJpg"];
+            TempData["Error"] = localizer["OnlyPngJpg"].Value;
             return result;
         }
 
@@ -104,7 +101,7 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, CityVilleDbC
         await dbContext.SaveChangesAsync(ct);
 
         ProfilePictureUrl = player.ProfilePictureUrl;
-        SuccessMessage = localizer["PictureUpdated"];
+        TempData["Success"] = localizer["PictureUpdated"].Value;
 
         ViewData["ProfilePictureUrl"] = ProfilePictureUrl;
 

@@ -6,47 +6,26 @@
 
 @model CityVilleDotnet.Api.Pages.Friends.ListModel
 
-@if (TempData["Error"] != null)
-{
-	<div class="alert alert-danger fade show d-flex align-items-center justify-content-between" role="alert">
-		<span><i class="bi bi-exclamation-triangle-fill mr-2"></i>@TempData["Error"]</span>
-		<button type="button" class="btn btn-sm ml-3" data-dismiss="alert">
-			<i class="bi bi-x-lg"></i>
-		</button>
-	</div>
-}
-@if (TempData["Success"] != null)
-{
-	<div class="alert alert-success fade show d-flex align-items-center justify-content-between" role="alert">
-		<span><i class="bi bi-check-circle-fill mr-2"></i>@TempData["Success"]</span>
-		<button type="button" class="btn btn-sm ml-3" data-dismiss="alert">
-			<i class="bi bi-x-lg"></i>
-		</button>
-	</div>
-}
-
 <div class="card border-0 shadow-sm mb-4">
 	<div class="card-body">
-		<h6 class="font-weight-bold text-dark mb-3">
-			<i class="bi bi-person-plus-fill mr-2 text-primary"></i>@Localizer["AddFriend"]
+		<h6 class="fw-bold text-dark mb-3">
+			<i class="bi bi-person-plus-fill me-2 text-primary"></i>@Localizer["AddFriend"]
 		</h6>
 		<form asp-page-handler="AddFriend" method="post">
 			<div class="input-group">
 				<input type="text" class="form-control" asp-for="Username" placeholder="@Localizer["EnterUsername"]"/>
-				<div class="input-group-append">
-					<button type="submit" class="btn btn-primary font-weight-bold">
-						<i class="bi bi-person-plus mr-1"></i>@Localizer["AddFriend"]
-					</button>
-				</div>
+				<button type="submit" class="btn btn-primary fw-bold">
+					<i class="bi bi-person-plus me-1"></i>@Localizer["AddFriend"]
+				</button>
 			</div>
 		</form>
 	</div>
 </div>
 
 <div class="d-flex align-items-center justify-content-between mb-3">
-	<h5 class="font-weight-bold text-dark mb-0">
-		<i class="bi bi-people-fill mr-2 text-primary"></i>@Localizer["Friends"]
-		<span class="badge badge-primary ml-1">@Model.AcceptedTotalCount</span>
+	<h5 class="fw-bold text-dark mb-0">
+		<i class="bi bi-people-fill me-2 text-primary"></i>@Localizer["Friends"]
+		<span class="badge text-bg-primary ms-1">@Model.AcceptedTotalCount</span>
 	</h5>
 </div>
 
@@ -58,13 +37,13 @@
 			<div class="col mb-3">
 				<div class="card border-0 shadow-sm h-100 text-center p-3">
 					<img src="@(item.ProfilePictureUrl ?? "/blank.png")" alt="@item.UserName" class="rounded-circle mx-auto mb-2 border cv-avatar"/>
-					<div class="font-weight-bold text-dark small">@item.UserName</div>
+					<div class="fw-bold text-dark small">@item.UserName</div>
 					<div class="text-muted small">
 						<i class="bi bi-star-fill text-warning"></i> @Localizer["Level"] @item.Level
 					</div>
 					<div class="mt-2">
-						<button type="button" class="btn btn-sm btn-outline-danger cv-remove-friend" data-username="@item.UserName" data-toggle="modal" data-target="#removeFriendModal">
-							<i class="bi bi-person-x mr-1"></i>@Localizer["Remove"]
+						<button type="button" class="btn btn-sm btn-outline-danger cv-remove-friend" data-username="@item.UserName" data-bs-toggle="modal" data-bs-target="#removeFriendModal">
+							<i class="bi bi-person-x me-1"></i>@Localizer["Remove"]
 						</button>
 					</div>
 				</div>
@@ -105,11 +84,11 @@ else
 }
 
 <div class="d-flex align-items-center justify-content-between mb-3">
-	<h5 class="font-weight-bold text-dark mb-0">
-		<i class="bi bi-send mr-2 text-warning"></i>@Localizer["SentFriendsRequests"]
+	<h5 class="fw-bold text-dark mb-0">
+		<i class="bi bi-send me-2 text-warning"></i>@Localizer["SentFriendsRequests"]
 		@if (Model.SentTotalCount > 0)
 		{
-			<span class="badge badge-warning ml-1">@Model.SentTotalCount</span>
+			<span class="badge text-bg-warning ms-1">@Model.SentTotalCount</span>
 		}
 	</h5>
 </div>
@@ -122,7 +101,7 @@ else
 			<div class="col mb-3">
 				<div class="card border-0 shadow-sm h-100 text-center p-3">
 					<img src="@(item.ProfilePictureUrl ?? "/blank.png")" alt="@item.UserName" class="rounded-circle mx-auto mb-2 border cv-avatar"/>
-					<div class="font-weight-bold text-dark small mb-1">@item.UserName</div>
+					<div class="fw-bold text-dark small mb-1">@item.UserName</div>
 					<div class="text-muted small mb-2">
 						<i class="bi bi-star-fill text-warning"></i> @Localizer["Level"] @item.Level
 					</div>
@@ -130,7 +109,7 @@ else
 						<a class="btn btn-sm btn-outline-secondary"
 						   asp-page-handler="Cancel" asp-route-userName="@item.UserName"
 						   title="Cancel friend request">
-							<i class="bi bi-x-lg mr-1"></i>@Localizer["Cancel"]
+							<i class="bi bi-x-lg me-1"></i>@Localizer["Cancel"]
 						</a>
 					</div>
 				</div>
@@ -171,11 +150,11 @@ else
 }
 
 <div class="d-flex align-items-center justify-content-between mb-3">
-	<h5 class="font-weight-bold text-dark mb-0">
-		<i class="bi bi-inbox mr-2 text-info"></i>@Localizer["ReceivedFriendsRequests"]
+	<h5 class="fw-bold text-dark mb-0">
+		<i class="bi bi-inbox me-2 text-info"></i>@Localizer["ReceivedFriendsRequests"]
 		@if (Model.ReceivedTotalCount > 0)
 		{
-			<span class="badge badge-info ml-1">@Model.ReceivedTotalCount</span>
+			<span class="badge text-bg-info ms-1">@Model.ReceivedTotalCount</span>
 		}
 	</h5>
 </div>
@@ -188,7 +167,7 @@ else
 			<div class="col mb-3">
 				<div class="card border-0 shadow-sm h-100 text-center p-3">
 					<img src="@(item.ProfilePictureUrl ?? "/blank.png")" alt="@item.UserName" class="rounded-circle mx-auto mb-2 border cv-avatar"/>
-					<div class="font-weight-bold text-dark small mb-1">@item.UserName</div>
+					<div class="fw-bold text-dark small mb-1">@item.UserName</div>
 					<div class="text-muted small mb-2">
 						<i class="bi bi-star-fill text-warning"></i> @Localizer["Level"] @item.Level
 					</div>
@@ -196,12 +175,12 @@ else
 						<a class="btn btn-sm btn-success"
 						   asp-page-handler="Accept" asp-route-userName="@item.UserName"
 						   title="Accept friend request">
-							<i class="bi bi-check-lg mr-1"></i>@Localizer["Accept"]
+							<i class="bi bi-check-lg me-1"></i>@Localizer["Accept"]
 						</a>
 						<a class="btn btn-sm btn-outline-danger"
 						   asp-page-handler="Reject" asp-route-userName="@item.UserName"
 						   title="Reject friend request">
-							<i class="bi bi-x-lg mr-1"></i>@Localizer["Reject"]
+							<i class="bi bi-x-lg me-1"></i>@Localizer["Reject"]
 						</a>
 					</div>
 				</div>
@@ -242,8 +221,8 @@ else
 }
 
 <div class="d-flex align-items-center justify-content-between mb-3">
-	<h5 class="font-weight-bold text-dark mb-0">
-		<i class="bi bi-lightbulb mr-2 text-success"></i>@Localizer["SuggestedPlayers"]
+	<h5 class="fw-bold text-dark mb-0">
+		<i class="bi bi-lightbulb me-2 text-success"></i>@Localizer["SuggestedPlayers"]
 	</h5>
 </div>
 
@@ -255,14 +234,14 @@ else
 			<div class="col mb-3">
 				<div class="card border-0 shadow-sm h-100 text-center p-3">
 					<img src="@(item.ProfilePictureUrl ?? "/blank.png")" alt="@item.UserName" class="rounded-circle mx-auto mb-2 border cv-avatar"/>
-					<div class="font-weight-bold text-dark small mb-1">@item.UserName</div>
+					<div class="fw-bold text-dark small mb-1">@item.UserName</div>
 					<div class="text-muted small mb-2">
 						<i class="bi bi-star-fill text-warning"></i> @Localizer["Level"] @item.Level
 					</div>
 					<form asp-page-handler="AddFriend" method="post" class="d-flex justify-content-center">
 						<input type="hidden" name="Username" value="@item.UserName"/>
 						<button type="submit" class="btn btn-sm btn-outline-primary">
-							<i class="bi bi-person-plus mr-1"></i>@Localizer["AddFriend"]
+							<i class="bi bi-person-plus me-1"></i>@Localizer["AddFriend"]
 						</button>
 					</form>
 				</div>
@@ -282,18 +261,16 @@ else
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h5 class="modal-title font-weight-bold"><i class="bi bi-person-x mr-2 text-danger"></i>@Localizer["RemoveFriend"]</h5>
-				<button type="button" class="close" data-dismiss="modal">
-					<i class="bi bi-x-lg" style="font-size:0.875rem;"></i>
-				</button>
+				<h5 class="modal-title fw-bold"><i class="bi bi-person-x me-2 text-danger"></i>@Localizer["RemoveFriend"]</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Close"]"></button>
 			</div>
 			<div class="modal-body">
 				<p class="mb-0">@Localizer["RemoveFriendConfirm"] <strong id="removeFriendName"></strong> ?</p>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-dismiss="modal">@Localizer["Cancel"]</button>
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
 				<a id="removeFriendConfirm" href="#" class="btn btn-danger">
-					<i class="bi bi-person-x mr-1"></i>@Localizer["Remove"]
+					<i class="bi bi-person-x me-1"></i>@Localizer["Remove"]
 				</a>
 			</div>
 		</div>

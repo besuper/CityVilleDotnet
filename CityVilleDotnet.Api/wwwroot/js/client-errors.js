@@ -9,7 +9,7 @@ function recordClientError(type, details) {
 
 	cvClientErrorsSent++;
 
-	const body = JSON.stringify({ flashPlayer: cvFlashPlayer, type: type, details: details.slice(0, 6).map(x => String(x?.stack ?? x).slice(0, 2000)) });
+	const body = JSON.stringify({ flashPlayer: cvFlashPlayer, type: type, details: details.slice(0, 6).map(x => String((x && x.stack) || x).slice(0, 2000)) });
 
 	navigator.sendBeacon(cvClientErrorsUrl, new Blob([body], { type: "application/json" }));
 }
@@ -40,7 +40,7 @@ console.log = function (message) {
 };
 
 addEventListener("error", function (e) {
-	recordClientError("js_error", [e.message, e.filename + ":" + e.lineno + ":" + e.colno, e.error?.stack ?? ""]);
+	recordClientError("js_error", [e.message, e.filename + ":" + e.lineno + ":" + e.colno, (e.error && e.error.stack) || ""]);
 });
 
 addEventListener("unhandledrejection", function (e) {

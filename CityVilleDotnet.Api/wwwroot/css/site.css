@@ -1,7 +1,7 @@
 ﻿body { font-family: 'Plus Jakarta Sans', sans-serif; }
 .font-outfit { font-family: 'Outfit', sans-serif; }
 
-.show > [data-toggle] .cv-chevron { transform: rotate(180deg); }
+.show > .cv-chevron { transform: rotate(180deg); }
 .cv-chevron { transition: transform 0.2s; }
 
 .cv-hover { transition: background 0.15s; }

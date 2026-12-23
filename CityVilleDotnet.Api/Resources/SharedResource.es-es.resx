@@ -693,4 +693,16 @@
     <data name="SettingsDiscordDescription" xml:space="preserve">
         <value>Vincula tu cuenta de Discord para no perder nunca el acceso a tu cuenta.</value>
     </data>
+    <data name="Close" xml:space="preserve">
+        <value>Cerrar</value>
+    </data>
+    <data name="ErrorTitle" xml:space="preserve">
+        <value>Algo salió mal</value>
+    </data>
+    <data name="ErrorDescription" xml:space="preserve">
+        <value>Se produjo un error inesperado al procesar tu solicitud. Inténtalo de nuevo más tarde.</value>
+    </data>
+    <data name="ErrorDetails" xml:space="preserve">
+        <value>Detalles del error</value>
+    </data>
 </root>

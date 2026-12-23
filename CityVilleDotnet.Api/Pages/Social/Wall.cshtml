@@ -8,52 +8,33 @@
 
 @model WallModel
 
-@if (TempData["Error"] != null)
-{
-	<div class="alert alert-danger fade show d-flex align-items-center justify-content-between" role="alert">
-		<span><i class="bi bi-exclamation-triangle-fill mr-2"></i>@TempData["Error"]</span>
-		<button type="button" class="btn btn-sm ml-3" data-dismiss="alert">
-			<i class="bi bi-x-lg"></i>
-		</button>
-	</div>
-}
-@if (TempData["Success"] != null)
-{
-	<div class="alert alert-success fade show d-flex align-items-center justify-content-between" role="alert">
-		<span><i class="bi bi-check-circle-fill mr-2"></i>@TempData["Success"]</span>
-		<button type="button" class="btn btn-sm ml-3" data-dismiss="alert">
-			<i class="bi bi-x-lg"></i>
-		</button>
-	</div>
-}
-
 <div class="d-flex justify-content-between align-items-start mb-4">
 <ul class="nav nav-pills">
 	<li class="nav-item">
 		<a class="nav-link @(Model.Tab == WallModel.ReceivedTab ? "active" : "")" asp-page="/Social/Wall" asp-route-tab="@WallModel.ReceivedTab">
-			<i class="bi bi-gift-fill mr-1"></i>@Localizer["WallReceived"]
+			<i class="bi bi-gift-fill me-1"></i>@Localizer["WallReceived"]
 		</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link @(Model.Tab == WallModel.FriendsTab ? "active" : "")" asp-page="/Social/Wall" asp-route-tab="@WallModel.FriendsTab">
-			<i class="bi bi-people-fill mr-1"></i>@Localizer["WallFriends"]
+			<i class="bi bi-people-fill me-1"></i>@Localizer["WallFriends"]
 		</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link @(Model.Tab == WallModel.CommunityTab ? "active" : "")" asp-page="/Social/Wall" asp-route-tab="@WallModel.CommunityTab">
-			<i class="bi bi-globe2 mr-1"></i>@Localizer["WallCommunity"]
+			<i class="bi bi-globe2 me-1"></i>@Localizer["WallCommunity"]
 		</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link @(Model.Tab == WallModel.MineTab ? "active" : "")" asp-page="/Social/Wall" asp-route-tab="@WallModel.MineTab">
-			<i class="bi bi-person-fill mr-1"></i>@Localizer["WallMine"]
+			<i class="bi bi-person-fill me-1"></i>@Localizer["WallMine"]
 		</a>
 	</li>
 </ul>
 
 @if (Model.Tab != WallModel.MineTab && Model.Posts.Any(x => x.CanHelp))
 {
-	<form asp-page-handler="HelpAll" method="post" class="mb-0 ml-3">
+	<form asp-page-handler="HelpAll" method="post" class="mb-0 ms-3">
 		@foreach (var post in Model.Posts.Where(x => x.CanHelp))
 		{
 			<input type="hidden" name="postIds" value="@post.Id"/>
@@ -61,8 +42,8 @@
 		<input type="hidden" name="tab" value="@Model.Tab"/>
 		<input type="hidden" name="helpable" value="@Model.OnlyHelpable.ToString()"/>
 		<input type="hidden" name="pageNumber" value="@Model.CurrentPage"/>
-		<button type="submit" class="btn btn-success font-weight-bold text-nowrap">
-			<i class="bi bi-check2-all mr-1"></i>@Localizer["WallHelpAll"]
+		<button type="submit" class="btn btn-success fw-bold text-nowrap">
+			<i class="bi bi-check2-all me-1"></i>@Localizer["WallHelpAll"]
 		</button>
 	</form>
 }
@@ -72,7 +53,7 @@
 {
 	<div class="mb-3">
 		<a class="btn btn-sm @(Model.OnlyHelpable ? "btn-primary" : "btn-outline-primary")" asp-page="/Social/Wall" asp-route-tab="@Model.Tab" asp-route-helpable="@(!Model.OnlyHelpable)">
-			<i class="bi bi-funnel-fill mr-1"></i>@Localizer["WallOnlyHelpable"]
+			<i class="bi bi-funnel-fill me-1"></i>@Localizer["WallOnlyHelpable"]
 		</a>
 	</div>
 }
@@ -83,10 +64,10 @@
 	{
 		<div class="card border-0 shadow-sm mb-3">
 			<div class="card-body d-flex">
-				<img src="@post.AuthorPicture" alt="@post.AuthorName" class="rounded-circle border cv-avatar mr-3 align-self-start flex-shrink-0"/>
+				<img src="@post.AuthorPicture" alt="@post.AuthorName" class="rounded-circle border cv-avatar me-3 align-self-start flex-shrink-0"/>
 				<div class="flex-grow-1">
 					<div class="d-flex justify-content-between">
-						<div class="font-weight-bold text-dark">
+						<div class="fw-bold text-dark">
 							@post.AuthorName
 							@if (post.TargetName is not null)
 							{
@@ -99,7 +80,7 @@
 					<div class="d-flex mt-2">
 						@if (post.Text.ImageUrl is not null)
 						{
-							<img src="@post.Text.ImageUrl" alt="" class="mr-3" style="width: 90px; height: 90px; object-fit: contain"/>
+							<img src="@post.Text.ImageUrl" alt="" class="me-3" style="width: 90px; height: 90px; object-fit: contain"/>
 						}
 						<div>
 							<div class="text-dark">@(post.Text.Title ?? Localizer["WallGenericPost", post.AuthorName].Value)</div>
@@ -109,7 +90,7 @@
 							}
 							@if (!string.IsNullOrWhiteSpace(post.UserMessage))
 							{
-								<div class="font-italic small mt-2">“@post.UserMessage”</div>
+								<div class="fst-italic small mt-2">“@post.UserMessage”</div>
 							}
 						</div>
 					</div>
@@ -118,11 +99,11 @@
 						<small class="text-muted">
 							@if (post.Type is SocialPostType.Feed or SocialPostType.Crew && post.MaxHelpers > 0)
 							{
-								<i class="bi bi-hand-thumbs-up mr-1"></i>@($"{Localizer["WallHelpers"].Value} : {post.HelpersCount} / {post.MaxHelpers}")
+								<i class="bi bi-hand-thumbs-up me-1"></i>@($"{Localizer["WallHelpers"].Value} : {post.HelpersCount} / {post.MaxHelpers}")
 							}
 							@if (post.Expired)
 							{
-								<span class="badge badge-secondary ml-2">@Localizer["WallExpired"]</span>
+								<span class="badge text-bg-secondary ms-2">@Localizer["WallExpired"]</span>
 							}
 						</small>
 
@@ -133,26 +114,26 @@
 								<input type="hidden" name="tab" value="@Model.Tab"/>
 								<input type="hidden" name="helpable" value="@Model.OnlyHelpable.ToString()"/>
 								<input type="hidden" name="pageNumber" value="@Model.CurrentPage"/>
-								<button type="submit" class="btn btn-sm btn-primary font-weight-bold" disabled="@(!post.CanHelp)">
+								<button type="submit" class="btn btn-sm btn-primary fw-bold" disabled="@(!post.CanHelp)">
 									@if (post.Type == SocialPostType.Gift)
 									{
-										<i class="bi bi-gift mr-1"></i>@Localizer["WallAccept"]
+										<i class="bi bi-gift me-1"></i>@Localizer["WallAccept"]
 									}
 									else if (post.Type == SocialPostType.Request)
 									{
-										<i class="bi bi-box-arrow-up-right mr-1"></i>@Localizer["WallGive"]
+										<i class="bi bi-box-arrow-up-right me-1"></i>@Localizer["WallGive"]
 									}
 									else if (post.Type == SocialPostType.HotelVip)
 									{
-										<i class="bi bi-star mr-1"></i>@Localizer["WallGrantVip"]
+										<i class="bi bi-star me-1"></i>@Localizer["WallGrantVip"]
 									}
 									else if (post.Type == SocialPostType.Crew)
 									{
-										<i class="bi bi-person-plus mr-1"></i>@(post.AlreadyHelped ? Localizer["WallCrewJoinedButton"] : Localizer["WallJoinCrew"])
+										<i class="bi bi-person-plus me-1"></i>@(post.AlreadyHelped ? Localizer["WallCrewJoinedButton"] : Localizer["WallJoinCrew"])
 									}
 									else
 									{
-										<i class="bi bi-hand-thumbs-up mr-1"></i>@(post.AlreadyHelped ? Localizer["WallAlreadyHelped"] : Localizer["WallHelp"])
+										<i class="bi bi-hand-thumbs-up me-1"></i>@(post.AlreadyHelped ? Localizer["WallAlreadyHelped"] : Localizer["WallHelp"])
 									}
 								</button>
 							</form>
@@ -162,7 +143,7 @@
 					@if (Model.Tab == WallModel.MineTab && post.HelperNames.Any())
 					{
 						<div class="small text-muted mt-2">
-							<i class="bi bi-people mr-1"></i>@string.Join(", ", post.HelperNames)
+							<i class="bi bi-people me-1"></i>@string.Join(", ", post.HelperNames)
 						</div>
 					}
 				</div>

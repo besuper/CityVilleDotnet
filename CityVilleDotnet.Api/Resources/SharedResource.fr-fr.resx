@@ -689,4 +689,16 @@
     <data name="SettingsDiscordDescription" xml:space="preserve">
         <value>Liez votre compte Discord pour ne jamais perdre l'accès à votre compte.</value>
     </data>
+    <data name="Close" xml:space="preserve">
+        <value>Fermer</value>
+    </data>
+    <data name="ErrorTitle" xml:space="preserve">
+        <value>Une erreur est survenue</value>
+    </data>
+    <data name="ErrorDescription" xml:space="preserve">
+        <value>Une erreur inattendue est survenue lors du traitement de votre requête. Veuillez réessayer plus tard.</value>
+    </data>
+    <data name="ErrorDetails" xml:space="preserve">
+        <value>Détails de l'erreur</value>
+    </data>
 </root>

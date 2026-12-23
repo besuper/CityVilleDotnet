@@ -6,15 +6,15 @@
 	const int previewLength = 400;
 }
 
-<h4 class="font-outfit font-weight-bold text-dark mb-4">
-	<i class="bi bi-journal-text mr-2 text-primary"></i>@Localizer["Logs"]
+<h4 class="font-outfit fw-bold text-dark mb-4">
+	<i class="bi bi-journal-text me-2 text-primary"></i>@Localizer["Logs"]
 </h4>
 
 <div class="card border-0 shadow-sm mb-4">
 	<div class="card-body">
-		<form method="get" class="form-row">
+		<form method="get" class="row gx-2">
 			<div class="col-12 col-md-3 mb-2">
-				<select class="custom-select" name="SelectedFile">
+				<select class="form-select" name="SelectedFile">
 					<option value="@LogsModel.AllFiles" selected="@(Model.SelectedFile == LogsModel.AllFiles)">@Localizer["AllFiles"]</option>
 					@foreach (var file in Model.Files)
 					{
@@ -23,7 +23,7 @@
 				</select>
 			</div>
 			<div class="col-12 col-md-2 mb-2">
-				<select class="custom-select" name="Level">
+				<select class="form-select" name="Level">
 					<option value="">@Localizer["AllLevels"]</option>
 					@foreach (var level in LogsModel.Levels)
 					{
@@ -34,9 +34,7 @@
 			<div class="col-12 col-md-7 mb-2">
 				<div class="input-group">
 					<input type="text" class="form-control" name="Search" value="@Model.Search" maxlength="256" placeholder="@Localizer["SearchLogs"]"/>
-					<div class="input-group-append">
-						<button type="submit" class="btn btn-primary font-weight-bold"><i class="bi bi-search mr-1"></i>@Localizer["Search"]</button>
-					</div>
+					<button type="submit" class="btn btn-primary fw-bold"><i class="bi bi-search me-1"></i>@Localizer["Search"]</button>
 				</div>
 			</div>
 		</form>
@@ -46,12 +44,12 @@
 <div class="card border-0 shadow-sm">
 	<div class="card-body">
 		<div class="d-flex align-items-center justify-content-between mb-3">
-			<span class="font-weight-bold text-dark">
+			<span class="fw-bold text-dark">
 				@Model.TotalCount.ToString("N0") @Localizer["Results"]
 			</span>
 			@if (Model.Truncated)
 			{
-				<span class="text-warning small"><i class="bi bi-exclamation-triangle mr-1"></i>@Localizer["LogsTruncated", LogFileReader.MaxResults]</span>
+				<span class="text-warning small"><i class="bi bi-exclamation-triangle me-1"></i>@Localizer["LogsTruncated", LogFileReader.MaxResults]</span>
 			}
 		</div>
 
@@ -71,7 +69,7 @@
 								@if (entry.Message.Length > previewLength)
 								{
 									<details>
-										<summary class="text-monospace text-break">@(entry.Message[..previewLength])…</summary>
+										<summary class="font-monospace text-break">@(entry.Message[..previewLength])…</summary>
 										<pre class="small text-break mb-0 mt-1" style="white-space:pre-wrap">@entry.Message</pre>
 									</details>
 								}

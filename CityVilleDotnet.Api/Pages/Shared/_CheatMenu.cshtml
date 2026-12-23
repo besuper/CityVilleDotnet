@@ -2,7 +2,7 @@
 
 <div id="cheatCard" class="card mt-3">
 	<div class="card-header d-flex align-items-center justify-content-between py-2" role="button"
-	     data-toggle="collapse" data-target="#cheatPanel" aria-expanded="false" aria-controls="cheatPanel">
+	     data-bs-toggle="collapse" data-bs-target="#cheatPanel" aria-expanded="false" aria-controls="cheatPanel">
 		@Localizer["CheatMenu"]
 		<i class="bi bi-chevron-down"></i>
 	</div>
@@ -14,30 +14,30 @@
 
 			<div class="row g-2 mb-2">
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["Gold"]</label>
+					<label class="form-label mb-0">@Localizer["Gold"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatGold">
 				</div>
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["Cash"]</label>
+					<label class="form-label mb-0">@Localizer["Cash"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatCash">
 				</div>
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["XP"]</label>
+					<label class="form-label mb-0">@Localizer["XP"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatXp">
 				</div>
 			</div>
 
 			<div class="row g-2 mb-2">
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["Level"]</label>
+					<label class="form-label mb-0">@Localizer["Level"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatLevel">
 				</div>
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["Goods"]</label>
+					<label class="form-label mb-0">@Localizer["Goods"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatGoods">
 				</div>
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["PremiumGoods"]</label>
+					<label class="form-label mb-0">@Localizer["PremiumGoods"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatPremiumGoods">
 				</div>
 			</div>
@@ -50,14 +50,14 @@
 
 			<div class="row g-2 mb-2">
 				<div class="col">
-					<label class="form-label form-label-sm mb-0">@Localizer["ItemName"]</label>
-					<a href="~/Items" target="_blank" class="small ml-1"><i class="bi bi-box-arrow-up-right mr-1"></i>@Localizer["ItemList"]</a>
+					<label class="form-label mb-0">@Localizer["ItemName"]</label>
+					<a href="~/Items" target="_blank" class="small ms-1 text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i>@Localizer["ItemList"]</a>
 					<input type="text" class="form-control form-control-sm" id="cheatItemName"
 					       placeholder="e.g. decorative_light">
 				</div>
 
 				<div class="col-3">
-					<label class="form-label form-label-sm mb-0">@Localizer["Amount"]</label>
+					<label class="form-label mb-0">@Localizer["Amount"]</label>
 					<input type="number" class="form-control form-control-sm" id="cheatItemAmount" value="1" min="1">
 				</div>
 			</div>

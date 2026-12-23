@@ -21,9 +21,6 @@ public class SettingsModel(UserManager<ApplicationUser> userManager, SignInManag
     public bool DiscordEnabled { get; set; }
     public bool DiscordLinked { get; set; }
 
-    public string? ErrorMessage { get; set; }
-    public string? SuccessMessage { get; set; }
-
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         var currentUser = await userManager.GetUserAsync(User);
@@ -53,7 +50,7 @@ public class SettingsModel(UserManager<ApplicationUser> userManager, SignInManag
         currentUser.SetFlashPlayer(FlashPlayer);
         await userManager.UpdateAsync(currentUser);
 
-        SuccessMessage = localizer["SettingsSaved"];
+        TempData["Success"] = localizer["SettingsSaved"].Value;
 
         return await LoadAsync(currentUser, ct);
     }
@@ -79,7 +76,7 @@ public class SettingsModel(UserManager<ApplicationUser> userManager, SignInManag
 
         if (info is null)
         {
-            ErrorMessage = localizer["DiscordLinkFailed"];
+            TempData["Error"] = localizer["DiscordLinkFailed"].Value;
         }
         else
         {
@@ -89,11 +86,11 @@ public class SettingsModel(UserManager<ApplicationUser> userManager, SignInManag
 
             if (result.Succeeded)
             {
-                SuccessMessage = localizer["DiscordLinked"];
+                TempData["Success"] = localizer["DiscordLinked"].Value;
             }
             else
             {
-                ErrorMessage = localizer["DiscordAlreadyLinked"];
+                TempData["Error"] = localizer["DiscordAlreadyLinked"].Value;
             }
         }
 

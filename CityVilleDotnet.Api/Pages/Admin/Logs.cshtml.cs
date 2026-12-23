@@ -54,9 +54,9 @@ public class LogsModel(LogFileReader logFileReader) : PageModel
 
     public static string GetLevelBadge(string level) => level switch
     {
-        "Fatal" or "Error" => "badge-danger",
-        "Warning" => "badge-warning",
-        "Information" => "badge-info",
-        _ => "badge-secondary"
+        "Fatal" or "Error" => "text-bg-danger",
+        "Warning" => "text-bg-warning",
+        "Information" => "text-bg-info",
+        _ => "text-bg-secondary"
     };
 }

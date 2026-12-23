@@ -8,92 +8,92 @@
 
 <div class="card border-0 shadow-sm mb-4">
 	<div class="card-body d-flex align-items-center flex-wrap">
-		<img src="@(player.ProfilePictureUrl ?? "/blank.png")" alt="@player.Username" class="rounded-circle border mr-3" style="width:56px;height:56px;"/>
-		<div class="mr-auto">
-			<h4 class="font-outfit font-weight-bold text-dark mb-1">
+		<img src="@(player.ProfilePictureUrl ?? "/blank.png")" alt="@player.Username" class="rounded-circle border me-3" style="width:56px;height:56px;"/>
+		<div class="me-auto">
+			<h4 class="font-outfit fw-bold text-dark mb-1">
 				@player.Username
 				@if (player.AppUser?.IsAdmin == true)
 				{
-					<span class="badge badge-danger ml-1 small">@Localizer["Admin"]</span>
+					<span class="badge text-bg-danger ms-1 small">@Localizer["Admin"]</span>
 				}
 				@if (Model.IsOnline)
 				{
-					<span class="badge badge-success ml-1 small">@Localizer["Online"]</span>
+					<span class="badge text-bg-success ms-1 small">@Localizer["Online"]</span>
 				}
 			</h4>
 			<div class="text-muted small">
-				Snuid @player.Snuid · <span class="text-monospace">@player.Id</span>
+				Snuid @player.Snuid · <span class="font-monospace">@player.Id</span>
 			</div>
 			<div class="text-muted small">
-				<i class="bi bi-calendar3 mr-1"></i>@Localizer["MemberSince"] @player.CreationTimestamp.ToString("dd/MM/yyyy HH:mm")
+				<i class="bi bi-calendar3 me-1"></i>@Localizer["MemberSince"] @player.CreationTimestamp.ToString("dd/MM/yyyy HH:mm")
 				@if (player.LastTrackingTimestamp > DateTimeOffset.MinValue)
 				{
-					<span class="ml-2"><i class="bi bi-clock-history mr-1"></i>@Localizer["LastActivity"] @player.LastTrackingTimestamp.ToString("dd/MM/yyyy HH:mm:ss")</span>
+					<span class="ms-2"><i class="bi bi-clock-history me-1"></i>@Localizer["LastActivity"] @player.LastTrackingTimestamp.ToString("dd/MM/yyyy HH:mm:ss")</span>
 				}
 			</div>
 		</div>
 		<a asp-page="/Admin/Players/Index" class="btn btn-outline-secondary btn-sm mt-2 mt-md-0">
-			<i class="bi bi-arrow-left mr-1"></i>@Localizer["Players"]
+			<i class="bi bi-arrow-left me-1"></i>@Localizer["Players"]
 		</a>
 	</div>
 </div>
 
 <ul class="nav nav-tabs mb-3" role="tablist">
-	<li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#overview" role="tab"><i class="bi bi-person mr-1"></i>@Localizer["Profile"]</a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#inventory" role="tab"><i class="bi bi-box-seam mr-1"></i>@Localizer["Inventory"] <span class="badge badge-secondary">@player.InventoryItems.Count</span></a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#quests" role="tab"><i class="bi bi-flag mr-1"></i>@Localizer["Quests"] <span class="badge badge-secondary">@player.Quests.Count</span></a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#coupons" role="tab"><i class="bi bi-ticket-perforated mr-1"></i>@Localizer["Coupons"] <span class="badge badge-secondary">@player.Coupons.Count</span></a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#flags" role="tab"><i class="bi bi-toggles mr-1"></i>@Localizer["Flags"] <span class="badge badge-secondary">@player.Flags.Count</span></a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#seenflags" role="tab"><i class="bi bi-eye mr-1"></i>@Localizer["SeenFlags"] <span class="badge badge-secondary">@player.SeenFlags.Count</span></a></li>
-	<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#worlds" role="tab"><i class="bi bi-buildings mr-1"></i>@Localizer["Worlds"] <span class="badge badge-secondary">@Model.Worlds.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#overview" role="tab"><i class="bi bi-person me-1"></i>@Localizer["Profile"]</a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#inventory" role="tab"><i class="bi bi-box-seam me-1"></i>@Localizer["Inventory"] <span class="badge text-bg-secondary">@player.InventoryItems.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#quests" role="tab"><i class="bi bi-flag me-1"></i>@Localizer["Quests"] <span class="badge text-bg-secondary">@player.Quests.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#coupons" role="tab"><i class="bi bi-ticket-perforated me-1"></i>@Localizer["Coupons"] <span class="badge text-bg-secondary">@player.Coupons.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#flags" role="tab"><i class="bi bi-toggles me-1"></i>@Localizer["Flags"] <span class="badge text-bg-secondary">@player.Flags.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#seenflags" role="tab"><i class="bi bi-eye me-1"></i>@Localizer["SeenFlags"] <span class="badge text-bg-secondary">@player.SeenFlags.Count</span></a></li>
+	<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#worlds" role="tab"><i class="bi bi-buildings me-1"></i>@Localizer["Worlds"] <span class="badge text-bg-secondary">@Model.Worlds.Count</span></a></li>
 </ul>
 
 <div class="tab-content">
 	<div class="tab-pane fade show active" id="overview" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-wallet2 mr-2 text-primary"></i>@Localizer["Resources"] &amp; @Localizer["Progression"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-wallet2 me-2 text-primary"></i>@Localizer["Resources"] &amp; @Localizer["Progression"]</h6>
 				<form method="post" asp-page-handler="UpdatePlayer" asp-route-id="@player.Id">
-					<div class="form-row">
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="gold">@Localizer["Gold"]</label>
+					<div class="row gx-2">
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="gold">@Localizer["Gold"]</label>
 							<input type="number" min="0" class="form-control" id="gold" name="input.Gold" value="@player.Gold" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="cash">@Localizer["Cash"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="cash">@Localizer["Cash"]</label>
 							<input type="number" min="0" class="form-control" id="cash" name="input.Cash" value="@player.Cash" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="goods">@Localizer["Goods"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="goods">@Localizer["Goods"]</label>
 							<input type="number" min="0" class="form-control" id="goods" name="input.Goods" value="@player.Goods" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="premiumGoods">@Localizer["PremiumGoods"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="premiumGoods">@Localizer["PremiumGoods"]</label>
 							<input type="number" min="0" class="form-control" id="premiumGoods" name="input.PremiumGoods" value="@player.PremiumGoods" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="level">@Localizer["Level"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="level">@Localizer["Level"]</label>
 							<input type="number" min="1" class="form-control" id="level" name="input.Level" value="@player.Level" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="xp">@Localizer["XP"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="xp">@Localizer["XP"]</label>
 							<input type="number" min="0" class="form-control" id="xp" name="input.Xp" value="@player.Xp" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="socialLevel">@Localizer["SocialLevel"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="socialLevel">@Localizer["SocialLevel"]</label>
 							<input type="number" min="1" class="form-control" id="socialLevel" name="input.SocialLevel" value="@player.SocialLevel" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="socialXp">@Localizer["SocialXp"]</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="socialXp">@Localizer["SocialXp"]</label>
 							<input type="number" min="0" class="form-control" id="socialXp" name="input.SocialXp" value="@player.SocialXp" required/>
 						</div>
-						<div class="form-group col-6 col-md-3">
-							<label class="small font-weight-bold" for="energy">@Localizer["Energy"] (max @player.EnergyMax)</label>
+						<div class="mb-3 col-6 col-md-3">
+							<label class="form-label small fw-bold" for="energy">@Localizer["Energy"] (max @player.EnergyMax)</label>
 							<input type="number" min="0" class="form-control" id="energy" name="input.Energy" value="@player.Energy" required/>
 						</div>
 					</div>
-					<button type="submit" class="btn btn-primary font-weight-bold">
-						<i class="bi bi-save mr-1"></i>@Localizer["Save"]
+					<button type="submit" class="btn btn-primary fw-bold">
+						<i class="bi bi-save me-1"></i>@Localizer["Save"]
 					</button>
 				</form>
 			</div>
@@ -102,11 +102,11 @@
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body d-flex align-items-center justify-content-between flex-wrap">
 				<div>
-					<h6 class="font-weight-bold text-dark mb-1"><i class="bi bi-shield-lock mr-2 text-danger"></i>@Localizer["Admin"]</h6>
+					<h6 class="fw-bold text-dark mb-1"><i class="bi bi-shield-lock me-2 text-danger"></i>@Localizer["Admin"]</h6>
 					<div class="text-muted small">@(player.AppUser?.IsAdmin == true ? Localizer["AdminIsAdmin"] : Localizer["AdminIsNotAdmin"])</div>
 				</div>
 				<form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@player.Id" data-confirm="@Localizer["AdminConfirm"]">
-					<button type="submit" class="btn btn-sm font-weight-bold @(player.AppUser?.IsAdmin == true ? "btn-outline-danger" : "btn-outline-primary")">
+					<button type="submit" class="btn btn-sm fw-bold @(player.AppUser?.IsAdmin == true ? "btn-outline-danger" : "btn-outline-primary")">
 						@(player.AppUser?.IsAdmin == true ? Localizer["AdminRevoke"] : Localizer["AdminGrant"])
 					</button>
 				</form>
@@ -116,12 +116,12 @@
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body d-flex align-items-center justify-content-between flex-wrap">
 				<div>
-					<h6 class="font-weight-bold text-dark mb-1"><i class="bi bi-person-badge mr-2 text-warning"></i>@Localizer["AdminImpersonate"]</h6>
+					<h6 class="fw-bold text-dark mb-1"><i class="bi bi-person-badge me-2 text-warning"></i>@Localizer["AdminImpersonate"]</h6>
 					<div class="text-muted small">@Localizer["AdminImpersonateDescription"]</div>
 				</div>
 				<form method="post" asp-page-handler="Impersonate" asp-route-id="@player.Id" data-confirm="@Localizer["AdminImpersonateConfirm"]">
-					<button type="submit" class="btn btn-sm btn-outline-warning font-weight-bold">
-						<i class="bi bi-box-arrow-in-right mr-1"></i>@Localizer["AdminImpersonate"]
+					<button type="submit" class="btn btn-sm btn-outline-warning fw-bold">
+						<i class="bi bi-box-arrow-in-right me-1"></i>@Localizer["AdminImpersonate"]
 					</button>
 				</form>
 			</div>
@@ -131,9 +131,9 @@
 	<div class="tab-pane fade" id="inventory" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-plus-circle mr-2 text-primary"></i>@Localizer["AddItem"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>@Localizer["AddItem"]</h6>
 				<form method="post" asp-page-handler="AddItem" asp-route-id="@player.Id">
-					<div class="form-row">
+					<div class="row gx-2">
 						<div class="col-12 col-md-7 mb-2">
 							<input type="text" class="form-control" name="itemName" maxlength="64" placeholder="@Localizer["ItemName"]" required/>
 						</div>
@@ -141,7 +141,7 @@
 							<input type="number" class="form-control" name="amount" min="1" value="1" required/>
 						</div>
 						<div class="col-6 col-md-3 mb-2">
-							<button type="submit" class="btn btn-primary btn-block font-weight-bold"><i class="bi bi-plus-lg mr-1"></i>@Localizer["AddItem"]</button>
+							<button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-plus-lg me-1"></i>@Localizer["AddItem"]</button>
 						</div>
 					</div>
 				</form>
@@ -166,16 +166,16 @@
 							@foreach (var item in player.InventoryItems.OrderBy(x => x.StorageType).ThenBy(x => x.Name))
 							{
 								<tr>
-									<td class="align-middle text-monospace small">@item.Name</td>
+									<td class="align-middle font-monospace small">@item.Name</td>
 									<td class="align-middle small text-muted">@(item.StorageType ?? "-")</td>
 									<td>
 										<form method="post" asp-page-handler="UpdateItem" asp-route-id="@player.Id" class="d-flex">
 											<input type="hidden" name="itemId" value="@item.Id"/>
-											<input type="number" class="form-control form-control-sm mr-2" name="amount" min="1" value="@item.Amount" required/>
+											<input type="number" class="form-control form-control-sm me-2" name="amount" min="1" value="@item.Amount" required/>
 											<button type="submit" class="btn btn-sm btn-outline-primary" title="@Localizer["Save"]"><i class="bi bi-save"></i></button>
 										</form>
 									</td>
-									<td class="text-right">
+									<td class="text-end">
 										<form method="post" asp-page-handler="DeleteItem" asp-route-id="@player.Id" data-confirm="@Localizer["AdminDeleteConfirm"]">
 											<input type="hidden" name="itemId" value="@item.Id"/>
 											<button type="submit" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]"><i class="bi bi-trash"></i></button>
@@ -198,14 +198,14 @@
 	<div class="tab-pane fade" id="quests" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-play-circle mr-2 text-primary"></i>@Localizer["StartQuest"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-play-circle me-2 text-primary"></i>@Localizer["StartQuest"]</h6>
 				<form method="post" asp-page-handler="StartQuest" asp-route-id="@player.Id">
-					<div class="form-row">
+					<div class="row gx-2">
 						<div class="col-12 col-md-9 mb-2">
 							<input type="text" class="form-control" name="questName" maxlength="64" placeholder="@Localizer["QuestName"]" required/>
 						</div>
 						<div class="col-12 col-md-3 mb-2">
-							<button type="submit" class="btn btn-primary btn-block font-weight-bold"><i class="bi bi-play-fill mr-1"></i>@Localizer["StartQuest"]</button>
+							<button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-play-fill me-1"></i>@Localizer["StartQuest"]</button>
 						</div>
 					</div>
 				</form>
@@ -231,13 +231,13 @@
 							@foreach (var quest in player.Quests.OrderBy(x => x.QuestType).ThenByDescending(x => x.CreatedAt))
 							{
 								<tr>
-									<td class="align-middle text-monospace small">@quest.Name</td>
+									<td class="align-middle font-monospace small">@quest.Name</td>
 									<td class="align-middle small">[@string.Join(", ", quest.Progress)]</td>
 									<td class="align-middle small text-muted">@quest.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
 									<td>
 										<form method="post" asp-page-handler="UpdateQuest" asp-route-id="@player.Id" class="d-flex">
 											<input type="hidden" name="questId" value="@quest.Id"/>
-											<select class="custom-select custom-select-sm mr-2" name="questType">
+											<select class="form-select form-select-sm me-2" name="questType">
 												@foreach (var type in Enum.GetValues<QuestType>())
 												{
 													<option value="@type" selected="@(type == quest.QuestType)">@type</option>
@@ -246,7 +246,7 @@
 											<button type="submit" class="btn btn-sm btn-outline-primary" title="@Localizer["Save"]"><i class="bi bi-save"></i></button>
 										</form>
 									</td>
-									<td class="text-right">
+									<td class="text-end">
 										<form method="post" asp-page-handler="DeleteQuest" asp-route-id="@player.Id" data-confirm="@Localizer["AdminDeleteConfirm"]">
 											<input type="hidden" name="questId" value="@quest.Id"/>
 											<button type="submit" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]"><i class="bi bi-trash"></i></button>
@@ -269,9 +269,9 @@
 	<div class="tab-pane fade" id="coupons" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-plus-circle mr-2 text-primary"></i>@Localizer["AddCoupon"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>@Localizer["AddCoupon"]</h6>
 				<form method="post" asp-page-handler="AddCoupon" asp-route-id="@player.Id">
-					<div class="form-row">
+					<div class="row gx-2">
 						<div class="col-12 col-md-6 mb-2">
 							<input type="text" class="form-control" name="couponName" maxlength="64" placeholder="@Localizer["CouponName"]" required/>
 						</div>
@@ -279,7 +279,7 @@
 							<input type="number" class="form-control" name="worldFlatId" min="1" placeholder="@Localizer["CouponWorldFlatId"]"/>
 						</div>
 						<div class="col-12 col-md-3 mb-2">
-							<button type="submit" class="btn btn-primary btn-block font-weight-bold"><i class="bi bi-plus-lg mr-1"></i>@Localizer["AddCoupon"]</button>
+							<button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-plus-lg me-1"></i>@Localizer["AddCoupon"]</button>
 						</div>
 					</div>
 				</form>
@@ -303,9 +303,9 @@
 							@foreach (var coupon in player.Coupons.OrderBy(x => x.WorldFlatId).ThenBy(x => x.Name))
 							{
 								<tr>
-									<td class="align-middle text-monospace small">@coupon.Name</td>
+									<td class="align-middle font-monospace small">@coupon.Name</td>
 									<td class="align-middle small text-muted">@(coupon.WorldFlatId?.ToString() ?? "-")</td>
-									<td class="text-right">
+									<td class="text-end">
 										<form method="post" asp-page-handler="DeleteCoupon" asp-route-id="@player.Id" data-confirm="@Localizer["AdminDeleteConfirm"]">
 											<input type="hidden" name="couponId" value="@coupon.Id"/>
 											<button type="submit" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]"><i class="bi bi-trash"></i></button>
@@ -328,9 +328,9 @@
 	<div class="tab-pane fade" id="flags" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-plus-circle mr-2 text-primary"></i>@Localizer["AddFlag"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>@Localizer["AddFlag"]</h6>
 				<form method="post" asp-page-handler="AddFlag" asp-route-id="@player.Id">
-					<div class="form-row">
+					<div class="row gx-2">
 						<div class="col-12 col-md-6 mb-2">
 							<input type="text" class="form-control" name="flagName" maxlength="64" placeholder="@Localizer["FlagName"]" required/>
 						</div>
@@ -338,7 +338,7 @@
 							<input type="number" class="form-control" name="value" value="1" placeholder="@Localizer["Value"]" required/>
 						</div>
 						<div class="col-12 col-md-3 mb-2">
-							<button type="submit" class="btn btn-primary btn-block font-weight-bold"><i class="bi bi-plus-lg mr-1"></i>@Localizer["AddFlag"]</button>
+							<button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-plus-lg me-1"></i>@Localizer["AddFlag"]</button>
 						</div>
 					</div>
 				</form>
@@ -363,16 +363,16 @@
 							@foreach (var flag in player.Flags.OrderBy(x => x.Name))
 							{
 								<tr>
-									<td class="align-middle text-monospace small">@flag.Name</td>
+									<td class="align-middle font-monospace small">@flag.Name</td>
 									<td>
 										<form method="post" asp-page-handler="UpdateFlag" asp-route-id="@player.Id" class="d-flex">
 											<input type="hidden" name="flagId" value="@flag.Id"/>
-											<input type="number" class="form-control form-control-sm mr-2" name="value" value="@flag.Value" required/>
+											<input type="number" class="form-control form-control-sm me-2" name="value" value="@flag.Value" required/>
 											<button type="submit" class="btn btn-sm btn-outline-primary" title="@Localizer["Save"]"><i class="bi bi-save"></i></button>
 										</form>
 									</td>
 									<td class="align-middle small text-muted">@flag.LastModified.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
-									<td class="text-right">
+									<td class="text-end">
 										<form method="post" asp-page-handler="DeleteFlag" asp-route-id="@player.Id" data-confirm="@Localizer["AdminDeleteConfirm"]">
 											<input type="hidden" name="flagId" value="@flag.Id"/>
 											<button type="submit" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]"><i class="bi bi-trash"></i></button>
@@ -395,9 +395,9 @@
 	<div class="tab-pane fade" id="seenflags" role="tabpanel">
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
-				<h6 class="font-weight-bold text-dark mb-3"><i class="bi bi-plus-circle mr-2 text-primary"></i>@Localizer["AddSeenFlag"]</h6>
+				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>@Localizer["AddSeenFlag"]</h6>
 				<form method="post" asp-page-handler="AddSeenFlag" asp-route-id="@player.Id">
-					<div class="form-row">
+					<div class="row gx-2">
 						<div class="col-12 col-md-6 mb-2">
 							<input type="text" class="form-control" name="key" maxlength="64" placeholder="@Localizer["Name"]" required/>
 						</div>
@@ -405,7 +405,7 @@
 							<input type="number" class="form-control" name="value" placeholder="@Localizer["Value"]"/>
 						</div>
 						<div class="col-12 col-md-3 mb-2">
-							<button type="submit" class="btn btn-primary btn-block font-weight-bold"><i class="bi bi-plus-lg mr-1"></i>@Localizer["AddSeenFlag"]</button>
+							<button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-plus-lg me-1"></i>@Localizer["AddSeenFlag"]</button>
 						</div>
 					</div>
 				</form>
@@ -429,15 +429,15 @@
 							@foreach (var seenFlag in player.SeenFlags.OrderBy(x => x.Key))
 							{
 								<tr>
-									<td class="align-middle text-monospace small">@seenFlag.Key</td>
+									<td class="align-middle font-monospace small">@seenFlag.Key</td>
 									<td>
 										<form method="post" asp-page-handler="UpdateSeenFlag" asp-route-id="@player.Id" class="d-flex">
 											<input type="hidden" name="seenFlagId" value="@seenFlag.Id"/>
-											<input type="number" class="form-control form-control-sm mr-2" name="value" value="@seenFlag.Value"/>
+											<input type="number" class="form-control form-control-sm me-2" name="value" value="@seenFlag.Value"/>
 											<button type="submit" class="btn btn-sm btn-outline-primary" title="@Localizer["Save"]"><i class="bi bi-save"></i></button>
 										</form>
 									</td>
-									<td class="text-right">
+									<td class="text-end">
 										<form method="post" asp-page-handler="DeleteSeenFlag" asp-route-id="@player.Id" data-confirm="@Localizer["AdminDeleteConfirm"]">
 											<input type="hidden" name="seenFlagId" value="@seenFlag.Id"/>
 											<button type="submit" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]"><i class="bi bi-trash"></i></button>
@@ -464,13 +464,13 @@
 				<div class="col mb-3">
 					<div class="card border-0 shadow-sm h-100">
 						<div class="card-body">
-							<h6 class="font-weight-bold text-dark mb-1">@world.WorldName</h6>
+							<h6 class="fw-bold text-dark mb-1">@world.WorldName</h6>
 							<div class="text-muted small mb-2">@world.Type</div>
-							<div class="small"><i class="bi bi-people mr-1"></i>@Localizer["Population"] : @world.Population.ToString("N0") / @world.PopulationCap.ToString("N0")</div>
-							<div class="small"><i class="bi bi-arrows-fullscreen mr-1"></i>@Localizer["MapSize"] : @world.SizeX × @world.SizeY</div>
-							<div class="small mb-3"><i class="bi bi-house mr-1"></i>@Localizer["Objects"] : @world.ObjectsCount.ToString("N0")</div>
-							<a asp-page="/Admin/Players/Objects" asp-route-id="@player.Id" asp-route-SelectedWorld="@world.Type" class="btn btn-sm btn-outline-primary font-weight-bold">
-								<i class="bi bi-pencil-square mr-1"></i>@Localizer["ManageObjects"]
+							<div class="small"><i class="bi bi-people me-1"></i>@Localizer["Population"] : @world.Population.ToString("N0") / @world.PopulationCap.ToString("N0")</div>
+							<div class="small"><i class="bi bi-arrows-fullscreen me-1"></i>@Localizer["MapSize"] : @world.SizeX × @world.SizeY</div>
+							<div class="small mb-3"><i class="bi bi-house me-1"></i>@Localizer["Objects"] : @world.ObjectsCount.ToString("N0")</div>
+							<a asp-page="/Admin/Players/Objects" asp-route-id="@player.Id" asp-route-SelectedWorld="@world.Type" class="btn btn-sm btn-outline-primary fw-bold">
+								<i class="bi bi-pencil-square me-1"></i>@Localizer["ManageObjects"]
 							</a>
 						</div>
 					</div>
@@ -483,11 +483,13 @@
 @section Scripts {
 	<script>
 		document.addEventListener("DOMContentLoaded", () => {
-			if (location.hash) {
-				$('.nav-tabs a[href="' + location.hash + '"]').tab('show');
+			const tab = location.hash && document.querySelector('.nav-tabs a[href="' + location.hash + '"]');
+
+			if (tab) {
+				bootstrap.Tab.getOrCreateInstance(tab).show();
 			}
 
-			$('.nav-tabs a[data-toggle="tab"]').on('shown.bs.tab', e => history.replaceState(null, '', e.target.hash));
+			document.querySelector('.nav-tabs').addEventListener('shown.bs.tab', e => history.replaceState(null, '', e.target.hash));
 		});
 	</script>
 }
