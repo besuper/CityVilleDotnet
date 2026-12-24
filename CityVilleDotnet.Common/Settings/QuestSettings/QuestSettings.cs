@@ -184,6 +184,10 @@ public class QuestRewards
 {
     [XmlAttribute("gold")] public string? Gold { get; set; }
 
+    [XmlAttribute("coins")] public string? Coins { get; set; }
+
+    [XmlAttribute("premium_goods")] public string? PremiumGoods { get; set; }
+
     [XmlAttribute("xp")] public string? Xp { get; set; }
 
     [XmlAttribute("goods")] public string? Goods { get; set; }

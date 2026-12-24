@@ -106,6 +106,16 @@ public class Quest
             if (reward.Gold is not null)
                 player.AddCoins(int.Parse(reward.Gold));
 
+            if (reward.Coins is not null)
+            {
+                player.AddCoins(int.Parse(reward.Coins));
+            }
+
+            if (reward.PremiumGoods is not null)
+            {
+                player.AddPremiumGoods(int.Parse(reward.PremiumGoods));
+            }
+
             if (reward.Xp is not null)
                 player.AddXp(int.Parse(reward.Xp));
 
