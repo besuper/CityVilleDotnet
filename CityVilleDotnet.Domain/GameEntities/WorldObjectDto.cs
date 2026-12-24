@@ -146,7 +146,7 @@ public static class WorldObjectDtoMapper
 
         foreach (var counter in model.MechanicCounters)
         {
-            dto.MechanicData[counter.MechanicType] = counter.Count;
+            dto.MechanicData[counter.MechanicType] = counter.MechanicType == "build" ? new Dictionary<string, int> { ["energy"] = counter.Count } : counter.Count;
         }
 
         if (model.ParentMacroObjectId is not null)
