@@ -1,5 +1,18 @@
+<div align="center">
+
+<img src="docs/banner.jpg" alt="A CityVille city running on CityVille .NET" width="100%">
+
 # CityVille .NET
-> A .NET 11 backend recreation of the classic CityVille (2013 version) flash game
+
+**A .NET 11 backend recreation of the classic CityVille (2013 version) flash game**
+
+[![Build & test](https://github.com/besuper/CityVilleDotnet/actions/workflows/pr-build.yml/badge.svg?branch=2013)](https://github.com/besuper/CityVilleDotnet/actions/workflows/pr-build.yml)
+[![Release](https://img.shields.io/github/v/release/besuper/CityVilleDotnet?include_prereleases)](https://github.com/besuper/CityVilleDotnet/releases)
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![Discord](https://img.shields.io/discord/536575691563466772?logo=discord&logoColor=white&label=Discord)](https://discord.gg/xrNE6Hg)
+
+</div>
 
 **Beta status**: the game is playable and most core systems work, but many features are still being implemented.
 
@@ -89,15 +102,17 @@ Self-contained builds for Windows, Linux and macOS are published weekly as pre-r
     wwwroot/
     ├── assets/
     ├── lang/
-    ├── Game.2013.swf
+    ├── Game_rev2013.swf
     ├── Preloader.swf
     ├── EmbeddedArt.swf
     ├── FontMapper.swf
-    ├── gameSettings.xml
-    ├── questSettings.xml
+    ├── gameSettings_rev2013.xml
+    ├── questSettings_rev2013.xml
+    ├── craft_collections.xml
+    ├── creatives.xml
     ├── effectsConfig.xml
     ├── bootstrap.xml
-    └── settings.amf.z
+    └── settings_rev2013.amf.z
     ```
 
 **Note**: this project is for educational purposes only. All game assets remain the property of Zynga Inc.
