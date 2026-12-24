@@ -132,7 +132,7 @@
 		<div class="card border-0 shadow-sm mb-4">
 			<div class="card-body">
 				<h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>@Localizer["AddItem"]</h6>
-				<form method="post" asp-page-handler="AddItem" asp-route-id="@player.Id">
+				<form method="post" asp-page-handler="AddItem" asp-route-id="@player.Id" data-submit-once>
 					<div class="row gx-2">
 						<div class="col-12 col-md-7 mb-2">
 							<input type="text" class="form-control" name="itemName" maxlength="64" placeholder="@Localizer["ItemName"]" required/>
@@ -482,4 +482,5 @@
 
 @section Scripts {
 	<script src="~/js/admin-player.js" asp-append-version="true"></script>
+	<script src="~/js/submit-once.js" asp-append-version="true"></script>
 }

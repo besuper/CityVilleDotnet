@@ -86,7 +86,10 @@ public static class UserDtoMapper
                     Inventory = new InventoryDto
                     {
                         Count = model.CountInventoryItems(),
-                        Items = model.InventoryItems.Where(x => x.StorageType is null).ToDictionary(x => x.Name, x => x.Amount)
+                        Items = model.InventoryItems
+                            .Where(x => x.StorageType is null)
+                            .GroupBy(x => x.Name)
+                            .ToDictionary(group => group.Key, group => group.Sum(x => x.Amount))
                     },
                     RequestInventory = model.ToRequestInventoryDto(),
                     LastTrackingTimestamp = model.LastTrackingTimestamp.ToUnixTimeMilliseconds(),

@@ -43,11 +43,14 @@ function updateResources() {
 function addInventoryItem() {
 	const itemName = document.getElementById('cheatItemName').value.trim();
 	const amount = parseInt(document.getElementById('cheatItemAmount').value) || 1;
+	const button = document.getElementById('cheatAddItem');
 
 	if (!itemName) {
 		showCheatAlert('Enter an item name', 'warning');
 		return;
 	}
+
+	button.disabled = true;
 
 	fetch('/api/cheat/inventory', {
 		method: 'POST',
@@ -58,6 +61,8 @@ function addInventoryItem() {
 		else showCheatAlert('Error adding item', 'danger');
 	}).catch(function () {
 		showCheatAlert('Request failed', 'danger');
+	}).then(function () {
+		button.disabled = false;
 	});
 }
 
