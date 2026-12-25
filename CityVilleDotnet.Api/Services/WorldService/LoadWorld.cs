@@ -41,6 +41,7 @@ public sealed class LoadWorld(CityVilleDbContext context, ILogger<LoadWorld> log
             .ThenInclude(w => w.TrainOrder)
             .ThenInclude(o => o!.Workers)
             .Include(x => x.Coupons)
+            .Include(x => x.HotelGuests)
             .FirstOrDefaultAsync(x => x.Snuid == request.TargetUsedId, cancellationToken);
 
         if (playerToLoad is null)
@@ -58,7 +59,13 @@ public sealed class LoadWorld(CityVilleDbContext context, ILogger<LoadWorld> log
         else
         {
             // We don't save the switch world when visiting a friend, but we have to switch it because ToDto use GetWorld
-            context.Entry(playerToLoad).State = EntityState.Detached;
+            context.ChangeTracker.Clear();
+
+            var visitor = await context.Set<Player>().FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Unable to find player");
+
+            visitor.VisitWorld(request.Type);
+
+            await context.SaveChangesAsync(cancellationToken);
         }
         
         var otherWorlds = await context.Set<World>()
@@ -74,6 +81,8 @@ public sealed class LoadWorld(CityVilleDbContext context, ILogger<LoadWorld> log
         var response = AmfConverter.Convert(dtoUser.UserInfo) as ASObject;
         response!["franchises"] = new List<object>();
         response["firstTimeLoaded"] = firstTimeLoaded;
+        response["ugc"] = AmfConverter.Convert(playerToLoad.ToUgcMapDto());
+        response["orders"] = AmfConverter.Convert(playerToLoad.ToHotelOrdersDto(request.Type));
 
         return new CityVilleResponse().Data(response);
     }
