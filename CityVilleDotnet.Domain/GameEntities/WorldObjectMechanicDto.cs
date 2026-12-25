@@ -32,6 +32,11 @@ public class RemodelGateDto
     [JsonPropertyName("builds")] public int Builds { get; set; }
 }
 
+public class GateDataDto
+{
+    [JsonPropertyName("cashBought")] public bool CashBought { get; set; }
+}
+
 public class ContractDataDto
 {
     [JsonPropertyName("contractName")] public required string ContractName { get; set; }

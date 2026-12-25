@@ -135,4 +135,30 @@ public class ContractPlantTest(DatabaseFixture fixture) : IntegrationTest(fixtur
         var storedBuilding = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.Id == building.Id, TestContext.Current.CancellationToken);
         storedBuilding.State.Should().Be(WorldObjectState.Plowed);
     }
+
+    [Fact]
+    public async Task ContractPlant_DepotTruck_PaysGoodsAndCountsDispatchOnTheDepot()
+    {
+        var truck = Faker.WorldObject(itemName: "test_goods_truck", className: BuildingClassType.Truck, state: WorldObjectState.Plowed, worldFlatId: 5);
+        var dock = Faker.WorldObject(itemName: "test_dock", className: BuildingClassType.Storage, worldFlatId: 6);
+        var world = Faker.World(objects: [truck, dock]);
+        world.CreateMacroObject("test_dock_macro", "test_dock_macro", [truck, dock]);
+        var player = Faker.Player(world: world);
+        player.SetGoods(200);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new ContractPlant(Context).HandlePacket(CreateRequest(5, "GMPlant", "test_goods_truck_contract"), player.Id, TestContext.Current.CancellationToken);
+
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Goods.Should().Be(50);
+
+        var storedTruck = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.Id == truck.Id, TestContext.Current.CancellationToken);
+        storedTruck.State.Should().Be(WorldObjectState.Planted);
+
+        var storedDock = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.Id == dock.Id, TestContext.Current.CancellationToken);
+        storedDock.UpgradeActionCount.Should().Be(1);
+    }
 }

@@ -46,4 +46,6 @@ public enum WorldObjectState
     CurvedSwNw = 19,
     [Description("curved_NW_SW")]
     CurvedNwSw = 20,
+    [Description("locked")]
+    Locked = 21,
 }

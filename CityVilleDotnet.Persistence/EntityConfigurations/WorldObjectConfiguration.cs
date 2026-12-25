@@ -27,6 +27,7 @@ public class WorldObjectConfiguration : IEntityTypeConfiguration<WorldObject>
         builder.Property(x => x.SignMessage).IsRequired(false).HasMaxLength(10);
         builder.Property(x => x.ItemOwner).IsRequired(false).HasMaxLength(32);
         builder.Property(x => x.BoughtBusinessCount).IsSparse();
+        builder.Property(x => x.BoughtGateName).IsRequired(false).HasMaxLength(64);
 
         builder.HasIndex(x => new { x.Id, x.WorldFlatId }).IsUnique();
         builder.HasIndex(x => x.WorldFlatId);

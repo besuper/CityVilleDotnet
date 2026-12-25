@@ -301,12 +301,7 @@ public partial class Player
         var corpBusinessCount = keys.Any(x => x.Name == "corpBusinessCount") ? CountCorporationBusinesses(obj) : 0;
         var currentAmount = keys.Sum(x => x.Name == "corpBusinessCount" ? (obj.BoughtBusinessCount ?? 0) + corpBusinessCount : obj.GetStatusGateKeyValue(x.Name));
 
-        // WorldObjectStatusGate::computeTotalCost
-        if (gate.CashCost > 0 && totalAmount > 0 && currentAmount < totalAmount)
-        {
-            var progress = 1 - (double)(totalAmount - currentAmount) / totalAmount;
-            RemoveCash(Math.Max((int)Math.Floor((1 - progress) * gate.CashCost), 1));
-        }
+        PayRemainingGate(gate, currentAmount, totalAmount);
 
         foreach (var key in keys)
         {
@@ -319,6 +314,53 @@ public partial class Player
                 obj.CompleteStatusGateKey(key.Name, key.Amount);
             }
         }
+    }
+
+    private void PayRemainingGate(GatesItem gate, int currentAmount, int totalAmount)
+    {
+        if (gate.CashCost <= 0 || totalAmount <= 0 || currentAmount >= totalAmount)
+        {
+            return;
+        }
+
+        var progress = 1 - (double)(totalAmount - currentAmount) / totalAmount;
+        
+        RemoveCash(Math.Max((int)Math.Floor((1 - progress) * gate.CashCost), 1));
+    }
+
+    public void BuyResourceGate(WorldObject obj, GatesItem gate)
+    {
+        if (obj.BoughtGateName == gate.Name)
+        {
+            return;
+        }
+
+        var keys = gate.Keys.OfType<GateKey>().ToList();
+
+        PayRemainingGate(gate, keys.Sum(x => Math.Min(GetResource(x.Name), x.Amount)), keys.Sum(x => x.Amount));
+        
+        obj.SetGateBought(gate.Name!);
+    }
+
+    public bool HasGateKeys(WorldObject obj, GameItem gameItem, string gateName)
+    {
+        var gate = gameItem.GetGates().FirstOrDefault(x => x.Name == gateName) ?? throw new Exception($"Can't find gate {gateName} for {gameItem.Name}");
+
+        if (IsGateValidatorUnlocked(gate))
+        {
+            return true;
+        }
+
+        var keys = gate.Keys.OfType<GateKey>();
+
+        return gate.Type switch
+        {
+            "composite" => keys.All(x => HasGateKeys(obj, gameItem, x.Name)),
+            "status" => keys.All(x => obj.GetStatusGateKeyValue(x.Name) >= x.Amount),
+            "resource" => obj.BoughtGateName == gate.Name || keys.All(x => GetResource(x.Name) >= x.Amount),
+            null or "" or "inventory" or "upgrade_inventory" or "crinventory" => HasInventoryGateKeys(gameItem.Name, gateName),
+            _ => throw new Exception($"Gate type {gate.Type} is not supported")
+        };
     }
 
     public List<InventoryItem> ConsumeInventoryGate(GameItem buildingItem, string gateName)
@@ -757,6 +799,23 @@ public partial class Player
         RemoveCash(obj.GetMechanicContractInstaReadyCost(costMultiplier));
 
         obj.SetFullGrown();
+    }
+
+    public void ClearMechanicContract(WorldObject obj, GameItem contract, MechanicItem mechanic)
+    {
+        switch (mechanic.CustomRefundStats)
+        {
+            case null:
+                AddCoins((int)((contract.Cost ?? 0) * GameSettingsManager.Instance.GetSettings().WitherRefundMultiplier));
+                break;
+            case "goods":
+                AddGoods((int)((contract.Goods ?? 0) * mechanic.CustomRefundPercent / 100));
+                break;
+            default:
+                throw new Exception($"Contract refund {mechanic.CustomRefundStats} is not supported");
+        }
+
+        obj.Plow();
     }
 
     // HarvestContractMechanic::processHarvest
@@ -1461,6 +1520,11 @@ public partial class Player
         LastPlayedWorldType = type;
     }
 
+    private int GetResource(string name)
+    {
+        return name is "goods" or "premium_goods" ? GetGoodsByType(name) : Gold;
+    }
+
     private int GetGoodsByType(string goodType)
     {
         return goodType switch
@@ -1615,6 +1679,8 @@ public partial class Player
             "earlyUnlock" => CityAtNightEarlyUnlocked == func.IsValueTrue,
             "nightModeAvailable" => NightModeAvailable == func.IsValueTrue,
             "returnFalse" => false,
+            // TODO: Implement match ups
+            "isMatchUpV2Ready" => false,
             // we never sends geoData
             "notInGeoCountry" => true,
             _ => IsUnknownValidateFuncValid(func)

@@ -15,4 +15,9 @@ public class MacroObject
         Name = name;
         ParentItemName = parentItemName;
     }
+
+    public void Upgrade(string parentItemName)
+    {
+        ParentItemName = parentItemName;
+    }
 }

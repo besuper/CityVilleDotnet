@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221211009_AddOnePlusEnergy";
+    public override string LastMigrationId => "20261225160935_AddTruckDepotUpgrade";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1634,6 +1634,10 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.IsSparse(boughtBusinessCount);
+
+                b.Property<string>("BoughtGateName")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
 
                 b.Property<double?>("BuildTime")
                     .HasColumnType("float");

@@ -349,6 +349,14 @@
             <questRewards xp="5"/>
         </resourceModifiers>
     </quest>
+    <quest name="qm_test_upgrade_dock" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="upgradeItemByName" type="test_dock" total="1"/>
+        </tasks>
+        <resourceModifiers>
+            <questRewards xp="5"/>
+        </resourceModifiers>
+    </quest>
     <quest name="qm_test_player_state" delay="1" visible="true" spawns_from="_manual">
         <tasks>
             <task action="countTicketObjectsByType" type="test_ticket_theme" total="10"/>

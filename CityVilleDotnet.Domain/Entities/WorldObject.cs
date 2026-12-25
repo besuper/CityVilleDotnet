@@ -66,6 +66,7 @@ public partial class WorldObject
     public int? UpgradeActionCount { get; private set; }
     public int? UpgradeActionCount2 { get; private set; }
     public string? UpgradeItemName { get; private set; }
+    public string? BoughtGateName { get; private set; }
     public int? BuiltFloorCount { get; private set; }
     public long? ActivationTime { get; private set; }
     public long? InactiveTime { get; private set; }
@@ -471,6 +472,7 @@ public partial class WorldObject
         {
             BuildingClassType.Business => (WorldObjectState.Closed, nowMs),
             BuildingClassType.Factory => (WorldObjectState.Plowed, nowMs),
+            BuildingClassType.Truck => (rectObj.State == "locked" ? WorldObjectState.Locked : WorldObjectState.Plowed, nowMs),
             _ when !className.IsHarvestableResource() => (WorldObjectState.Static, nowMs),
             _ when rectObj.ReadyIn is not null => (WorldObjectState.Planted, (nowSeconds - 2.75 * 60 + rectObj.ReadyIn.Value) * 1000),
             _ => (WorldObjectState.Grown, 0d)
@@ -904,6 +906,7 @@ public partial class WorldObject
         UpgradeActionCount = 0;
         UpgradeActionCount2 = 0;
         BoughtBusinessCount = null;
+        BoughtGateName = null;
 
         if (ClassName == BuildingClassType.Municipal && item.Behavior == "upgradable")
         {
@@ -1336,6 +1339,16 @@ public partial class WorldObject
     public void SetUpgradeItemName(string upgradeItemName)
     {
         UpgradeItemName = upgradeItemName;
+    }
+
+    public void SetGateBought(string gateName)
+    {
+        BoughtGateName = gateName;
+    }
+
+    public void CountUpgradeAction()
+    {
+        UpgradeActionCount = (UpgradeActionCount ?? 0) + 1;
     }
 
     public void SetUpgradeAction(int amount)

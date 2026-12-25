@@ -158,6 +158,11 @@ public static class WorldObjectDtoMapper
             };
         }
 
+        if (model.BoughtGateName is not null)
+        {
+            dto.MechanicData["gateData"] = new Dictionary<string, GateDataDto> { [model.BoughtGateName] = new() { CashBought = true } };
+        }
+
         if (model.HasHeart)
         {
             dto.MechanicData["socialInventory"] = new HeartStorageDto { Heart = 1 };

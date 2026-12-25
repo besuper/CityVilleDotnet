@@ -402,6 +402,18 @@ public partial class World
         return Objects.Where(x => x.ParentMacroObjectId == macroObject.Name).ToList();
     }
 
+    public void UpgradeMacroObject(WorldObject owner, string upgradeMacroItemName)
+    {
+        var macroObject = GetMacroObjectByName(owner.ParentMacroObjectId ?? string.Empty) ?? throw new Exception($"No macro object found for {owner.ItemName}");
+
+        macroObject.Upgrade(upgradeMacroItemName);
+
+        foreach (var truck in GetMacroObjectChildren(macroObject).Where(x => x.ClassName == BuildingClassType.Truck))
+        {
+            truck.UnlockTruck(owner);
+        }
+    }
+
     public void RemoveMacroObject(MacroObject macroObject, List<WorldObject> children)
     {
         foreach (var child in children)

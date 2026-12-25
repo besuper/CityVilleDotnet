@@ -20,12 +20,13 @@ public class ContractPlant(CityVilleDbContext context) : AmfService<ContractPlan
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId))
+            .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || (o.ClassName == BuildingClassType.Storage && o.ParentMacroObjectId != null)))
             .Include(x => x.InventoryItems.Where(i => i.Name == costItemName))
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
 
-        var obj = player.GetWorld().GetBuildingByClientId(request.ObjectId);
+        var world = player.GetWorld();
+        var obj = world.GetBuildingByClientId(request.ObjectId);
 
         var gameItem = GameSettingsManager.Instance.GetItem(obj.ItemName) ?? throw new Exception($"Can't find game item for {obj.ItemName}");
 
@@ -35,6 +36,12 @@ public class ContractPlant(CityVilleDbContext context) : AmfService<ContractPlan
         }
 
         player.PlantMechanicContract(obj, gameItem, contract);
+
+        if (obj.ClassName == BuildingClassType.Truck)
+        {
+            world.CountTruckDispatch(obj);
+        }
+
         player.HandleQuestsProgress("startContractByName", itemName: contract.Name);
         player.HandleQuestsProgress("plantMechanicByClass", className: obj.GetClassName().ToString(), amount: gameItem.GetContractQuestMultiplier());
 

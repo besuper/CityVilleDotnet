@@ -1818,6 +1818,82 @@
             <growTime>0.5</growTime>
             <gates/>
         </item>
+        <item name="test_dock" type="storage" buyable="false">
+            <keyword>Premium_Storage</keyword>
+            <level>1</level>
+            <gates>
+                <gate type="composite" name="pre_upgrade">
+                    <key name="upgrade_buildable" amount="1"/>
+                    <key name="upgrade_status" amount="1"/>
+                    <key name="upgrade_resource" amount="1"/>
+                </gate>
+                <gate type="inventory" name="upgrade_buildable">
+                    <key name="test_dock_part" amount="2"/>
+                </gate>
+                <gate type="status" name="upgrade_status" cashCost="20">
+                    <key name="upgradeActionCount" amount="10"/>
+                </gate>
+                <gate type="resource" name="upgrade_resource" cashCost="20">
+                    <key name="premium_goods" amount="500"/>
+                </gate>
+            </gates>
+            <upgrade item="test_dock_2" cashcost="190">
+                <requirements/>
+            </upgrade>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="upgrade" gateName="pre_upgrade" className="MacroObjectUpgradeMechanic" priority="1" upgradeMacroItemName="test_dock_macro_2"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_dock_2" type="storage" buyable="false">
+            <keyword>Premium_Storage</keyword>
+            <level>2</level>
+            <gates/>
+        </item>
+        <item name="test_dock_3" type="storage" buyable="false">
+            <keyword>Premium_Storage</keyword>
+            <level>3</level>
+            <gates/>
+        </item>
+        <item name="test_dock_4" type="storage" buyable="false">
+            <keyword>Premium_Storage</keyword>
+            <level>4</level>
+            <gates/>
+        </item>
+        <item name="test_dock_part" type="quest_item" buyable="false">
+            <gates/>
+        </item>
+        <item name="test_goods_truck" type="truck" buyable="false">
+            <keyword>test_goods_truck_kw</keyword>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlant">
+                    <mechanic type="contractPlant" className="PlantContractMechanic" priority="1" data="contract"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractClear" className="ClearContractMechanic" priority="4" data="contract" customRefundStats="goods" customRefundPercent="50"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_goods_truck_contract" type="contract" buyable="true" allowWither="true">
+            <contractPlaceableOn>test_goods_truck_kw</contractPlaceableOn>
+            <goods>150</goods>
+            <growTime>0.001</growTime>
+            <gates/>
+        </item>
+        <item name="test_clear_plane" type="airplane" className="Airplane" buyable="false">
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractClear" className="ClearContractMechanic" priority="3" data="contract"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_clear_plane_contract" type="contract" buyable="true" allowWither="true">
+            <cost>100</cost>
+            <growTime>0.001</growTime>
+            <gates/>
+        </item>
         <item name="test_ticket_add" type="decoration" buyable="false" placeable="false">
             <inventoryChecks>
                 <inventoryCheck type="add" callback="onTicketAdd">

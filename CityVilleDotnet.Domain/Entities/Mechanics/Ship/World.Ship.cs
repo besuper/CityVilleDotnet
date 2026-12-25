@@ -17,7 +17,7 @@ public partial class World
     {
         foreach (var pier in Objects.Where(x => x.ClassName == BuildingClassType.Pier && ship.IsBerthedAt(x)))
         {
-            pier.CountPierUpgradeAction();
+            pier.CountUpgradeAction();
         }
     }
 }

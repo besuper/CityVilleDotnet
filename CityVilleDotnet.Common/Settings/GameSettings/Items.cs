@@ -76,6 +76,7 @@ public class GameItem
     [XmlIgnore] public PopulationItem? Population => Populations.FirstOrDefault();
     [XmlElement("appraisal")] public List<AppraisalDefinitionItem> Appraisals { get; set; } = [];
     [XmlElement("upgrade")] public UpgradeItem? Upgrade { get; set; }
+    [XmlElement("level")] public int? Level { get; set; }
 
     [XmlElement("cost")] public ItemCost? CostSetting { get; set; }
     [XmlIgnore] public int? Cost => CostSetting?.Value;
@@ -1088,8 +1089,11 @@ public class MechanicItem
     [XmlAttribute("nonRemovable")] public bool NonRemovable { get; set; }
     [XmlAttribute("explodeToRect")] public string? ExplodeToRect { get; set; }
     [XmlAttribute("macroPrefix")] public string? MacroPrefix { get; set; }
+    [XmlAttribute("upgradeMacroItemName")] public string? UpgradeMacroItemName { get; set; }
     [XmlAttribute("placementValidator")] public string? PlacementValidator { get; set; }
     [XmlAttribute("payoutMultipliers")] public string? PayoutMultipliers { get; set; }
+    [XmlAttribute("customRefundStats")] public string? CustomRefundStats { get; set; }
+    [XmlAttribute("customRefundPercent")] public double CustomRefundPercent { get; set; }
     [XmlAttribute("rewards")] public string? RewardTypes { get; set; }
     [XmlIgnore] public int? Mastery { get; set; }
 
@@ -1292,6 +1296,7 @@ public class WorldRectObject
     [XmlAttribute("itemName")] public required string ItemName { get; set; }
     [XmlAttribute("useConstructionSite")] public string? UseConstructionSite { get; set; }
     [XmlAttribute("contract")] public string? Contract { get; set; }
+    [XmlAttribute("state")] public string? State { get; set; }
     [XmlIgnore] public int? ReadyIn { get; set; }
 
     [XmlAttribute("readyin")]
