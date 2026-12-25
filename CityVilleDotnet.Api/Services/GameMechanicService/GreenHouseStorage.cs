@@ -36,7 +36,7 @@ public class GreenHouseStorage(CityVilleDbContext context) : AmfService<GreenHou
 
             if (worldObj.GetClassName() != BuildingClassType.GreenHouse) throw new Exception($"Can't update green house storage for {worldObj.GetClassName()}");
 
-            var gameItem = GameSettingsManager.Instance.GetItem(worldObj.GetItemName()) ?? throw new Exception($"Can't find game item for {worldObj.GetItemName()}");
+            var gameItem = GameSettingsManager.Instance.GetItem(worldObj.ItemName) ?? throw new Exception($"Can't find game item for {worldObj.ItemName}");
 
             if (gameItem.NumCrop is null) throw new Exception("Num crop not found");
             
