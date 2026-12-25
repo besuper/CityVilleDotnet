@@ -89,13 +89,13 @@ public sealed class HarvestState(CityVilleDbContext context, IConfiguration conf
             player.PayBusStopHarvest(obj, gameItem);
         }
 
-        var coinMultiplier = obj.GetHarvestStateCoinMultiplier(gameItem);
+        var coinMultiplier = obj.GetHarvestStateCoinMultiplier(gameItem) * player.GetGuestsHarvestMultiplier(world.Type, obj, gameItem);
 
         var supplyResourceNames = obj.GetSupplyResourceNames();
 
         obj.Harvest();
 
-        if (obj.IsHotel())
+        if (obj.HasHotelGuests())
         {
             player.CheckOutHotel(world.Type, obj);
         }

@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Bogus;
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
+using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.HotelGuest;
@@ -90,6 +91,31 @@ public class PlayerHotelTest
 
         act.Should().Throw<DomainException>();
         owner.HotelGuests.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("test_hotel", BuildingClassType.Hotel, WorldObjectState.ClosedHarvestable, false)]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness, WorldObjectState.ClosedHarvestable, true)]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness, WorldObjectState.Open, true)]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness, WorldObjectState.Closed, false)]
+    public void Player_CheckInHotelGuest_BuildingState_OnlyHarvestReadySocialBusinessStaysOpen(string itemName, BuildingClassType className, WorldObjectState state, bool accepted)
+    {
+        var faker = new Faker();
+        var building = faker.WorldObject(itemName: itemName, className: className, state: state, worldFlatId: HotelId);
+        var owner = faker.Player(world: faker.World(objects: [building]));
+
+        var act = () => owner.CheckInHotelGuest(WorldType.Main, building, VisitorSnuid, null);
+
+        if (accepted)
+        {
+            act.Should().NotThrow();
+        }
+        else
+        {
+            act.Should().Throw<DomainException>();
+        }
+
+        owner.HotelGuests.Should().HaveCount(accepted ? 1 : 0);
     }
 
     [Fact]
@@ -415,5 +441,22 @@ public class PlayerHotelTest
         owner.HotelGuests.AddRange([faker.HotelGuest(ugcId: 7, message: "a"), faker.HotelGuest(ugcId: 2, message: "b"), faker.HotelGuest()]);
 
         owner.GetNextUgcObjId().Should().Be(8);
+    }
+
+    // test_social_business: harvest bonus 20% on floor 0, 10% on floor 1, 15% on floor 2
+    [Fact]
+    public void Player_GetGuestsHarvestMultiplier_SumsOnlyThisBuildingGuestsByFloor()
+    {
+        var faker = new Faker();
+        var building = faker.WorldObject(itemName: "test_social_business", className: BuildingClassType.SocialBusiness, worldFlatId: HotelId);
+        var owner = faker.Player(world: faker.World(objects: [building]));
+        var item = GameSettingsManager.Instance.GetItem("test_social_business")!;
+        owner.HotelGuests.AddRange([faker.HotelGuest(hotelId: HotelId + 1), faker.HotelGuest(hotelId: HotelId, world: WorldType.Downtown)]);
+
+        owner.GetGuestsHarvestMultiplier(WorldType.Main, building, item).Should().Be(1);
+
+        owner.HotelGuests.AddRange([faker.HotelGuest(hotelId: HotelId, floor: 0), faker.HotelGuest(hotelId: HotelId, floor: 1), faker.HotelGuest(hotelId: HotelId, floor: 1), faker.HotelGuest(hotelId: HotelId, floor: 2)]);
+
+        owner.GetGuestsHarvestMultiplier(WorldType.Main, building, item).Should().BeApproximately(1.55, 0.0001);
     }
 }

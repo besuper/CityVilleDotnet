@@ -3,6 +3,7 @@ using CityVilleDotnet.Api.Services.GameMechanicService;
 using CityVilleDotnet.Common.Settings;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.HotelGuest;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Factory.World;
@@ -291,5 +292,59 @@ public class HarvestStateTest(DatabaseFixture fixture) : IntegrationTest(fixture
         storedPlayer.GetPermitCenterCount().Should().Be(2);
         storedPlayer.Gold.Should().Be(player.Gold + 10);
         storedPlayer.RollCounter.Should().Be(3);
+    }
+
+    // 5.075 coins per customer, customerCapacity 100 (stations only have commodityReq 80), rounded up like the client
+    [Theory]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness, 508)]
+    [InlineData("test_harvest_hotel", BuildingClassType.Hotel, 508)]
+    [InlineData("test_harvest_station", BuildingClassType.MonorailStation, 406)]
+    [InlineData("test_harvest_station", BuildingClassType.GondolaStation, 406)]
+    public async Task HarvestState_CustomerBuilding_PaysCoinsForEveryRequiredCustomer(string itemName, BuildingClassType className, int coins)
+    {
+        var building = Faker.WorldObject(itemName: itemName, className: className, state: WorldObjectState.ClosedHarvestable, worldFlatId: 5);
+        building.UpdateVisits(100);
+        var player = Faker.Player(world: Faker.World(objects: [building]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new HarvestState(Context, new ConfigurationBuilder().Build()).HandlePacket(new HarvestStateRequest { ObjectId = 5 }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        Context.ChangeTracker.Clear();
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().SingleAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Gold.Should().Be(player.Gold + coins);
+    }
+
+    // social business guests on floors 1 and 2 give 10% + 15%, hotel guests give nothing
+    [Theory]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness, 635)]
+    [InlineData("test_harvest_hotel", BuildingClassType.Hotel, 508)]
+    public async Task HarvestState_BuildingWithGuests_PaysGuestsBonusThenChecksThemOut(string itemName, BuildingClassType className, int coins)
+    {
+        var building = Faker.WorldObject(itemName: itemName, className: className, state: WorldObjectState.ClosedHarvestable, worldFlatId: 5);
+        building.UpdateVisits(100);
+        building.AddCustomerSource("friend", 30);
+        var player = Faker.Player(world: Faker.World(objects: [building]));
+        var otherBuildingGuest = Faker.HotelGuest(hotelId: 6);
+        player.HotelGuests.AddRange([Faker.HotelGuest(hotelId: 5, floor: 1), Faker.HotelGuest(hotelId: 5, floor: 2), otherBuildingGuest]);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new HarvestState(Context, new ConfigurationBuilder().Build()).HandlePacket(new HarvestStateRequest { ObjectId = 5 }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        Context.ChangeTracker.Clear();
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().Include(x => x.HotelGuests).SingleAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Gold.Should().Be(player.Gold + coins);
+        storedPlayer.HotelGuests.Should().ContainSingle().Which.Id.Should().Be(otherBuildingGuest.Id);
+        var storedBuilding = await Context.Set<WorldObject>().AsNoTracking().Include(x => x.CustomerSources).SingleAsync(x => x.Id == building.Id, TestContext.Current.CancellationToken);
+        storedBuilding.State.Should().Be(WorldObjectState.Closed);
+        storedBuilding.Visits.Should().Be(0);
+        storedBuilding.CustomerSources.Should().BeEmpty();
     }
 }

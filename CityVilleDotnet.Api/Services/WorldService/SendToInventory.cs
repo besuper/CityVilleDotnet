@@ -49,7 +49,7 @@ internal sealed class SendToInventory(CityVilleDbContext context) : AmfService<S
 
         world.RemoveBuilding(obj);
 
-        if (obj.IsHotel())
+        if (obj.HasHotelGuests())
         {
             player.CheckOutHotel(world.Type, obj);
         }

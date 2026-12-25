@@ -1992,6 +1992,40 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_social_business" type="business" className="SocialBusiness" buyable="false" sellSendsToInventory="true">
+            <commodityReq>90</commodityReq>
+            <customerCapacity>100</customerCapacity>
+            <maxFloors>2</maxFloors>
+            <floors>
+                <floor id="0" roomCount="3" upgradeCost="0" upgradeCash="20" guestUpgradeBonus="30" socialBusinessHarvestBonus="20"/>
+                <floor id="1" roomCount="3" upgradeCost="0" upgradeCash="0" guestUpgradeBonus="10" socialBusinessHarvestBonus="10"/>
+                <floor id="2" roomCount="3" upgradeCost="500" upgradeCash="0" guestUpgradeBonus="20" socialBusinessHarvestBonus="15"/>
+            </floors>
+            <randomModifiers>
+                <modifier type="coin" tableName="test_customer_coin_table"/>
+            </randomModifiers>
+            <gates/>
+        </item>
+        <item name="test_harvest_hotel" type="hotel" className="Hotel" buyable="false">
+            <commodityReq>90</commodityReq>
+            <customerCapacity>100</customerCapacity>
+            <maxFloors>1</maxFloors>
+            <floors>
+                <floor id="0" roomCount="3" upgradeCost="0" upgradeCash="20" guestUpgradeBonus="30"/>
+                <floor id="1" roomCount="3" upgradeCost="0" upgradeCash="0" guestUpgradeBonus="10"/>
+            </floors>
+            <randomModifiers>
+                <modifier type="coin" tableName="test_customer_coin_table"/>
+            </randomModifiers>
+            <gates/>
+        </item>
+        <item name="test_harvest_station" type="monorailstation" className="MonorailStation" buyable="false">
+            <commodityReq>80</commodityReq>
+            <randomModifiers>
+                <modifier type="coin" tableName="test_customer_coin_table"/>
+            </randomModifiers>
+            <gates/>
+        </item>
         <item name="test_hotel" type="hotel" className="Hotel" buyable="false">
             <commodityReq>100</commodityReq>
             <guestFillCost>10</guestFillCost>
@@ -2858,6 +2892,11 @@
         <randomModifierTable type="mixed" name="test_vip_plane_first">
             <roll percent="100">
                 <not_spawnable type="coupon" name="test_vip_coupon_a"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="coin" name="test_customer_coin_table">
+            <roll percent="100">
+                <coin amount="5.075"/>
             </roll>
         </randomModifierTable>
         <randomModifierTable type="item" name="test_hotel_gift">

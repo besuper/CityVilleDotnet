@@ -677,6 +677,7 @@ public class HotelFloorItem
     [XmlAttribute("upgradeCost")] public int UpgradeCost { get; set; }
     [XmlAttribute("upgradeCash")] public int UpgradeCash { get; set; }
     [XmlAttribute("guestUpgradeBonus")] public int GuestUpgradeBonus { get; set; }
+    [XmlAttribute("socialBusinessHarvestBonus")] public int SocialBusinessHarvestBonus { get; set; }
     [XmlAttribute("randomModifier")] public string? RandomModifier { get; set; }
 }
 

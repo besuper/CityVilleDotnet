@@ -156,10 +156,12 @@ public class SellTest(DatabaseFixture fixture) : IntegrationTest(fixture)
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    [Fact]
-    public async Task Sell_Hotel_ChecksOutItsGuestsOnly()
+    [Theory]
+    [InlineData("test_hotel", BuildingClassType.Hotel)]
+    [InlineData("test_social_business", BuildingClassType.SocialBusiness)]
+    public async Task Sell_BuildingWithGuests_ChecksOutItsGuestsOnly(string itemName, BuildingClassType className)
     {
-        var hotel = Faker.WorldObject(itemName: "test_hotel", className: BuildingClassType.Hotel, state: WorldObjectState.Open, worldFlatId: 42);
+        var hotel = Faker.WorldObject(itemName: itemName, className: className, state: WorldObjectState.Open, worldFlatId: 42);
         var player = Faker.Player(world: Faker.World(objects: [hotel]));
         var otherHotelGuest = Faker.HotelGuest(hotelId: 43);
         player.HotelGuests.AddRange([Faker.HotelGuest(hotelId: 42), Faker.HotelGuest(hotelId: 42), otherHotelGuest]);

@@ -12,6 +12,16 @@ public partial class WorldObject
         return ClassName == BuildingClassType.Hotel;
     }
 
+    public bool HasHotelGuests()
+    {
+        return ClassName is BuildingClassType.Hotel or BuildingClassType.SocialBusiness;
+    }
+
+    public bool IsOpenForGuests()
+    {
+        return State == WorldObjectState.Open || (ClassName == BuildingClassType.SocialBusiness && State == WorldObjectState.ClosedHarvestable);
+    }
+
     public void AddCustomerSource(string source, int count)
     {
         var customerSource = CustomerSources.FirstOrDefault(x => x.Source == source);

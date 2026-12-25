@@ -1,6 +1,7 @@
 using CityVilleDotnet.Common.Enums;
 using CityVilleDotnet.Common.Exceptions;
 using CityVilleDotnet.Common.Settings;
+using CityVilleDotnet.Common.Settings.GameSettings;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Domain.Enums;
 
@@ -16,7 +17,7 @@ public partial class Player
         var floor = gameItem.GetDefaultHotelFloorId();
         var guests = HotelGuests.Where(x => x.World == world && x.HotelId == hotel.WorldFlatId).ToList();
 
-        if (hotel.State != WorldObjectState.Open
+        if (!hotel.IsOpenForGuests()
             || guests.Count >= GameSettingsManager.Instance.GetSettings().HotelGuestAmount
             || guests.Any(x => x.GuestSnuid == guestSnuid)
             || guests.Count(x => x.Floor == floor) >= (gameItem.GetHotelFloor(floor)?.RoomCount ?? 0))
@@ -91,6 +92,15 @@ public partial class Player
         RemoveCash(cost);
         hotel.UpdateVisits(missing);
         hotel.AddCustomerSource("purchased", missing);
+    }
+
+    public double GetGuestsHarvestMultiplier(WorldType world, WorldObject hotel, GameItem item)
+    {
+        var bonus = HotelGuests
+            .Where(x => x.World == world && x.HotelId == hotel.WorldFlatId)
+            .Sum(x => item.GetHotelFloor(x.Floor)?.SocialBusinessHarvestBonus ?? 0);
+
+        return 1 + bonus / 100.0;
     }
 
     public void CheckOutHotel(WorldType world, WorldObject hotel)

@@ -174,6 +174,11 @@ public partial class WorldObject
             return Math.Max(Visits ?? 0, 1);
         }
 
+        if (HasHotelGuests() || ClassName is BuildingClassType.MonorailStation or BuildingClassType.GondolaStation)
+        {
+            return Math.Max(item.GetHotelCustomersReq(), 1);
+        }
+
         if (item.IsThemeParkSupply())
         {
             return Math.Max(GetThemeParkCustomersReq(), 1);

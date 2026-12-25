@@ -42,7 +42,7 @@ internal sealed class Sell(CityVilleDbContext context) : AmfService<SellRequest>
 
         world.RemoveBuilding(obj);
 
-        if (obj.IsHotel())
+        if (obj.HasHotelGuests())
         {
             user.CheckOutHotel(world.Type, obj);
         }

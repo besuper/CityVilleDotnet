@@ -46,7 +46,7 @@ public class SendToStorage(CityVilleDbContext context) : AmfService<SendToStorag
 
         world.RemoveBuilding(obj);
 
-        if (obj.IsHotel())
+        if (obj.HasHotelGuests())
         {
             player.CheckOutHotel(world.Type, obj);
         }

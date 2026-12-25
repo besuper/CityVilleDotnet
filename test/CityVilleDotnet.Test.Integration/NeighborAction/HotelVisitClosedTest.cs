@@ -157,4 +157,22 @@ public class HotelVisitClosedTest(DatabaseFixture fixture) : IntegrationTest(fix
         var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_single_events", TestContext.Current.CancellationToken);
         quest.Progress.Should().Equal(0, upgrades, vipAccepts, 0, 0);
     }
+
+    [Fact]
+    public async Task HotelVisitClosed_HotelVisitOpen_HarvestReadySocialBusiness_ChecksInVisitor()
+    {
+        var socialBusiness = Faker.WorldObject(itemName: "test_social_business", className: BuildingClassType.SocialBusiness, state: WorldObjectState.ClosedHarvestable, worldFlatId: HotelId);
+        var owner = Faker.Player(world: Faker.World(objects: [socialBusiness]));
+        var visitor = Faker.Player();
+
+        await Context.AddRangeAsync(new[] { visitor, owner }, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var response = await new HotelVisitClosed(Context).HandlePacket(CreateRequest(owner, "hotelVisitOpen"), visitor.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+        var guest = await LoadGuest(visitor);
+        guest.HotelId.Should().Be(HotelId);
+        guest.Floor.Should().Be(1);
+    }
 }
