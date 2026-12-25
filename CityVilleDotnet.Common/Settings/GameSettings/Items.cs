@@ -113,6 +113,9 @@ public class GameItem
     [XmlElement("cashYield")] public int? CashYield { get; set; }
 
     [XmlElement("xpYield")] public int? XpYield { get; set; }
+    [XmlElement("timedType")] public string? TimedType { get; set; }
+    [XmlElement("secondsActive")] public int? SecondsActive { get; set; }
+    [XmlElement("energyRegeneration")] public int? EnergyRegeneration { get; set; }
 
     [XmlElement("goodsReward")] public int? GoodsReward { get; set; }
 

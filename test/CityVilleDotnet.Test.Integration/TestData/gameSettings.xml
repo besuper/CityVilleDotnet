@@ -1894,6 +1894,26 @@
             <growTime>0.001</growTime>
             <gates/>
         </item>
+        <item name="test_double_xp" type="timedItem">
+            <timedType>stat_xp</timedType>
+            <cash>10</cash>
+            <secondsActive>600</secondsActive>
+        </item>
+        <item name="test_fast_energy" type="timedItem">
+            <timedType>energyRegen</timedType>
+            <cash>25</cash>
+            <energyRegeneration>150</energyRegeneration>
+            <secondsActive>600</secondsActive>
+        </item>
+        <item name="test_discount_coupon" type="saleDiscountCoupon">
+            <timedType>discountCoupon</timedType>
+            <secondsActive>600</secondsActive>
+        </item>
+        <item name="test_xp_building" type="residence">
+            <randomModifiers>
+                <modifier type="xp" tableName="test_xp_table"/>
+            </randomModifiers>
+        </item>
         <item name="test_ticket_add" type="decoration" buyable="false" placeable="false">
             <inventoryChecks>
                 <inventoryCheck type="add" callback="onTicketAdd">
@@ -2710,6 +2730,11 @@
     </reputation>
 
     <randomModifierTables>
+        <randomModifierTable type="xp" name="test_xp_table">
+            <roll percent="100">
+                <xp amount="1.5"/>
+            </roll>
+        </randomModifierTable>
         <randomModifierTable type="coin" name="test_franchise_coin_table">
             <roll percent="100">
                 <coin amount="5"/>

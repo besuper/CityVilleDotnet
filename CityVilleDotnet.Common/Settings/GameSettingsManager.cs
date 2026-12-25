@@ -460,6 +460,11 @@ public class GameSettingsManager
         return chain;
     }
 
+    public GameItem? GetItemByTimedType(string timedType)
+    {
+        return GetItems().FirstOrDefault(x => x.TimedType == timedType);
+    }
+
     public IReadOnlyList<GameItem> GetItemsByKeyword(string keyword)
     {
         if (!_isInitialized)

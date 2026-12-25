@@ -275,7 +275,7 @@ public partial class Player
                         StaticLogger.Current.LogDebug("Found coin {CoinAmount}", coinAmount);
                         break;
                     case "xp":
-                        var xpAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * xpMultiplier);
+                        var xpAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * xpMultiplier * (IsDoubleXpActive() ? 2 : 1));
                         if (xpAmount <= 0) break;
                         AddXp(xpAmount);
                         StaticLogger.Current.LogDebug("Found xp {XpAmount}", xpAmount);

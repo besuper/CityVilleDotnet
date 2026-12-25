@@ -465,9 +465,27 @@ public partial class Player
     private Energy CalculateCurrentEnergy()
     {
         var maxEnergy = GetEnergyMax();
-        var elapsedTime = ServerUtils.GetCurrentTime() - TimeBeforeNextEnergy;
+        var currentTime = ServerUtils.GetCurrentTime();
+        double elapsedTime = currentTime - TimeBeforeNextEnergy;
         var timeToRegen = GameSettingsManager.Instance.GetSettings().EnergyRegenerationSeconds * 1000;
-        var toRecover = Math.Floor(elapsedTime / timeToRegen);
+        double toRecover = 0;
+
+        var boostedTime = Math.Min(currentTime, FastEnergyEndsAt * 1000) - TimeBeforeNextEnergy;
+
+        if (boostedTime > 0 && GameSettingsManager.Instance.GetItemByTimedType(TimedItemType.FastEnergy.ToDescriptionString())?.EnergyRegeneration is { } fastRegenSeconds)
+        {
+            var fastTimeToRegen = fastRegenSeconds * 1000d;
+
+            toRecover = Math.Floor(boostedTime / fastTimeToRegen);
+            elapsedTime -= toRecover * fastTimeToRegen;
+
+            if (IsFastEnergyActive())
+            {
+                timeToRegen = fastTimeToRegen;
+            }
+        }
+
+        toRecover += Math.Floor(elapsedTime / timeToRegen);
         var currentNewEnergy = Math.Min(Energy + (int)toRecover, maxEnergy);
         var timeSinceLastRegen = elapsedTime % timeToRegen;
         var timeUntilNextRegen = timeToRegen - timeSinceLastRegen;

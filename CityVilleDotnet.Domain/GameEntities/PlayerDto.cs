@@ -62,6 +62,8 @@ public class PlayerDto
     [JsonPropertyName("regenerableResources")] public Dictionary<string, int> RegenerableResources { get; set; } = [];
     [JsonPropertyName("regenerableLastUpdates")] public Dictionary<string, long> RegenerableLastUpdates { get; set; } = [];
 
+    [JsonPropertyName("timedItem")] public Dictionary<string, object[]> TimedItem { get; set; } = [];
+
     [JsonPropertyName("seenFlags")] public Dictionary<string, object> SeenFlags { get; set; } = [];
     [JsonPropertyName("playerTimestamps")] public Dictionary<string, long> PlayerTimestamps { get; set; } = [];
     [JsonPropertyName("coupons")] public List<string> Coupons { get; set; } = [];

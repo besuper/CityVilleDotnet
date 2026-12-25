@@ -79,6 +79,7 @@ public static class UserDtoMapper
                     LastEnergyCheck = model.GetLastCheckEnergyTimestamp(),
                     RegenerableResources = new() { ["gas"] = gas },
                     RegenerableLastUpdates = new() { ["gas"] = gasLastCheck },
+                    TimedItem = model.ToTimedItemDto(),
                     ExpansionsPurchased = model.ExpansionsPurchased,
                     PopulationObservedOnLastExpansion = model.PopulationObservedOnLastExpansion,
                     FranchiseUnlocksPurchased = model.FranchiseUnlocksPurchased,
