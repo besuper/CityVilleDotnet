@@ -884,6 +884,13 @@
             <supportedShipKeywords>test_cargo</supportedShipKeywords>
             <gates/>
         </item>
+        <item name="test_super_pier" type="pier" buyable="true">
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <berthsquares>-1|-1;</berthsquares>
+            <supportedShipKeywords>test_cargo</supportedShipKeywords>
+            <gates/>
+        </item>
         <item name="test_ship" type="ship" buyable="true">
             <sizeX>3</sizeX>
             <sizeY>2</sizeY>

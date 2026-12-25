@@ -222,15 +222,20 @@ public class GameItem
         return UseMultiplierForContract && HarvestMultiplier > 0 ? 1 + HarvestMultiplier.Value / 100 : 1;
     }
 
-    // Item::parsePointVector: "x|y;x|y"
+    // Item::parsePointVector: "x|y;x|y", a trailing ';' adds the point (0, 0)
     public List<(int X, int Y)> GetBerthSquares()
     {
         if (string.IsNullOrEmpty(BerthSquares)) return [];
 
         return BerthSquares.Split(';')
             .Select(x => x.Split('|'))
-            .Select(x => (int.Parse(x[0]), int.Parse(x[1])))
+            .Select(x => (ParseCoordinate(x.ElementAtOrDefault(0)), ParseCoordinate(x.ElementAtOrDefault(1))))
             .ToList();
+    }
+
+    private static int ParseCoordinate(string? value)
+    {
+        return int.TryParse(value, out var coordinate) ? coordinate : 0;
     }
 
     public bool SupportsShip(GameItem ship)

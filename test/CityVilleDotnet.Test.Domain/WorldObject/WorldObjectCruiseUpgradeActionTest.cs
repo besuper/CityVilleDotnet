@@ -21,6 +21,12 @@ public class WorldObjectCruiseUpgradeActionTest
     }
 
     [Fact]
+    public void GameItem_GetBerthSquares_TrailingSeparator_AddsOriginLikeClient()
+    {
+        GameSettingsManager.Instance.GetItem("test_super_pier")!.GetBerthSquares().Should().Equal((-1, -1), (0, 0));
+    }
+
+    [Fact]
     public void GameItem_GetBerthSquares_NoBerthSquares_ReturnsEmpty()
     {
         GameSettingsManager.Instance.GetItem("test_cruise_ship")!.GetBerthSquares().Should().BeEmpty();
