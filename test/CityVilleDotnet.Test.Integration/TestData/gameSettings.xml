@@ -504,6 +504,36 @@
                 </gameEventMechanics>
             </mechanics>
         </item>
+        <item name="test_end_ts_deco" type="decoration" buyable="false">
+            <keyword>test_kw_a</keyword>
+            <randomModifiers>
+                <modifier type="item" tableName="test_harvest_end_ts_table"/>
+            </randomModifiers>
+            <harvestLoopConfig>
+                <timerDuration>86400</timerDuration>
+            </harvestLoopConfig>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="endTS" className="HarvestMechanic" priority="2"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_end_ts_vault" type="decoration" buyable="false">
+            <keyword>test_kw_a</keyword>
+            <randomModifiers>
+                <modifier type="item" tableName="test_harvest_end_ts_table"/>
+            </randomModifiers>
+            <harvestLoopConfig>
+                <timerDuration>86400</timerDuration>
+            </harvestLoopConfig>
+            <gates/>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="endTS" className="HarvestVaultMechanic" priority="2"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
         <item name="test_expand_12_12" type="expansion" height="12" width="12">
             <gates/>
         </item>

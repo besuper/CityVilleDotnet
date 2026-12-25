@@ -240,6 +240,11 @@ public static class WorldObjectDtoMapper
 
         var gameItem = model.GetGameItem();
 
+        if (model.HarvestEndTime is not null && gameItem?.GetGameEventMechanic("endTS") is not null)
+        {
+            dto.MechanicData["endTS"] = ServerUtils.ToUnixTimeSeconds(model.HarvestEndTime.Value);
+        }
+
         if (gameItem?.HarvestLoopConfig is { } harvestLoopConfig)
         {
             // TimedHarvestableResource (wonder terminal) reads mechanicData.harvestLoop, appliedCoupon and peeps directly
