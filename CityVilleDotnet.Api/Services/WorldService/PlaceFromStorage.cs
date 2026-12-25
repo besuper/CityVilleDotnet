@@ -31,11 +31,11 @@ public class PlaceFromStorage(CityVilleDbContext context) : AmfService<PlaceFrom
         if (player is null) throw new Exception("Player not found");
 
         // client always sends deco_2, items may still be stored under a 2012 building key
-        var item = player.FindStoredItem(request.Building.ItemName);
+        var item = player.FindStoredItem(request.Building.ItemName, request.Building.Id);
 
         if (item is null) throw new Exception("Item can't be found from inventory");
 
-        var inventoryItem = player.RemoveItem(item.Name, 1, item.StorageType);
+        var inventoryItem = player.RemoveStoredItem(item);
         var world = player.GetWorld();
 
         var building = request.Building;

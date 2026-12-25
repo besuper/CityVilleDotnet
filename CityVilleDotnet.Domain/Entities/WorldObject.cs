@@ -1221,7 +1221,9 @@ public partial class WorldObject
     {
         var state = GetConstructedState(ClassName) == WorldObjectState.Planted ? WorldObjectState.Planted : State;
 
-        return new WorldObject(ItemName, ClassName, ContractName, Deleted, tempId, state, Direction, ServerUtils.GetCurrentTime(), ServerUtils.GetCurrentTime(), x, y, z, id);
+        var plantTime = ClassName == BuildingClassType.Plot ? PlantTime : ServerUtils.GetCurrentTime();
+
+        return new WorldObject(ItemName, ClassName, ContractName, Deleted, tempId, state, Direction, ServerUtils.GetCurrentTime(), plantTime, x, y, z, id);
     }
 
     private double GetHoursUntilReady()

@@ -8,11 +8,30 @@ namespace CityVilleDotnet.Domain.Entities;
 public partial class Player
 {
     // road -> road-2
-    public InventoryItem? FindStoredItem(string itemName)
+    public InventoryItem? FindStoredItem(string itemName, int? clientId = null)
     {
         var storageItemName = GetStorageItemName(itemName);
 
-        return InventoryItems.FirstOrDefault(x => x.StorageType is not null && x.Name == itemName) ?? InventoryItems.FirstOrDefault(x => x.StorageType is not null && x.Name == storageItemName);
+        var storedItems = InventoryItems.Where(x => x.StorageType is not null && x.Name == itemName).OrderByDescending(x => x.Id).ToList();
+
+        return storedItems.FirstOrDefault(x => x.StoredObject?.TempId == clientId)
+               ?? storedItems.FirstOrDefault(x => x.StoredObject?.WorldFlatId == clientId)
+               ?? storedItems.FirstOrDefault()
+               ?? InventoryItems.FirstOrDefault(x => x.StorageType is not null && x.Name == storageItemName);
+    }
+
+    public InventoryItem? RemoveStoredItem(InventoryItem item)
+    {
+        item.RemoveAmount(1);
+
+        if (item.Amount > 0)
+        {
+            return null;
+        }
+
+        InventoryItems.Remove(item);
+
+        return item;
     }
 
     // BaseStorageUnit::add avoid storing road-2 -4 ...

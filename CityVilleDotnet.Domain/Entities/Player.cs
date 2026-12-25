@@ -267,15 +267,19 @@ public partial class Player
 
         var item = InventoryItems.FirstOrDefault(x => x.Name == itemName && x.StorageType == storageKey);
 
-        if (item is null)
+        if (item is null || storedObject is not null)
+        {
             InventoryItems.Add(new InventoryItem(itemName, amount, storageKey, storedObject));
+        }
         else
+        {
             item.AddAmount(amount);
+        }
     }
 
-    public InventoryItem? RemoveItem(string itemName, int amount = 1, string? storageKey = null)
+    public InventoryItem? RemoveItem(string itemName, int amount = 1)
     {
-        var item = InventoryItems.FirstOrDefault(x => x.Name == itemName && x.StorageType == storageKey);
+        var item = InventoryItems.FirstOrDefault(x => x.Name == itemName && x.StorageType is null);
 
         if (item is null)
             throw new Exception($"Item not found in player inventory {itemName}");

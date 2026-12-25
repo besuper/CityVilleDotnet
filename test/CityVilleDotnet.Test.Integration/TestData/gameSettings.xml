@@ -87,6 +87,12 @@
             <sizeY>2</sizeY>
             <gates/>
         </item>
+        <item name="test_plot" type="plot" buyable="true">
+            <cost>100</cost>
+            <sizeX>2</sizeX>
+            <sizeY>2</sizeY>
+            <gates/>
+        </item>
         <item name="plot_strawberries" type="plot" buyable="true">
             <requiredLevel>1</requiredLevel>
             <cost>15</cost>

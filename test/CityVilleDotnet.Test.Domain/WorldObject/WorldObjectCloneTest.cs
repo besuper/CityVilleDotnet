@@ -33,4 +33,19 @@ public class WorldObjectCloneTest
 
         clone.State.Should().Be(WorldObjectState.Closed);
     }
+
+    [Theory]
+    [InlineData(WorldObjectState.Planted)]
+    [InlineData(WorldObjectState.Grown)]
+    public void WorldObject_Clone_PlantedPlot_KeepsItsCropAndPlantTime(WorldObjectState state)
+    {
+        var faker = new Faker();
+        var plot = faker.WorldObject(itemName: "test_plot", className: BuildingClassType.Plot, contractName: "test_crop_slow", state: state, plantTime: 1000);
+
+        var clone = plot.Clone(16777300, 10, 20, 0, 5);
+
+        clone.State.Should().Be(state);
+        clone.ContractName.Should().Be("test_crop_slow");
+        clone.PlantTime.Should().Be(1000);
+    }
 }
