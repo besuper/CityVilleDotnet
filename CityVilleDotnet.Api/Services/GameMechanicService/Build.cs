@@ -30,7 +30,7 @@ internal sealed class Build(CityVilleDbContext context) : AmfService<BuildReques
         var targetItem = GameSettingsManager.Instance.GetItem(obj.TargetBuildingName ?? throw new Exception($"{obj.ItemName} is not under construction"))
             ?? throw new Exception($"Can't find game item for {obj.TargetBuildingName}");
 
-        player.SpendBuildEnergy(obj, targetItem, request.Params.Energy);
+        player.SpendOnMechanicGate(obj, targetItem, "build", request.Params.Energy);
 
         await context.SaveChangesAsync(cancellationToken);
 

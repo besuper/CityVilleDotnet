@@ -904,6 +904,13 @@ public partial class WorldObject
         return true;
     }
 
+    public bool IsMechanicGateComplete(GameItem item, string data)
+    {
+        var gate = item.GetMechanicGate(data);
+
+        return gate is null || GetMechanicCounter(data) >= gate.GetSingleKey().Amount;
+    }
+
     public void UpgradeBuilding(GameItem item, string newItemName)
     {
         ItemName = newItemName;
@@ -912,6 +919,7 @@ public partial class WorldObject
         UpgradeActionCount2 = 0;
         BoughtBusinessCount = null;
         BoughtGateName = null;
+        MechanicCounters.RemoveAll(x => x.MechanicType == "pre_upgrade");
 
         if (ClassName == BuildingClassType.Municipal && item.Behavior is "upgradable" or "ticket")
         {

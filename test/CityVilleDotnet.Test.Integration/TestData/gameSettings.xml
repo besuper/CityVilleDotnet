@@ -224,6 +224,45 @@
                 </requirements>
             </upgrade>
         </item>
+        <item name="test_spend_tower_1" type="residence" buyable="false">
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <upgrade item="test_spend_tower_2"/>
+            <gates>
+                <gate type="mechanic" name="spendEnergy" data="build" cashCost="20">
+                    <key name="energy" amount="10"/>
+                </gate>
+                <gate type="mechanic" name="spendRes" data="pre_upgrade" cashCost="40">
+                    <key name="goods" amount="100"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_spend_tower_2" type="residence" buyable="false">
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <upgrade item="test_spend_tower_3"/>
+            <gates>
+                <gate type="mechanic" name="spendRes" data="pre_upgrade" cashCost="60">
+                    <key name="gold" amount="1000"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_spend_tower_3" type="residence" buyable="false">
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <upgrade item="test_spend_tower_4"/>
+            <gates>
+                <gate type="mechanic" name="spendEnergy" data="pre_upgrade" cashCost="20">
+                    <key name="energy" amount="10"/>
+                </gate>
+            </gates>
+        </item>
+        <item name="test_spend_tower_4" type="residence" buyable="false">
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <gates>
+            </gates>
+        </item>
         <item name="test_gift_tree" type="mechanicMapResource" buyable="false">
             <trackCountInFeatureData>true</trackCountInFeatureData>
         </item>

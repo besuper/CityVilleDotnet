@@ -62,6 +62,11 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
             return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Not enough upgrade actions! Required {requiredUpgradeActions}");
         }
 
+        if (!obj.IsMechanicGateComplete(gameItem, "pre_upgrade"))
+        {
+            return new CityVilleResponse().Error(GameErrorType.ForceReload).ErrorMessage($"Upgrade gate of {obj.ItemName} is not complete");
+        }
+
         var preyGroup = GameSettingsManager.Instance.GetPreyGroupByHubName(obj.ItemName);
 
         if (preyGroup is not null && player.GetNumPreysCaptured(preyGroup.Id) < gameItem.Upgrade.GetRequiredSpecialPrey())

@@ -315,6 +315,11 @@ public class GameItem
         return GetGates().FirstOrDefault(x => x.Name == gateName && x.Type == "status");
     }
 
+    public GatesItem? GetMechanicGate(string data)
+    {
+        return GetGates().FirstOrDefault(x => x.Type == "mechanic" && x.Data == data);
+    }
+
     // Composite gates only reference their sub gates by name (CompositeGate::takeKeys)
     public List<GateKey> GetInventoryGateKeys(string gateName)
     {
@@ -790,6 +795,11 @@ public class GatesItem
     [XmlAttribute("sticky")] public bool Sticky { get; set; }
     [XmlAttribute("validate")] public string? Validate { get; set; }
     [XmlElement("key")] public required List<GateKey?> Keys { get; set; }
+
+    public GateKey GetSingleKey()
+    {
+        return Keys.OfType<GateKey>().Single();
+    }
 }
 
 [Serializable]

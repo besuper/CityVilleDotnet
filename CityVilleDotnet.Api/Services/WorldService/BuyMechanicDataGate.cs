@@ -48,9 +48,9 @@ internal sealed class BuyMechanicDataGate(CityVilleDbContext context) : AmfServi
 
             stand.SetMechanicCounter("harvestCount", totalAmount);
         }
-        else if (gate.Data == "build")
+        else if (gate.Data is "build" or "pre_upgrade")
         {
-            player.BuyBuildGate(obj, gate);
+            player.BuyMechanicGate(obj, gate);
         }
         else
         {
