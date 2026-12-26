@@ -224,6 +224,20 @@
                 </requirements>
             </upgrade>
         </item>
+        <item name="test_gift_tree" type="mechanicMapResource" buyable="false">
+            <trackCountInFeatureData>true</trackCountInFeatureData>
+        </item>
+        <item name="test_gift_residence" type="residence" buyable="true">
+            <growTime>0.001</growTime>
+            <coinYield>20</coinYield>
+            <sizeX>3</sizeX>
+            <sizeY>3</sizeY>
+            <randomModifiers>
+                <modifier type="item" tableName="test_gift_table" validate="test_gift_validation"/>
+            </randomModifiers>
+            <gates/>
+        </item>
+        <item name="test_gift_material" type="material" buyable="false"/>
         <item name="test_ticket_booth" type="municipal" behavior="ticket" buyable="true">
             <growTime>0.78</growTime>
         </item>
@@ -2765,6 +2779,15 @@
                 <func _class="QuestValidationUtil" _name="isQuestCompleted" questName="test_quest"/>
             </allOf>
         </validate>
+        <validate name="test_gift_validation">
+            <allOf>
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="isEarlyUnlocked" feature="test_early_unlock_flat"/>
+                </anyOf>
+                <func _class="ScriptingConditionsUtil" _name="checkItemCountUnderCap" item="test_gift_material" cap="3"/>
+                <func _class="GlobalValidationUtil" _name="itemCountDataEqualToOrMore" itemName="test_gift_tree_old,test_gift_tree" count="1"/>
+            </allOf>
+        </validate>
         <validate name="test_loot_below_item_cap">
             <allOf>
                 <func _class="ItemCapValidationUtil" _name="canHarvestItemFromResource"/>
@@ -2820,6 +2843,11 @@
         <randomModifierTable type="goods" name="test_franchise_goods_table">
             <roll percent="100">
                 <goods amount="1"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="item" name="test_gift_table">
+            <roll percent="100">
+                <item name="test_gift_material"/>
             </roll>
         </randomModifierTable>
         <randomModifierTable type="item" name="test_droptable">

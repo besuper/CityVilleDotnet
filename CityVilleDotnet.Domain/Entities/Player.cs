@@ -1700,13 +1700,23 @@ public partial class Player
             "hasFinishedActiveFTUE" => HasFinishedWorldFtue(experiments),
             "earlyUnlock" => CityAtNightEarlyUnlocked == func.IsValueTrue,
             "nightModeAvailable" => NightModeAvailable == func.IsValueTrue,
+            "isEarlyUnlocked" => EarlyUnlocks.Any(x => x.Name == func.Feature),
+            "checkItemCountUnderCap" => func.Item is not null && CountInventoryItem(func.Item) < func.Cap,
+            "itemCountDataEqualToOrMore" => CountPlacedObjects((func.ItemName ?? string.Empty).Split(',')) >= func.Count,
             "returnFalse" => false,
             // TODO: Implement match ups
             "isMatchUpV2Ready" => false,
+            // TODO: Implement the leprechaun bridge (cv_stpaddys_2013)
+            "hasAvibilePosition" => false,
             // we never sends geoData
             "notInGeoCountry" => true,
             _ => IsUnknownValidateFuncValid(func)
         };
+    }
+
+    private int CountPlacedObjects(string[] itemNames)
+    {
+        return Worlds.SelectMany(x => x.Objects).Count(x => x.StoredInId is null && itemNames.Contains(x.ItemName));
     }
 
     private static bool IsUnknownValidateFuncValid(ValidateFunc func)

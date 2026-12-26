@@ -81,6 +81,10 @@ public class ValidateFunc
     [XmlAttribute("key")] public string? Key { get; set; }
     [XmlAttribute("min")] public int Min { get; set; }
     [XmlAttribute("max")] public int Max { get; set; }
+    [XmlAttribute("item")] public string? Item { get; set; }
+    [XmlAttribute("cap")] public int Cap { get; set; }
+    [XmlAttribute("count")] public int Count { get; set; }
+    [XmlAttribute("feature")] public string? Feature { get; set; }
 
     public bool IsValueTrue => string.IsNullOrEmpty(Value) || Value == "true";
 

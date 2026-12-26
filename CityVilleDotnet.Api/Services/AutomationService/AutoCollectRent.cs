@@ -16,13 +16,14 @@ public class AutoCollectRent(CityVilleDbContext context, IConfiguration configur
     public override async Task<ASObject> HandlePacket(AutoCollectRentRequest request, Guid playerId, CancellationToken cancellationToken)
     {
         var globalTableProviders = GameSettingsManager.Instance.GetGlobalTableProviders();
+        var countedItems = GameSettingsManager.Instance.GetFeatureDataCountedItems();
         var hubNames = GameSettingsManager.Instance.GetPreyGroups().SelectMany(x => x.GetHubNames()).ToList();
         var experiments = (configuration.GetSection("experiments").Get<List<Experiment>>() ?? []).ToDictionary(x => x.Name, x => x.Variant);
 
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
-            .ThenInclude(x => x.Objects.Where(o => request.MapResourceIds.Contains(o.WorldFlatId) || request.MapResourceIds.Contains(o.TempId) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse || o.EnergyModifier > 0))
+            .ThenInclude(x => x.Objects.Where(o => request.MapResourceIds.Contains(o.WorldFlatId) || request.MapResourceIds.Contains(o.TempId) || globalTableProviders.Contains(o.ItemName) || hubNames.Contains(o.ItemName) || o.ClassName == BuildingClassType.DockHouse || o.EnergyModifier > 0 || countedItems.Contains(o.ItemName)))
             .ThenInclude(x => x.Workers)
             .Include(x => x.InventoryItems)
             .Include(x => x.SeenFlags)
@@ -31,6 +32,7 @@ public class AutoCollectRent(CityVilleDbContext context, IConfiguration configur
             .ThenInclude(x => x.Items)
             .Include(x => x.Masteries)
             .Include(x => x.GlobalTableOverrides)
+            .Include(x => x.EarlyUnlocks)
             .Include(x => x.FeatureRollCounters)
             .Include(x => x.PreyGroups)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");
