@@ -913,7 +913,7 @@ public partial class WorldObject
         BoughtBusinessCount = null;
         BoughtGateName = null;
 
-        if (ClassName == BuildingClassType.Municipal && item.Behavior == "upgradable")
+        if (ClassName == BuildingClassType.Municipal && item.Behavior is "upgradable" or "ticket")
         {
             State = WorldObjectState.Grown;
         }

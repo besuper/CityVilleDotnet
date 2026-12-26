@@ -224,6 +224,13 @@
                 </requirements>
             </upgrade>
         </item>
+        <item name="test_ticket_booth" type="municipal" behavior="ticket" buyable="true">
+            <growTime>0.78</growTime>
+        </item>
+        <item name="test_ticket_booth_2" derivesFrom="test_ticket_booth" buyable="false">
+            <upgrade item="test_ticket_booth_3"/>
+        </item>
+        <item name="test_ticket_booth_3" derivesFrom="test_ticket_booth" buyable="false"/>
         <item name="test_mun_cash_upgradable" type="municipal" buyable="true">
             <requiredLevel>1</requiredLevel>
             <cost>500</cost>

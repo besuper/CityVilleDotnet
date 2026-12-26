@@ -201,4 +201,19 @@ public class WorldObjectHarvestCycleTest
 
         business.State.Should().Be(WorldObjectState.Open);
     }
+
+    [Fact]
+    public void WorldObject_UpgradeBuilding_TicketBoothJustPlanted_CanBeHarvested()
+    {
+        var faker = new Faker();
+        var booth = faker.WorldObject(itemName: "test_ticket_booth_2", className: BuildingClassType.Municipal, state: WorldObjectState.Planted, plantTime: ServerUtils.GetCurrentTime());
+        var gameItem = GameSettingsManager.Instance.GetItem("test_ticket_booth_2")!;
+
+        booth.CanHarvest().Should().BeFalse();
+
+        booth.UpgradeBuilding(gameItem.GetFirstDeriveItem(gameItem), "test_ticket_booth_3");
+
+        booth.ItemName.Should().Be("test_ticket_booth_3");
+        booth.CanHarvest().Should().BeTrue();
+    }
 }
