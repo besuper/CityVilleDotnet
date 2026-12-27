@@ -343,13 +343,19 @@ public partial class Player
                     case "countPlayerResourceByType":
                         quest.Progress[index] = task.Type switch
                         {
-                            // population,ghost
                             "population" => GetWorld().GetCurrentPopulation(),
+                            "population,ghost" => GetWorld().GetCurrentPopulation("ghost"),
+                            // TODO: Don't use a DTO here, compute the appraisal yield in World
+                            "appraisal" => GetWorld().ToAppraisalSummaryDto().Yield,
                             "coin" => Gold,
                             "goods" => Goods,
+                            "premium_goods" => PremiumGoods,
                             _ => 0
                         };
 
+                        continue;
+                    case "countMonsterPopulation":
+                        quest.Progress[index] = GetWorld().GetCurrentPopulation("monster");
                         continue;
                     case "countCollectableByName":
                         if (!calculatedResults.TryGetValue(resultKey, out value))
