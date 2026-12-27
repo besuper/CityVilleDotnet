@@ -31,6 +31,7 @@ public class FallbackAssetMiddleware(
                 ".mp3" => "audio/mpeg",
                 ".swf" => "application/x-shockwave-flash",
                 ".css" => "text/css",
+                ".xml" => "text/xml",
                 _ => null
             };
 
