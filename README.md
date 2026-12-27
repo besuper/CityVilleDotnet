@@ -33,14 +33,14 @@
 
 <!-- progress:start -->
 ## Implementation progress
-_Last update: 2026-12-04 · 🟡 = partial_
+_Last update: 2026-12-27 · 🟡 = partial_
 
 | | Progress | |
 |---|---|---|
-| Client transactions | <img src="docs/progress/transactions.svg" alt="39%"> 39% | 99 ✅ · 23 🟡 · 134 ❌ |
-| World actions | <img src="docs/progress/world_actions.svg" alt="61%"> 61% | 23 ✅ · 5 🟡 · 10 ❌ |
-| Quest task actions | <img src="docs/progress/quest_actions.svg" alt="95%"> 95% | 109 ✅ · 5 🟡 · 67 ❌ (% weighted by use) |
-| Completable quests | <img src="docs/progress/quests.svg" alt="88%"> 88% | 1140 / 1289 |
+| Client transactions | <img src="docs/progress/transactions.svg" alt="43%"> 43% | 111 ✅ · 21 🟡 · 124 ❌ |
+| World actions | <img src="docs/progress/world_actions.svg" alt="66%"> 66% | 25 ✅ · 5 🟡 · 8 ❌ |
+| Quest task actions | <img src="docs/progress/quest_actions.svg" alt="96%"> 96% | 141 ✅ · 8 🟡 · 40 ❌ (% weighted by use) |
+| Completable quests | <img src="docs/progress/quests.svg" alt="92%"> 92% | 1286 / 1402 |
 <!-- progress:end -->
 
 ## Versions
