@@ -861,6 +861,14 @@ public partial class Player
             xpMultiplier: GetMasteryBonusMultiplier(harvestingItem, "XP"),
             energyMultiplier: GetMasteryBonusMultiplier(harvestingItem, "energy"));
 
+        if (mechanic.BonusTable is not null)
+        {
+            for (var i = 0; i < obj.Travelers.Count; i++)
+            {
+                CollectDoobersRewards(contractName, modifiersName: mechanic.BonusTable);
+            }
+        }
+
         if (GameSettingsManager.Instance.GetItem(contractName)?.HasMasteries() == true)
         {
             IncrementMastery(contractName, mechanic.Mastery ?? 1);

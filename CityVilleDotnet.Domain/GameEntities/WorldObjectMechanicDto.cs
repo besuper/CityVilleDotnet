@@ -42,6 +42,12 @@ public class ContractDataDto
     [JsonPropertyName("contractName")] public required string ContractName { get; set; }
 
     [JsonPropertyName("plantTime")] public double PlantTime { get; set; }
+
+    [JsonPropertyName("travelers")] public int Travelers { get; set; }
+
+    [JsonPropertyName("friendRewards")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, List<int>>? FriendRewards { get; set; }
 }
 
 public class StreakDataDto

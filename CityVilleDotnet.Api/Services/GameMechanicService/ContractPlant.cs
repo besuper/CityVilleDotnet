@@ -21,6 +21,7 @@ public class ContractPlant(CityVilleDbContext context) : AmfService<ContractPlan
             .AsSplitQuery()
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects.Where(o => o.WorldFlatId == request.ObjectId || o.TempId == request.ObjectId || (o.ClassName == BuildingClassType.Storage && o.ParentMacroObjectId != null)))
+            .ThenInclude(x => x.Travelers)
             .Include(x => x.InventoryItems.Where(i => i.Name == costItemName))
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken) ?? throw new Exception("Player not found");

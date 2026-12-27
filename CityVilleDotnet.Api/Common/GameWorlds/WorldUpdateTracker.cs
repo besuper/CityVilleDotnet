@@ -44,7 +44,7 @@ public sealed class WorldUpdateTracker : IDisposable
                 case WorldObject obj:
                     TrackObject(entry, obj);
                     break;
-                case WorldObjectMechanicCounter or WorldObjectStorageItem or WorldObjectSlot:
+                case WorldObjectMechanicCounter or WorldObjectStorageItem or WorldObjectSlot or Traveler:
                     if (GetForeignKey(entry, WorldObjectIdKey) is { } objectId) _changedObjectIds.Add(objectId);
                     break;
                 case MapRect:
@@ -67,13 +67,19 @@ public sealed class WorldUpdateTracker : IDisposable
         var originalWorldId = entry.State == EntityState.Added ? null : (int?)worldId.OriginalValue;
 
         if (originalWorldId is not null && (entry.State == EntityState.Deleted || !Equals(worldId.CurrentValue, worldId.OriginalValue)))
+        {
             _removedObjects.Add((originalWorldId.Value, (int)entry.Property(nameof(WorldObject.WorldFlatId)).OriginalValue!));
+        }
 
         if (originalWorldId is not null && entry.Property(nameof(WorldObject.ParentMacroObjectId)).OriginalValue is not null)
+        {
             _macroWorldIds.Add(originalWorldId.Value);
+        }
 
         if (entry.State != EntityState.Deleted)
+        {
             _changedObjects.Add(obj);
+        }
 
         var storedIn = entry.Property(nameof(WorldObject.StoredInId));
 
@@ -149,6 +155,7 @@ public sealed class WorldUpdateTracker : IDisposable
             .Include(x => x.Slots)
             .Include(x => x.SupplyResources)
             .Include(x => x.FranchiseLocation)
+            .Include(x => x.Travelers)
             .Where(x => EF.Property<int?>(x, WorldIdKey) == worldId)
             // every stored object is needed to rebuild nested slots (a neighborhood stored in a super neighborhood keeps its residences)
             .Where(x => _changedObjectIds.Contains(x.Id) || _storageContainerFlatIds.Contains(x.WorldFlatId) || (_storageContainerFlatIds.Count > 0 && x.StoredInId != null))

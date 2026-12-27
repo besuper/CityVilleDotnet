@@ -163,6 +163,8 @@ public class GameItem
     [XmlElement("anyData")] public List<AnyDataItem> AnyData { get; set; } = [];
     [XmlElement("contractPlaceableOn")] public string? ContractPlaceableOn { get; set; }
     [XmlElement("energy")] public int? Energy { get; set; }
+    [XmlElement("numFriendHelpers")] public int NumFriendHelpers { get; set; }
+    [XmlElement("travelerCost")] public int TravelerCost { get; set; }
     [XmlElement("helicopterType")] public string? HelicopterType { get; set; }
     [XmlElement("helicopterBldgCount")] public int? HelicopterBuildingCount { get; set; }
     [XmlElement("inventoryItemCost")] public InventoryItemCostItem? InventoryItemCost { get; set; }
@@ -387,6 +389,11 @@ public class GameItem
             return (int)Math.Ceiling(Goods.Value * (1 / settings.GoodsToCoinRatio) * settings.SellBackRatio);
 
         return (int)Math.Ceiling((Cost ?? 0) * settings.SellBackRatio);
+    }
+
+    public bool HasDiscountedGrowTime()
+    {
+        return !Name.Contains("contract_santasleigh") && !Name.Contains("contract_space");
     }
 
     public bool HasMasteries()
@@ -1105,6 +1112,7 @@ public class MechanicItem
     [XmlAttribute("macroPrefix")] public string? MacroPrefix { get; set; }
     [XmlAttribute("upgradeMacroItemName")] public string? UpgradeMacroItemName { get; set; }
     [XmlAttribute("placementValidator")] public string? PlacementValidator { get; set; }
+    [XmlAttribute("bonusTable")] public string? BonusTable { get; set; }
     [XmlAttribute("payoutMultipliers")] public string? PayoutMultipliers { get; set; }
     [XmlAttribute("customRefundStats")] public string? CustomRefundStats { get; set; }
     [XmlAttribute("customRefundPercent")] public double CustomRefundPercent { get; set; }

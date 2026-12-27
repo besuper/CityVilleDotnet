@@ -38,6 +38,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .Include(x => x.InventoryItems)
             .Include(x => x.Flags)
             .Include(x => x.Coupons)
+            .Include(x => x.HelperClicks.Where(c => !c.IsSent))
             .Include(x => x.PreyGroups)
             .ThenInclude(x => x.Hunters)
             .Include(x => x.Worlds)
@@ -56,6 +57,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
         }
 
         trackedUser.UpdateEnergy();
+        trackedUser.MarkHelperClicksSent();
         
         // Reset temp ids for every worlds
         foreach (var world in trackedUser.Worlds)
@@ -119,6 +121,9 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
             .ThenInclude(x => x.Objects)
             .ThenInclude(x => x.FranchiseLocation)
+            .Include(x => x.Worlds.Where(w => w.Type == w.Player!.LastPlayedWorldType))
+            .ThenInclude(x => x.Objects)
+            .ThenInclude(x => x.Travelers)
             .Include(x => x.SeenFlags)
             .Include(x => x.EarlyUnlocks)
             .Include(x => x.Timestamps)
@@ -126,6 +131,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .Include(x => x.PartyPeeps)
             .Include(x => x.Flags)
             .Include(x => x.Coupons)
+            .Include(x => x.HelperClicks)
             .Include(x => x.Wishlist)
             .Include(x => x.Friends.Where(f => f.Status == FriendshipStatus.Accepted))
             .ThenInclude(x => x.FriendPlayer)
@@ -164,6 +170,7 @@ internal sealed class InitUser(CityVilleDbContext context, IConfiguration config
             .AsNoTracking()
             .AsSplitQuery()
             .Include(w => w.Objects)
+            .ThenInclude(o => o.Travelers)
             .Include(w => w.IncentivizedExpansions)
             .Where(w => w.Player!.Id == user.Id && w.Type != user.LastPlayedWorldType)
             .ToListAsync(cancellationToken);

@@ -45,7 +45,7 @@ public partial class Player
     }
 
     // TODO: implement loot/collectable/event
-    public List<ViralReward> GrantViralRewards(IEnumerable<ViralReward> rewards, long now)
+    public List<ViralReward> GrantViralRewards(IEnumerable<ViralReward> rewards, long now, int? friendSnuid = null)
     {
         var granted = new List<ViralReward>();
 
@@ -70,6 +70,12 @@ public partial class Player
                     break;
                 case "reward_item" when reward.ItemName is not null:
                     AddGift(reward.ItemName, reward.Amount);
+                    break;
+                case "reward_traveler" when reward.Data?.Destination is not null && friendSnuid is not null:
+                    AddFriendTraveler(reward.Data.Destination, friendSnuid.Value, now);
+                    break;
+                case "reward_vacationHelperClick" when reward.Data?.Destination is not null && friendSnuid is not null:
+                    AddHelperClick(reward.Data.Destination, friendSnuid.Value, now);
                     break;
                 case var type when type.StartsWith("reward_hunterPrey_"):
                     if (GrantHunterPreyReward(reward, now) is { } given)

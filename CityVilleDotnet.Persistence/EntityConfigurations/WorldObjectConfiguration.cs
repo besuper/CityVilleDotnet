@@ -41,6 +41,7 @@ public class WorldObjectConfiguration : IEntityTypeConfiguration<WorldObject>
         builder.HasMany(x => x.Slots).WithOne().IsRequired();
         builder.HasMany(x => x.SupplyResources).WithOne().IsRequired();
         builder.HasMany(x => x.Workers).WithOne().IsRequired();
+        builder.HasMany(x => x.Travelers).WithOne().IsRequired();
         
         builder.Property(x => x.ActivationTime);
         builder.Property(x => x.InactiveTime);

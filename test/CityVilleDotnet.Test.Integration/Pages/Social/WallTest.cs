@@ -86,6 +86,22 @@ public class WallTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         (await ReloadAsync(helper)).Goods.Should().Be(helperGoods + 25);
     }
 
+    [Fact]
+    public async Task Wall_OnPostHelp_TravelerPost_SavesTravelerAndHelperClick()
+    {
+        var plane = Faker.WorldObject(itemName: "test_vacation_plane", className: BuildingClassType.Airplane, contractName: "test_destination", state: WorldObjectState.Planted);
+        var author = Faker.Player(world: Faker.World(objects: [plane]));
+        var helper = Faker.Player();
+        var postId = await SeedPost(author, helper, "test_destination_traveler");
+
+        await HelpAsync(helper, postId);
+
+        var storedPlane = await Context.Set<WorldObject>().Include(x => x.Travelers).SingleAsync(x => x.Id == plane.Id, TestContext.Current.CancellationToken);
+        storedPlane.Travelers.Should().ContainSingle().Which.FriendSnuid.Should().Be(helper.Snuid);
+        var storedHelper = await Context.Set<Player>().Include(x => x.HelperClicks).SingleAsync(x => x.Id == helper.Id, TestContext.Current.CancellationToken);
+        storedHelper.HelperClicks.Should().ContainSingle().Which.FriendSnuid.Should().Be(author.Snuid);
+    }
+
     private Player CreatePreyPlayer(string hub)
     {
         var player = Faker.Player(world: Faker.World(objects: [Faker.WorldObject(itemName: hub)]));

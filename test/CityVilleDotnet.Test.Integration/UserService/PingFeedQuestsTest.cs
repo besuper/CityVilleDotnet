@@ -6,6 +6,7 @@ using CityVilleDotnet.Factory.InventoryItem;
 using CityVilleDotnet.Factory.MapRect;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Quest;
+using CityVilleDotnet.Factory.Traveler;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -260,5 +261,26 @@ public class PingFeedQuestsTest(DatabaseFixture fixture) : IntegrationTest(fixtu
 
         var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_downtown_value", TestContext.Current.CancellationToken);
         quest.Progress.Should().Equal(120);
+    }
+
+    [Fact]
+    public async Task PingFeedQuests_CountVacationFriendHelps_LoadsTravelers()
+    {
+        var plane = Faker.WorldObject(itemName: "test_vacation_plane", className: BuildingClassType.Airplane, contractName: "test_destination", state: WorldObjectState.Planted);
+        plane.AddTraveler(Faker.Traveler());
+        plane.AddTraveler(Faker.FriendTraveler());
+        var user = Faker.Player(world: Faker.World(objects: [plane]));
+        user.Quests.Add(Faker.Quest(name: "qm_test_vacation", length: 2));
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new PingFeedQuests(Context).HandlePacket([], user.Id, TestContext.Current.CancellationToken);
+
+        Context.ChangeTracker.Clear();
+
+        var quest = await Context.Set<Quest>().FirstAsync(x => x.Name == "qm_test_vacation", TestContext.Current.CancellationToken);
+        quest.Progress.Should().Equal(0, 2);
     }
 }

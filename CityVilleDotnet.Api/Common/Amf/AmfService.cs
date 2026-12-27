@@ -182,6 +182,9 @@ public abstract class AmfService<TRequest> : AmfService where TRequest : new()
             if (targetType == typeof(TrainOperationType))
                 return EnumExtensions.ParseFromDescription<TrainOperationType>(s);
 
+            if (targetType == typeof(HelperClickType))
+                return EnumExtensions.ParseFromDescription<HelperClickType>(s);
+
             return Enum.Parse(targetType, s);
         }
 

@@ -21,6 +21,8 @@ public class PlayerDto
 
     [JsonPropertyName("activeRequests")] public Dictionary<string, ActiveRequestDto> ActiveRequests { get; set; } = [];
 
+    [JsonPropertyName("friendRewards")] public Dictionary<string, List<FriendRewardDto>> FriendRewards { get; set; } = [];
+
     [JsonPropertyName("neighbors")] public List<NeighborDto> Neighbors { get; set; } = [];
 
     [JsonPropertyName("wishlist")] public List<string> Wishlist { get; set; } = [];

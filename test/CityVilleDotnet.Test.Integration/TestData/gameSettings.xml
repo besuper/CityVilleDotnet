@@ -1309,6 +1309,37 @@
                 </gate>
             </gates>
         </item>
+        <item name="test_vacation_plane" type="airplane" className="Airplane" buyable="false">
+            <keyword>test_vacation_plane_kw</keyword>
+            <mechanics>
+                <gameEventMechanics gameMode="GMPlant">
+                    <mechanic type="contractPlant" className="PlantContractMechanic" priority="2" data="contract"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="GMPlay">
+                    <mechanic type="contractHarvest" className="HarvestFriendContractMechanic" priority="2" payoutMultipliers="xp" data="contract" bonusData="travelers" bonusTable="bonus"/>
+                </gameEventMechanics>
+                <gameEventMechanics gameMode="IncrementField">
+                    <mechanic type="buyTraveler" className="IncrementContractDataFieldMechanic" priority="1" data="contract" field="travelers" costType="cash"/>
+                </gameEventMechanics>
+            </mechanics>
+        </item>
+        <item name="test_destination" type="airplane_contract" buyable="true" allowWither="false">
+            <contractPlaceableOn>test_vacation_plane_kw</contractPlaceableOn>
+            <growTime>1</growTime>
+            <numFriendHelpers>2</numFriendHelpers>
+            <travelerCost>3</travelerCost>
+            <randomModifiers name="default">
+                <modifier type="coin" tableName="test_space_cointable"/>
+            </randomModifiers>
+            <randomModifiers name="bonus">
+                <modifier type="coin" tableName="test_traveler_cointable"/>
+            </randomModifiers>
+        </item>
+        <item name="NPC_reward_parachute" className="NPC" type="npc" buyable="false">
+            <randomModifiers name="default">
+                <modifier type="xp" tableName="test_parachute_xptable"/>
+            </randomModifiers>
+        </item>
         <item name="NPC_rainman_1" className="NPC" type="npc" buyable="false">
             <randomModifiers name="default">
                 <modifier type="coin" tableName="test_rain_default_table"/>
@@ -2973,6 +3004,16 @@
                 <coin amount="999"/>
             </roll>
         </randomModifierTable>
+        <randomModifierTable type="coin" name="test_traveler_cointable">
+            <roll percent="100">
+                <coin amount="10"/>
+            </roll>
+        </randomModifierTable>
+        <randomModifierTable type="xp" name="test_parachute_xptable">
+            <roll percent="100">
+                <xp amount="1"/>
+            </roll>
+        </randomModifierTable>
         <randomModifierTable type="item" name="test_space_cointable">
             <roll percent="100">
                 <coin amount="70"/>
@@ -3395,6 +3436,23 @@
                 <helperRewards>
                     <reward type="reward_hunterPrey_testcops_donut">
                         <data amount="1" goods="25"/>
+                    </reward>
+                </helperRewards>
+            </reward>
+        </viral>
+        <viral name="test_destination_traveler">
+            <maxHostRewards>5</maxHostRewards>
+            <reward handler="vacation.php">
+                <expirationTime>48</expirationTime>
+                <maxHelpers>5</maxHelpers>
+                <hostRewards>
+                    <reward type="reward_traveler">
+                        <data destination="test_destination" amount="1"/>
+                    </reward>
+                </hostRewards>
+                <helperRewards>
+                    <reward type="reward_vacationHelperClick">
+                        <data destination="test_destination" amount="1"/>
                     </reward>
                 </helperRewards>
             </reward>

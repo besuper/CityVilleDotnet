@@ -110,6 +110,7 @@ public static class UserDtoMapper
                     ActiveVirals = model.ToActiveViralDtos(),
                     SentGifts = model.GetSentGifts(ServerUtils.TimeProvider.GetUtcNow().UtcDateTime).ToDictionary(x => $"i{x.RecipientSnuid}", x => ToUnixSeconds(x.SentAt)),
                     ActiveRequests = model.ToActiveRequestDtos(),
+                    FriendRewards = summaryWorlds.ToFriendRewardDtos(),
                     RollCounter = model.RollCounter,
                     RollCounterMap = model.FeatureRollCounters.ToDictionary(x => x.Feature, x => x.Count),
                     SeenFlags = model.SeenFlags.DistinctBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value is { } value ? (object)value : true),

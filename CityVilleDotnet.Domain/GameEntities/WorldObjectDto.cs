@@ -291,7 +291,9 @@ public static class WorldObjectDtoMapper
             dto.MechanicData["contract"] = new ContractDataDto
             {
                 ContractName = model.ContractName,
-                PlantTime = (model.PlantTime ?? 0) / 1000
+                PlantTime = (model.PlantTime ?? 0) / 1000,
+                Travelers = model.Travelers.Count,
+                FriendRewards = model.HasFriendTravelers() ? new() { [model.GetTravelerFeedName()] = [model.WorldFlatId] } : null
             };
         }
         

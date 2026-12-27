@@ -168,7 +168,7 @@ public static class FeatureDataDtoMapper
             ["remodel"] = new RemodelFeatureDto { Enabled = model.GetWorld().HasRemodelHeadquarters() },
             ["gardens"] = new EmptyDto(),
             ["incentivizedExpansions"] = model.GetWorld().ToIncentivizedExpansionsDto(),
-            ["helperClicks"] = new EmptyDto(),
+            ["helperClicks"] = model.ToHelperClickDtos(),
             ["viralAck"] = model.ToViralAckDtos(),
             ["earlyUnlocks"] = model.EarlyUnlocks.ToDictionary(x => x.Name, _ => true),
             ["matchup"] = new EmptyDto(),

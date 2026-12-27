@@ -90,6 +90,9 @@ public static class QuestDtoMapper
                     extraData["total"] = int.Parse(tasks[index].Total);
                     extraData["max"] = tasks[index].Max;
                     break;
+                case "countNewHelperClicks":
+                    extraData["latestHelp"] = (int)ServerUtils.GetCurrentTimeSeconds();
+                    break;
                 case "countNumAtThisStreak":
                 case "checkStreakEffect":
                     extraData["streak"] = tasks[index].Streak ?? 0;

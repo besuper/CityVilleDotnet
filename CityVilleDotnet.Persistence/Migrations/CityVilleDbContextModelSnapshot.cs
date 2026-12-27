@@ -16,7 +16,7 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225173004_AddTimedItem";
+    public override string LastMigrationId => "20261227131643_AddTravelers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -492,6 +492,38 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PlayerId");
 
                 b.ToTable("GlobalTableOverride");
+            });
+
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HelperClick", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<long>("ClickedAt")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("ContractName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("FriendSnuid")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsSent")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId");
+
+                b.ToTable("HelperClick");
             });
 
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HotelGuest", b =>
@@ -1472,6 +1504,30 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("TrainOrderWorker");
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Traveler", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int?>("FriendSnuid")
+                    .HasColumnType("int");
+
+                b.Property<long?>("HelpedAt")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("WorldObjectId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorldObjectId");
+
+                b.ToTable("Traveler");
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.VisitorHelpOrder", b =>
             {
                 var id = b.Property<int>("Id")
@@ -2240,6 +2296,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HelperClick", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
+                    .WithMany("HelperClicks")
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.HotelGuest", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
@@ -2469,6 +2534,15 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CityVilleDotnet.Domain.Entities.Traveler", b =>
+            {
+                b.HasOne("CityVilleDotnet.Domain.Entities.WorldObject", null)
+                    .WithMany("Travelers")
+                    .HasForeignKey("WorldObjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CityVilleDotnet.Domain.Entities.VisitorHelpOrder", b =>
             {
                 b.HasOne("CityVilleDotnet.Domain.Entities.Player", null)
@@ -2644,6 +2718,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("GlobalTableOverrides");
 
+                b.Navigation("HelperClicks");
+
                 b.Navigation("HotelGuests");
 
                 b.Navigation("InventoryItems");
@@ -2727,6 +2803,8 @@ partial class CityVilleDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("StorageItems");
 
                 b.Navigation("SupplyResources");
+
+                b.Navigation("Travelers");
 
                 b.Navigation("Workers");
             });

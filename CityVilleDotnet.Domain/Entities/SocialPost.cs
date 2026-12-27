@@ -130,11 +130,11 @@ public class SocialPost
         var viral = GameSettingsManager.Instance.GetViral(Key);
         var nowSeconds = ServerUtils.ToUnixTimeSeconds(now);
 
-        var granted = helper.GrantViralRewards(viral?.Reward?.HelperRewards ?? [], nowSeconds);
+        var granted = helper.GrantViralRewards(viral?.Reward?.HelperRewards ?? [], nowSeconds, Player.Snuid);
 
         if (Helpers.Count <= (viral?.MaxHostRewards ?? MaxHelpers))
         {
-            Player.GrantViralRewards(viral?.Reward?.HostRewards ?? [], nowSeconds);
+            Player.GrantViralRewards(viral?.Reward?.HostRewards ?? [], nowSeconds, helper.Snuid);
         }
 
         if (IsTrainRequest())

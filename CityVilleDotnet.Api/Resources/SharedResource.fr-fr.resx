@@ -569,6 +569,9 @@
     <data name="reward_coins" xml:space="preserve">
         <value>pièces</value>
     </data>
+    <data name="reward_vacationHelperClick" xml:space="preserve">
+        <value>souvenir de voyage à récupérer dans le jeu</value>
+    </data>
     <data name="reward_goods" xml:space="preserve">
         <value>biens</value>
     </data>

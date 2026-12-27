@@ -18,6 +18,15 @@ public partial class World
         return CargoTerminalDiscounts.FirstOrDefault(x => CountBuildingByName(x.ItemName) > 0).Discount;
     }
 
+    public int GetMaxTravelersByKeyword(string keyword)
+    {
+        return Objects
+            .Where(x => x.StoredInId is null && x.Travelers.Count > 0 && GameSettingsManager.Instance.GetItem(x.ItemName)?.HasKeyword(keyword) == true)
+            .Select(x => x.Travelers.Count)
+            .DefaultIfEmpty()
+            .Max();
+    }
+
     // EditMacroObjectCandidateMechanic::placeCandidate
     public void PlaceMacroObjectCandidate(WorldObject candidate, string placementValidator)
     {

@@ -587,4 +587,10 @@
             <task action="countWorldObjectByName" type="test_loot_rainbow_2" total="1"/>
         </tasks>
     </quest>
+    <quest name="qm_test_vacation" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countNewHelperClicks" type="vacationDestination" total="10" sticky="true"/>
+            <task action="countVacationFriendHelps" type="test_vacation_plane_kw" total="4" sticky="false"/>
+        </tasks>
+    </quest>
 </quests>

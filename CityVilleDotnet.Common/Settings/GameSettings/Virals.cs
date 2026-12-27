@@ -37,4 +37,5 @@ public class ViralRewardData
     [XmlAttribute("amount")] public int Amount { get; set; }
     [XmlAttribute("itemName")] public string? ItemName { get; set; }
     [XmlAttribute("goods")] public int Goods { get; set; }
+    [XmlAttribute("destination")] public string? Destination { get; set; }
 }

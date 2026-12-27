@@ -706,6 +706,7 @@ public partial class WorldObject
         PlantTime = null;
         State = WorldObjectState.Plowed;
         Workers.Clear();
+        Travelers.Clear();
     }
 
     public (int CoinYield, int CashYield) Harvest(long? plantTime = null)
@@ -1028,6 +1029,7 @@ public partial class WorldObject
         PlantTime = plantTime ?? ServerUtils.GetCurrentTime();
         State = state;
         Workers.Clear();
+        Travelers.Clear();
 
         // Why don't ships work like plots?
         // plowed means ready

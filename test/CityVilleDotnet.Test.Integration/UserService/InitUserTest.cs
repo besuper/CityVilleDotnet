@@ -2,7 +2,9 @@ using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.UserService;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.HelperClick;
 using CityVilleDotnet.Factory.Player;
+using CityVilleDotnet.Factory.Traveler;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -80,6 +82,33 @@ public class InitUserTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         itemCounts.Should().HaveCount(2);
         itemCounts["test_counted_statue"].Should().Be(2);
         itemCounts["test_scaled_garden"].Should().Be(1);
+    }
+
+    [Fact]
+    public async Task InitUser_HelperClicksAndTravelers_AreSentForEveryWorld()
+    {
+        var plane = Faker.WorldObject(itemName: "test_vacation_plane", className: BuildingClassType.Airplane, contractName: "test_destination", state: WorldObjectState.Planted, worldFlatId: 5);
+        plane.AddTraveler(Faker.FriendTraveler(friendSnuid: 22));
+        var player = Faker.Player();
+        player.AddWorld(Faker.World(type: WorldType.Downtown, objects: [plane]));
+        player.HelperClicks.Add(Faker.HelperClick(friendSnuid: 33));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new InitUser(Context, new ConfigurationBuilder().Build()).HandlePacket([], player.Id, TestContext.Current.CancellationToken);
+
+        var data = (ASObject)response["data"];
+        var helperClicks = (ASObject)((ASObject)data["featureData"])["helperClicks"];
+        ((ASObject)helperClicks["vacationDestination"]).Should().ContainKey("i33");
+        var playerData = (ASObject)((ASObject)data["userInfo"])["player"];
+        ((ASObject)playerData["friendRewards"]).Should().ContainKey("test_destination_traveler");
+
+        Context.ChangeTracker.Clear();
+
+        var storedPlayer = await Context.Set<Player>().Include(x => x.HelperClicks).FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.HelperClicks.Should().ContainSingle().Which.IsSent.Should().BeTrue();
     }
 
     // WonderCraftingData crashes the client when unlockedWonders is missing

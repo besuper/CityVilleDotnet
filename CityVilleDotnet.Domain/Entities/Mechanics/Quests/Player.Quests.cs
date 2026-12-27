@@ -88,6 +88,7 @@ public partial class Player
 
                             break;
                         case "plantMechanicByClass":
+                        case "countNewHelperClicks":
                         case "harvestPlotInWeather": // className is the current weather
                             if (taskType == className)
                             {
@@ -411,6 +412,9 @@ public partial class Player
                         continue;
                     case "broadwayGateComplete":
                         SetStateProgress(quest, index, task, CountCompletedBroadwayGates(splitType ?? [taskType], task.Gate?.Split(',') ?? []));
+                        continue;
+                    case "countVacationFriendHelps":
+                        SetStateProgress(quest, index, task, GetWorld().GetMaxTravelersByKeyword(taskType));
                         continue;
                     case "countPlayerResourceCapacityByType":
                         SetStateProgress(quest, index, task, taskType == "energy" ? GetEnergyMax() : 0);

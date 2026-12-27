@@ -5,6 +5,7 @@ using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Quest;
+using CityVilleDotnet.Factory.Traveler;
 using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -112,5 +113,31 @@ public class ContractHarvestTest(DatabaseFixture fixture) : IntegrationTest(fixt
         var storedBuilding = await Context.Set<WorldObject>().AsNoTracking().FirstAsync(x => x.Id == building.Id, TestContext.Current.CancellationToken);
         storedBuilding.ContractName.Should().Be("test_contract_stock");
         storedBuilding.InvestmentCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ContractHarvest_PlaneWithTravelers_PaysBonusAndDeletesTravelers()
+    {
+        var plane = Faker.WorldObject(itemName: "test_vacation_plane", className: BuildingClassType.Airplane, contractName: "test_destination", state: WorldObjectState.Planted, worldFlatId: 5);
+        plane.AddTraveler(Faker.Traveler());
+        plane.AddTraveler(Faker.FriendTraveler());
+        plane.SetFullGrown();
+        var player = Faker.Player(world: Faker.World(objects: [plane]));
+        player.SetGold(0);
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new ContractHarvest(Context).HandlePacket(new ContractHarvestRequest { ObjectId = 5, GameMode = "GMPlay" }, player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await Context.Set<Player>().AsNoTracking().FirstAsync(x => x.Id == player.Id, TestContext.Current.CancellationToken);
+        storedPlayer.Gold.Should().Be(90);
+
+        var storedPlane = await Context.Set<WorldObject>().AsNoTracking().Include(x => x.Travelers).FirstAsync(x => x.Id == plane.Id, TestContext.Current.CancellationToken);
+        storedPlane.State.Should().Be(WorldObjectState.Plowed);
+        storedPlane.Travelers.Should().BeEmpty();
     }
 }
