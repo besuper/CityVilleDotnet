@@ -31,8 +31,12 @@ console.error = function () {
 
 const cvConsoleLog = console.log;
 
+function isAbortedLoad(message) {
+	return message.includes("Error during URLLoader load of") && message.includes("FetchError(");
+}
+
 console.log = function (message) {
-	if (typeof message === "string" && message.startsWith("%cERROR")) {
+	if (typeof message === "string" && message.startsWith("%cERROR") && !isAbortedLoad(message)) {
 		recordClientError("ruffle_error", [message.replace(/%c/g, "")]);
 	}
 
