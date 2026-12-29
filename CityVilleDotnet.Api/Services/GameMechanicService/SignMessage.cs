@@ -53,6 +53,6 @@ public class SignMessageRequestValidator : AbstractValidator<SignMessageRequest>
     public SignMessageRequestValidator()
     {
         RuleFor(x => x.GameMode).NotEmpty().MaximumLength(64);
-        RuleFor(x => x.Params.Name).MaximumLength(10);
+        RuleFor(x => x.Params.Name).MaximumLength(64);
     }
 }

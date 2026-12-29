@@ -6,6 +6,7 @@ public partial class WorldObject
 
     public void SetSignMessage(string message)
     {
-        SignMessage = message;
+        // Truncate to 10 like the client
+        SignMessage = message.Length > 10 ? message[..10] : message;
     }
 }
