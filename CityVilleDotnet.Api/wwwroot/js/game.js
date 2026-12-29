@@ -1,5 +1,6 @@
 const cvGameConfig = JSON.parse(document.getElementById("cvGameConfig").textContent);
-const cvNativeFlash = !!(navigator.plugins && navigator.plugins["Shockwave Flash"]);
+const cvFlashPlugin = navigator.plugins && navigator.plugins["Shockwave Flash"];
+const cvNativeFlash = !!cvFlashPlugin && cvFlashPlugin.filename !== "ruffle.js";
 const cvFlashPlayer = cvNativeFlash ? "native" : cvGameConfig.fallbackPlayer;
 
 document.cookie = "nativeFlash=" + (cvNativeFlash ? "1" : "0") + "; path=/; max-age=31536000; SameSite=Lax";
@@ -218,7 +219,7 @@ window.RufflePlayer.config = {
 	autoplay: "on",
 	unmuteOverlay: "hidden",
 	logLevel: "warn",
-	polyfills: true,
+	polyfills: cvFlashPlayer !== "swf2es",
 	allowFullscreen: true,
 	wmode: "window",
 	deviceFontRenderer: "canvas",
