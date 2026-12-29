@@ -63,6 +63,17 @@ public partial class Player
         TrackHarvestProgress(obj, itemName, contractName);
     }
 
+    public void TrackGreenHouseHarvest(WorldObject greenHouse, string cropName, int cropCount)
+    {
+        TrackHarvestProgress(greenHouse, greenHouse.ItemName, null);
+
+        HandleQuestsProgress("harvestPlotsInGreenHouse", itemName: cropName, amount: cropCount);
+        HandleQuestsProgress("harvestByClass", className: nameof(BuildingClassType.Plot), amount: cropCount);
+        HandleQuestsProgress("harvestPlotByName", itemName: cropName, amount: cropCount);
+        HandleQuestsProgress("harvestContractByName", itemName: cropName, amount: cropCount);
+        HandleQuestsProgress("harvestItemByName", itemName: cropName, amount: cropCount);
+    }
+
     public void TrackHarvestProgress(WorldObject obj, string itemName, string? contractName)
     {
         var className = obj.GetClassName();

@@ -12,7 +12,7 @@ namespace CityVilleDotnet.Domain.Entities;
 
 public partial class Player
 {
-    public void HandleQuestsProgress(string actionType, string? className = null, string? itemName = null, int amount = 0, List<WorldObject>? storedObjects = null)
+    public void HandleQuestsProgress(string actionType, string? className = null, string? itemName = null, int amount = 1, List<WorldObject>? storedObjects = null)
     {
         if (StaticLogger.IsReady()) StaticLogger.Current.LogDebug("Handle quest actionType = {ActionType}, className = {ClassName}, itemName = {ItemName}, amount = {Amount}", actionType, className, itemName, amount);
 
@@ -119,7 +119,7 @@ public partial class Player
                             if (className is null)
                                 throw new Exception("Can't validate byClass action without className");
 
-                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, className, storedObjects, x => x.GetClassName().ToString());
+                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, className, storedObjects, x => x.GetClassName().ToString()) * amount;
 
                             break;
                         }
@@ -152,7 +152,7 @@ public partial class Player
                             if (itemName is null)
                                 throw new Exception("Can't validate byName action without itemName");
 
-                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName);
+                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName) * amount;
 
                             break;
                         }
