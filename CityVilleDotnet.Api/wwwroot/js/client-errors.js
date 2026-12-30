@@ -32,7 +32,7 @@ console.error = function () {
 const cvConsoleLog = console.log;
 
 function isAbortedLoad(message) {
-	return message.includes("Error during URLLoader load of") && message.includes("FetchError(");
+	return /Error during (URLLoader load|movie loading) of/.test(message) && message.includes("FetchError(");
 }
 
 console.log = function (message) {
