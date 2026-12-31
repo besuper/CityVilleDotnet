@@ -197,12 +197,6 @@ public class GameSettingsManager
             _reputationLevels = gameSettings.Reputation.Levels;
             _farmSettings = gameSettings.Farming;
 
-            foreach (var collection in gameSettings.Collections.Collections)
-            {
-                collection.TradeInRewards.OnDeserialized();
-                collection.OneTimeRewards.ForEach(x => x.OnDeserialized());
-            }
-
             _collections = gameSettings.Collections.Collections;
             _expansionGates = gameSettings.Expansions.ExpansionGates.ToDictionary(x => x.Name, x => x.Expansions.Expansions);
 

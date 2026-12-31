@@ -115,13 +115,7 @@ public partial class Player
 
         if (setting.IsAutoTradeIn() && !setting.IsTradeInRemove() && setting.Collectables.Collectables.All(x => CountCollectableByName(x.Name) >= x.TradeInCount * (collection.TradeIns + 1)))
         {
-            collection.Complete();
-            GrantCollectionRewards(setting.GetTradeInRewards(collection.TradeIns));
-
-            if (setting.OneTimeRewards.Count > 0)
-            {
-                collection.TradeIn();
-            }
+            TradeInCollection(collection, setting);
         }
     }
 
@@ -1193,48 +1187,36 @@ public partial class Player
                 toRemove.Add(removedItem);
         }
 
-        GrantCollectionRewards(targetCollection.TradeInRewards);
+        TradeInCollection(collection, targetCollection);
 
-        collection.Complete();
-        
         return toRemove;
+    }
+
+    private void TradeInCollection(Collection collection, CollectionSetting setting)
+    {
+        collection.Complete();
+        GrantCollectionRewards(setting.GetTradeInRewards(collection.TradeIns));
+
+        if (setting.OneTimeRewards.Count > 0)
+        {
+            collection.TradeIn();
+        }
     }
 
     private void GrantCollectionRewards(TradeInRewards rewards)
     {
-        foreach (var (type, reward) in rewards.Rewards)
-        {
-            switch (type)
-            {
-                case "xp":
-                    AddXp(reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    StaticLogger.Current.LogDebug("Added xp {XpAmount}", reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    break;
-                case "coin":
-                    AddCoins(reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    StaticLogger.Current.LogDebug("Added coins {CoinAmount}", reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    break;
-                case "goods":
-                    AddGoods(reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    StaticLogger.Current.LogDebug("Added goods {GoodsAmount}", reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    break;
-                case "premium_goods":
-                    AddPremiumGoods(reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    StaticLogger.Current.LogDebug("Added premium goods {GoodsAmount}", reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    break;
-                case "energy":
-                    AddEnergy(reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    StaticLogger.Current.LogDebug("Added energy {EnergyAmount}", reward.Sum(x => int.Parse(x.Amount ?? "0")));
-                    break;
-                case "item":
-                    foreach (var item in reward)
-                    {
-                        AddItem(item.Name!);
-                        StaticLogger.Current.LogDebug("Added item {ItemName}", item.Name);
-                    }
+        AddXp(rewards.XpRewards.Sum(x => x.Amount));
+        AddCoins(rewards.CoinRewards.Sum(x => x.Amount));
+        AddGoods(rewards.GoodsRewards.Sum(x => x.Amount));
 
-                    break;
-            }
+        if (rewards.EnergyRewards.Count > 0)
+        {
+            AddEnergy(rewards.EnergyRewards.Sum(x => x.Amount));
+        }
+
+        foreach (var item in rewards.ItemRewards)
+        {
+            AddItem(item.Name!);
         }
     }
 

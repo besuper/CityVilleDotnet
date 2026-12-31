@@ -3208,6 +3208,20 @@
                 <coin amount="100"/>
             </tradeInReward>
         </collection>
+        <collection name="test_one_time_collection">
+            <collectables>
+                <collectable name="test_one_time_a"/>
+                <collectable name="test_one_time_b"/>
+            </collectables>
+            <tradeInReward>
+                <coin amount="100"/>
+            </tradeInReward>
+            <oneTimeRewards>
+                <oneTimeReward count="0">
+                    <item name="test_mystery_reward"/>
+                </oneTimeReward>
+            </oneTimeRewards>
+        </collection>
     </collections>
 
     <expansionRequirements>
