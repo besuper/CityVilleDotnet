@@ -10,6 +10,7 @@ using CityVilleDotnet.Factory.World;
 using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Persistence.Migrations;
 using CityVilleDotnet.Test.Integration.Fixtures;
+using FluorineFx;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
@@ -125,6 +126,44 @@ public class PlotStorageTest(DatabaseFixture fixture) : IntegrationTest(fixture)
             (20, SlowCrop, WorldObjectState.Grown, _plantTime - 1000),
             (30, OtherCrop, WorldObjectState.Planted, _plantTime - 2000),
             (40, null, WorldObjectState.Plowed, null));
+    }
+
+    [Fact]
+    public async Task PlaceFromStorage_WitheredPlotSentByClient_CanBePlacedAndCleared()
+    {
+        var plantTime = _plantTime - TimeSpan.FromDays(1).TotalMilliseconds;
+        var player = Faker.Player(world: Faker.World(objects: [Plot(1, OtherCrop, WorldObjectState.Planted, plantTime)]));
+        await Save(player);
+        await SendToStorage(player, 1);
+
+        var building = new ASObject
+        {
+            ["id"] = 1,
+            ["itemName"] = PlotName,
+            ["className"] = "Plot",
+            ["contractName"] = OtherCrop,
+            ["state"] = "withered",
+            ["direction"] = 0,
+            ["position"] = new ASObject { ["x"] = 33, ["y"] = 45, ["z"] = 0 }
+        };
+
+        var placeResponse = await new PlaceFromStorage(Context).HandlePacket(["placeFromStorage", building], player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        placeResponse["errorType"].Should().Be(0);
+        (await GetStoredItems()).Should().BeEmpty();
+
+        var placed = await Context.Set<WorldObject>().AsNoTracking().SingleAsync(x => x.ItemName == PlotName, TestContext.Current.CancellationToken);
+        placed.X.Should().Be(33);
+        placed.Y.Should().Be(45);
+        placed.ContractName.Should().Be(OtherCrop);
+        placed.PlantTime.Should().Be(plantTime);
+        placed.IsWithered().Should().BeTrue();
+
+        var clearRequest = new ClearWitheredRequest { Building = new BuildingClearWitheredRequest { Id = 1 } };
+        var clearResponse = await new ClearWithered(Context).HandlePacket(clearRequest, player.Id, TestContext.Current.CancellationToken);
+
+        clearResponse["errorType"].Should().Be(0);
     }
 
     [Fact]

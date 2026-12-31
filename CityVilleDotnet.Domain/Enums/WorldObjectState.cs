@@ -48,4 +48,6 @@ public enum WorldObjectState
     CurvedNwSw = 20,
     [Description("locked")]
     Locked = 21,
+    [Description("withered")]
+    Withered = 22,
 }
