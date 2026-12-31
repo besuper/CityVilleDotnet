@@ -1013,10 +1013,19 @@ public class ImageItem
     [XmlAttribute("url")] public string? Url { get; set; }
     [XmlAttribute("offsetY")] public string? OffsetYString { get; set; }
     [XmlAttribute("height")] public string? HeightString { get; set; }
+    [XmlAttribute("className")] public string? ClassName { get; set; }
     [XmlElement("image")] public List<ImageItem> Images { get; set; } = [];
+    [XmlElement("asset")] public List<ImageAssetItem> Assets { get; set; } = [];
 
     [XmlIgnore] public int OffsetY => double.TryParse(OffsetYString, CultureInfo.InvariantCulture, out var value) ? (int)value : 0;
     [XmlIgnore] public int Height => double.TryParse(HeightString, CultureInfo.InvariantCulture, out var value) ? (int)value : 0;
+    [XmlIgnore] public bool IsAnimated => ClassName is "AnimatedBitmap" or "AnimatedShaderBitmap";
+}
+
+[Serializable]
+public class ImageAssetItem
+{
+    [XmlAttribute("url")] public string? Url { get; set; }
 }
 
 [Serializable]

@@ -155,6 +155,17 @@ public class GameSettingsManager
                 }
             }
 
+            var images = _items.Values
+                .OfType<GameItem>()
+                .Where(x => !x.Name.StartsWith("npc_", StringComparison.OrdinalIgnoreCase))
+                .SelectMany(x => x.Images)
+                .ToList();
+
+            foreach (var (url, placeholder) in AssetPlaceholders.FromAnimations(images))
+            {
+                _assetPlaceholders.TryAdd(url, placeholder);
+            }
+
             foreach (var item in gameSettings.Modifiers.Table)
             {
                 _randomModifiers[item.Name] = item;

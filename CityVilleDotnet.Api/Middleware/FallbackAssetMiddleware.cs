@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using CityVilleDotnet.Common.Utils;
 using CityVilleDotnet.Common.Settings;
+using CityVilleDotnet.Common.Settings.GameSettings;
+using Microsoft.AspNetCore.StaticFiles;
 using SkiaSharp;
 
 namespace CityVilleDotnet.Api.Middleware;
@@ -12,93 +14,62 @@ public class FallbackAssetMiddleware(
     ILogger<FallbackAssetMiddleware> logger)
 {
     private readonly Dictionary<string, string> _fallbacks = new(configuration.GetSection("assetFallbacks").Get<Dictionary<string, string>>() ?? [], StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<(string File, int Height), byte[]> _resizedPlaceholders = new();
+    private readonly ConcurrentDictionary<AssetPlaceholder, byte[]> _resizedPlaceholders = new();
+    private readonly FileExtensionContentTypeProvider _contentTypes = new();
 
     public async Task InvokeAsync(HttpContext context)
     {
         await next(context);
 
-        if (context.Response.StatusCode == 404 && context.Request.Path.StartsWithSegments("/assets"))
+        if (context.Response.StatusCode != 404 || !context.Request.Path.StartsWithSegments("/assets"))
         {
-            var requestPath = context.Request.Path.Value!;
-            var logPath = requestPath.Sanitize();
-            var extension = Path.GetExtension(logPath).ToLowerInvariant();
-            var contentType = extension switch
-            {
-                ".png" => "image/png",
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".gif" => "image/gif",
-                ".mp3" => "audio/mpeg",
-                ".swf" => "application/x-shockwave-flash",
-                ".css" => "text/css",
-                ".xml" => "text/xml",
-                _ => null
-            };
+            return;
+        }
 
-            if (contentType != null)
-            {
-                var fallbackFile = GetConfiguredFallback(requestPath, logPath);
+        var requestPath = context.Request.Path.Value!;
 
-                if (fallbackFile is not null)
-                {
-                    logger.LogWarning("Asset not found: {RequestPath}, serving configured fallback: {FallbackFile}", logPath, fallbackFile);
+        if (!_contentTypes.TryGetContentType(requestPath, out var contentType))
+        {
+            return;
+        }
 
-                    await SendFallbackAsync(context, fallbackFile, contentType);
-                    return;
-                }
+        var placeholder = GetPlaceholder(requestPath);
+        var file = Path.Combine(env.WebRootPath, placeholder.Path.TrimStart('/'));
 
-                var placeholder = GameSettingsManager.Instance.GetAssetPlaceholder(requestPath);
-                var placeholderFile = placeholder is not null ? ResolveFallbackFile(logPath, placeholder.Path) : null;
+        if (!File.Exists(file))
+        {
+            logger.LogError("Asset not found: {RequestPath}, and its placeholder doesn't exist: {PlaceholderFile}", requestPath.Sanitize(), file.Sanitize());
+            return;
+        }
 
-                if (placeholder is not null && placeholderFile is not null)
-                {
-                    logger.LogWarning("Asset not found: {RequestPath}, serving construction placeholder: {PlaceholderFile}", logPath, placeholderFile);
+        logger.LogWarning("Asset not found: {RequestPath}, serving placeholder: {PlaceholderFile}", requestPath.Sanitize(), file.Sanitize());
 
-                    if (placeholder.Height is null)
-                    {
-                        await SendFallbackAsync(context, placeholderFile, contentType);
-                    }
-                    else
-                    {
-                        var image = _resizedPlaceholders.GetOrAdd((placeholderFile, placeholder.Height.Value), x => RenderPlaceholder(x.File, x.Height));
+        context.Response.StatusCode = 200;
+        context.Response.ContentType = contentType;
+        context.Response.Headers.CacheControl = "private, max-age=3600";
+        context.Response.Headers.Expires = DateTime.UtcNow.AddHours(1).ToString("R");
 
-                        SetFallbackHeaders(context, "image/png");
-                        await context.Response.Body.WriteAsync(image);
-                    }
-
-                    return;
-                }
-
-                var defaultFile = Path.Combine(env.WebRootPath, "assets", $"default{extension}");
-
-                if (File.Exists(defaultFile))
-                {
-                    logger.LogWarning("Asset not found: {RequestPath}, serving default fallback: {DefaultFile}", logPath, defaultFile);
-
-                    await SendFallbackAsync(context, defaultFile, contentType);
-                }
-                else
-                {
-                    logger.LogWarning("Asset not found: {RequestPath}, but no default fallback exists at: {DefaultFile}", logPath, defaultFile);
-                }
-            }
+        if (placeholder.Height is null)
+        {
+            await context.Response.SendFileAsync(file);
+        }
+        else
+        {
+            var image = _resizedPlaceholders.GetOrAdd(placeholder, x => RenderPlaceholder(file, x.Height!.Value));
+            await context.Response.Body.WriteAsync(image);
         }
     }
 
-    private string? GetConfiguredFallback(string requestPath, string logPath)
+    private AssetPlaceholder GetPlaceholder(string requestPath)
     {
-        return _fallbacks.TryGetValue(requestPath, out var fallbackPath) ? ResolveFallbackFile(logPath, fallbackPath) : null;
-    }
+        if (_fallbacks.TryGetValue(requestPath, out var fallbackPath))
+        {
+            return new AssetPlaceholder(fallbackPath, null);
+        }
 
-    private string? ResolveFallbackFile(string logPath, string fallbackPath)
-    {
-        var fallbackFile = Path.GetFullPath(Path.Combine(env.WebRootPath, fallbackPath.TrimStart('/')));
+        var extension = Path.GetExtension(requestPath).ToLowerInvariant();
 
-        if (File.Exists(fallbackFile)) return fallbackFile;
-
-        logger.LogError("Configured fallback for {RequestPath} doesn't exist: {FallbackFile}", logPath, fallbackFile);
-
-        return null;
+        return GameSettingsManager.Instance.GetAssetPlaceholder(requestPath) ?? new AssetPlaceholder($"/assets/default{extension}", null);
     }
 
     private static byte[] RenderPlaceholder(string file, int height)
@@ -114,19 +85,5 @@ public class FallbackAssetMiddleware(
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
 
         return data.ToArray();
-    }
-
-    private static async Task SendFallbackAsync(HttpContext context, string file, string contentType)
-    {
-        SetFallbackHeaders(context, contentType);
-        await context.Response.SendFileAsync(file);
-    }
-
-    private static void SetFallbackHeaders(HttpContext context, string contentType)
-    {
-        context.Response.StatusCode = 200;
-        context.Response.ContentType = contentType;
-        context.Response.Headers.CacheControl = "private, max-age=3600";
-        context.Response.Headers.Expires = DateTime.UtcNow.AddHours(1).ToString("R");
     }
 }

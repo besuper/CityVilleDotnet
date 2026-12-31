@@ -4,6 +4,8 @@ public record AssetPlaceholder(string Path, int? Height);
 
 public static class AssetPlaceholders
 {
+    private static readonly AssetPlaceholder Transparent = new("/assets/noimage.png", null);
+
     private static readonly Dictionary<(int X, int Y), string> Constructions = new()
     {
         [(1, 1)] = "/assets/construction/scaffold_NE.png",
@@ -66,6 +68,30 @@ public static class AssetPlaceholders
         {
             yield return ($"/{baseImage.Url}", new AssetPlaceholder(basePlaceholder, GetHeight(image, baseImage)));
         }
+    }
+
+    public static IEnumerable<(string Url, AssetPlaceholder Placeholder)> FromAnimations(List<ImageItem> images)
+    {
+        var buildingAnimations = images.Where(HasBuilding).SelectMany(GetAnimationUrls);
+        var standaloneAnimations = images.Where(x => !HasBuilding(x)).SelectMany(GetAnimationUrls);
+
+        return buildingAnimations
+            .Except(standaloneAnimations, StringComparer.OrdinalIgnoreCase)
+            .Select(url => (url, Transparent));
+    }
+
+    private static bool HasBuilding(ImageItem image)
+    {
+        return image.Images.Any(x => x.Url is not null && x.Type != "base" && !x.Url.Contains("shadow", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static IEnumerable<string> GetAnimationUrls(ImageItem image)
+    {
+        return image.Images
+            .Where(x => x.IsAnimated)
+            .SelectMany(x => x.Assets)
+            .Where(x => x.Url is not null)
+            .Select(x => $"/{x.Url}");
     }
 
     private static int? GetHeight(ImageItem state, ImageItem layer)
