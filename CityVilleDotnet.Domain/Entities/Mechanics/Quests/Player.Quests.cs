@@ -41,7 +41,7 @@ public partial class Player
 
                 var actionTask = task.Action;
                 var taskType = task.Type ?? "";
-                var splitType = taskType.Contains(',') ? taskType.Split(',') : null;
+                var typeNames = taskType.Split(',');
 
                 var gameItem = itemName is not null ? GameSettingsManager.Instance.GetItem(itemName) : null;
 
@@ -97,7 +97,7 @@ public partial class Player
 
                             break;
                         case "harvestPlotsInGreenHouse":
-                            if (itemName is not null && (taskType == "Plot" || (splitType ?? [taskType]).Contains(itemName)))
+                            if (itemName is not null && (taskType == "Plot" || typeNames.Contains(itemName)))
                             {
                                 quest.Progress[index] += amount;
                             }
@@ -119,7 +119,7 @@ public partial class Player
                             if (className is null)
                                 throw new Exception("Can't validate byClass action without className");
 
-                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, className, storedObjects, x => x.GetClassName().ToString()) * amount;
+                            quest.Progress[index] += CountTaskTypeMatches(typeNames, className, storedObjects, x => x.GetClassName().ToString()) * amount;
 
                             break;
                         }
@@ -152,7 +152,7 @@ public partial class Player
                             if (itemName is null)
                                 throw new Exception("Can't validate byName action without itemName");
 
-                            quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName) * amount;
+                            quest.Progress[index] += CountTaskTypeMatches(typeNames, itemName, storedObjects, x => x.ItemName) * amount;
 
                             break;
                         }
@@ -181,8 +181,8 @@ public partial class Player
                             if (gameItem is null)
                                 throw new Exception("Can't validate byKeyword action without gameItem");
 
-                            quest.Progress[index] += CountWithStoredObjects((splitType ?? [taskType]).Count(gameItem.HasKeyword), storedObjects,
-                                x => GameSettingsManager.Instance.GetItem(x.ItemName) is { } storedItem ? (splitType ?? [taskType]).Count(storedItem.HasKeyword) : 0);
+                            quest.Progress[index] += CountWithStoredObjects(typeNames.Count(gameItem.HasKeyword), storedObjects,
+                                x => GameSettingsManager.Instance.GetItem(x.ItemName) is { } storedItem ? typeNames.Count(storedItem.HasKeyword) : 0);
 
                             break;
                         case "storeItemInMechanicUser":
@@ -204,7 +204,7 @@ public partial class Player
                             break;
                         case "countNumAtThisStreak":
                             // amount is the object's current streak
-                            if (itemName is not null && (splitType ?? [taskType]).Contains(itemName) && amount >= task.Streak)
+                            if (itemName is not null && typeNames.Contains(itemName) && amount >= task.Streak)
                             {
                                 quest.Progress[index] += 1;
                             }
@@ -218,7 +218,7 @@ public partial class Player
                             if (itemName is null)
                                 throw new Exception("Can't validate capturePreyByID action without itemName");
 
-                            if ((taskType == "" || taskType.Equals(itemName) || (splitType is not null && splitType.Contains(itemName))) && (task.GroupId is null || task.GroupId == className))
+                            if ((taskType == "" || typeNames.Contains(itemName)) && (task.GroupId is null || task.GroupId == className))
                                 quest.Progress[index] += 1;
 
                             break;
@@ -227,10 +227,10 @@ public partial class Player
 
                 if (actionType == "harvestItemByName" && actionTask == "harvestItemByNameAtNight" && NightModeActive && itemName is not null)
                 {
-                    quest.Progress[index] += CountTaskTypeMatches(taskType, splitType, itemName, storedObjects, x => x.ItemName);
+                    quest.Progress[index] += CountTaskTypeMatches(typeNames, itemName, storedObjects, x => x.ItemName);
                 }
 
-                if (actionType == "upgradeItemByName" && actionTask == "upgradeItemByRootName" && itemName is not null && (splitType ?? [taskType]).Any(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Contains(itemName)))
+                if (actionType == "upgradeItemByName" && actionTask == "upgradeItemByRootName" && itemName is not null && typeNames.Any(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Contains(itemName)))
                 {
                     quest.Progress[index] += 1;
                 }
@@ -250,7 +250,7 @@ public partial class Player
 
                 if (actionTask == "unlockIncentivizedExpansion")
                 {
-                    if (Worlds.Any(w => w.Type == LastPlayedWorldType && w.HasCompletedIncentivizedExpansion(splitType ?? [taskType])))
+                    if (Worlds.Any(w => w.Type == LastPlayedWorldType && w.HasCompletedIncentivizedExpansion(typeNames)))
                     {
                         quest.Progress[index] = 1;
                     }
@@ -280,7 +280,6 @@ public partial class Player
                 if (!IsWorldLoaded() || task.Type is null) continue;
 
                 var resultKey = $"{task.Action}_{taskType}";
-                var value = 0;
 
                 switch (actionTask)
                 {
@@ -289,55 +288,27 @@ public partial class Player
                     case "countConstructionOrBuildingByName":
                     {
                         //bus_toyota1_zyngage,bus_toyota1_zyngage_2,bus_toyota1_zyngage_3
-                        var names = splitType ?? [taskType];
-
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                        {
-                            value = actionTask.Equals("countConstructionOrBuildingByName")
-                                ? names.Sum(x => GetWorld().CountConstructionOrBuildingByName(x))
-                                : names.Sum(x => GetWorld().CountBuildingByName(x));
-
-                            calculatedResults[resultKey] = value;
-                        }
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => actionTask.Equals("countConstructionOrBuildingByName")
+                            ? typeNames.Sum(x => GetWorld().CountConstructionOrBuildingByName(x))
+                            : typeNames.Sum(x => GetWorld().CountBuildingByName(x)));
 
                         continue;
                     }
                     case "countCompletedBuildingByName":
                     {
-                        var names = splitType ?? [taskType];
-
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                        {
-                            calculatedResults[resultKey] = value = Math.Max(names.Sum(x => GetWorld().CountCompletedBuildingByName(x)), 0);
-                        }
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => Math.Max(typeNames.Sum(x => GetWorld().CountCompletedBuildingByName(x)), 0));
                         continue;
                     }
                     case "countWorldObjectByRegEx":
                     {
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = GetWorld().CountBuildingByRegex(task.Type);
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountBuildingByRegex(taskType));
                         continue;
                     }
                     case "countUpgradeItemByRootName":
                     {
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                        {
-                            var roots = splitType ?? [taskType];
-                            var descendants = roots
-                                .SelectMany(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Skip(1))
-                                .ToList();
+                        var descendants = typeNames.SelectMany(root => GameSettingsManager.Instance.GetOrderedUpgradeChainByRoot(root).Skip(1));
 
-                            value = descendants.Count > 0 ? GetWorld().CountBuildingByNames(descendants) : 0;
-                            calculatedResults[resultKey] = value;
-                        }
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountBuildingByNames(descendants.ToList()));
                         continue;
                     }
                     case "countPlayerResourceByType":
@@ -358,10 +329,7 @@ public partial class Player
                         quest.Progress[index] = GetWorld().GetCurrentPopulation("monster");
                         continue;
                     case "countCollectableByName":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = CountCollectableByName(task.Type);
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => CountCollectableByName(taskType));
                         continue;
                     case "isQuestCompleted":
                         quest.Progress[index] = Quests.Count(q => q.Name == task.Type);
@@ -371,53 +339,42 @@ public partial class Player
                         continue;
                     case "countPlayerCropMasteryByType":
                     {
-                        var names = splitType ?? [taskType];
-
-                        quest.Progress[index] = names.Max(GetMasteryLevel);
+                        quest.Progress[index] = typeNames.Max(GetMasteryLevel);
                         continue;
                     }
                     case "countStorageObjectsByType":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = CountStorageItemsByType(task.Type);
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => CountStorageItemsByType(taskType));
                         continue;
                     case "countCrewByItemName":
                     {
-                        var names = splitType ?? [taskType];
-
-                        quest.Progress[index] = names.Sum(x => GetWorld().CountCrewMembersByItemName(x));
+                        quest.Progress[index] = typeNames.Sum(x => GetWorld().CountCrewMembersByItemName(x));
                         continue;
                     }
                     case "completeCollectionByName":
                     {
-                        var names = splitType ?? [taskType];
-
-                        quest.Progress[index] = names.Any(HasCompletedOrTradedInCollection) ? 1 : 0;
+                        quest.Progress[index] = typeNames.Any(HasCompletedOrTradedInCollection) ? 1 : 0;
                         continue;
                     }
                     case "haveInventoryItems":
                     {
-                        var names = splitType ?? [taskType];
-
-                        quest.Progress[index] = names.Sum(CountInventoryItem);
+                        quest.Progress[index] = typeNames.Sum(CountInventoryItem);
                         continue;
                     }
                     case "checkItemsAtInit":
-                        SetStateProgress(quest, index, task, (splitType ?? [taskType]).Sum(CountInventoryItem));
+                        SetStateProgress(quest, index, task, typeNames.Sum(CountInventoryItem));
                         continue;
                     case "checkTheme":
-                        SetStateProgress(quest, index, task, (splitType ?? [taskType]).Count(GetWorld().ThemeCollections.Contains));
+                        SetStateProgress(quest, index, task, typeNames.Count(GetWorld().ThemeCollections.Contains));
                         continue;
                     case "plantedGardenFlowersByType":
                     case "gardenFlowerCountByType":
-                        SetStateProgress(quest, index, task, GetWorld().CountPlantedGardenFlowers(splitType ?? [taskType]));
+                        SetStateProgress(quest, index, task, GetWorld().CountPlantedGardenFlowers(typeNames));
                         continue;
                     case "isMechanicCrewGateComplete":
-                        SetStateProgress(quest, index, task, GetWorld().IsMechanicCrewGateComplete(splitType ?? [taskType], CountInventoryItem("crew_bonus")) ? 1 : 0);
+                        SetStateProgress(quest, index, task, GetWorld().IsMechanicCrewGateComplete(typeNames, CountInventoryItem("crew_bonus")) ? 1 : 0);
                         continue;
                     case "broadwayGateComplete":
-                        SetStateProgress(quest, index, task, CountCompletedBroadwayGates(splitType ?? [taskType], task.Gate?.Split(',') ?? []));
+                        SetStateProgress(quest, index, task, CountCompletedBroadwayGates(typeNames, task.Gate?.Split(',') ?? []));
                         continue;
                     case "countVacationFriendHelps":
                         SetStateProgress(quest, index, task, GetWorld().GetMaxTravelersByKeyword(taskType));
@@ -436,53 +393,28 @@ public partial class Player
                         quest.Progress[index] = int.TryParse(taskType, out var energyBonus) && GetEnergyModifierTotal() >= energyBonus ? 1 : 0;
                         continue;
                     case "countWorldObjectByKeyword":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = GetWorld().CountWorldObjectByKeyword(task.Type);
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountWorldObjectByKeyword(taskType));
                         continue;
                     case "countSlottedContainerObjects":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                        {
-                            calculatedResults[resultKey] = value = GetWorld().GetMaxStoredObjectsByClass(taskType);
-                        }
-
-                        quest.Progress[index] = value;
+                        quest.Progress[index] = GetOrCalculate(calculatedResults, resultKey, () => GetWorld().GetMaxStoredObjectsByClass(taskType));
                         continue;
                     case "checkThemeparkSlots":
-                        quest.Progress[index] = GetWorld().GetMaxFilledSlots(splitType ?? [taskType], task.Slots?.Split(',').Select(int.Parse).ToList() ?? []);
+                        quest.Progress[index] = GetWorld().GetMaxFilledSlots(typeNames, task.Slots?.Split(',').Select(int.Parse).ToList() ?? []);
                         continue;
                     case "countAnimalsObjects":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = GetWorld().CountZooAnimals(taskType);
-                        
-                        if (value > quest.Progress[index])
-                            quest.Progress[index] = value;
-
+                        quest.Progress[index] = Math.Max(quest.Progress[index], GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountZooAnimals(taskType)));
                         continue;
                     case "checkStreakEffect":
-                        if (GetWorld().GetStreakEffectByItemNames(splitType ?? [taskType]) >= task.Streak)
+                        if (GetWorld().GetStreakEffectByItemNames(typeNames) >= task.Streak)
                         {
                             quest.Progress[index] = 1;
                         }
                         continue;
                     case "countFranchiseExpansionsByName":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = CountOpenFranchiseLocations(taskType.Length == 0 ? null : splitType ?? [taskType]);
-
-                        if (value > quest.Progress[index])
-                            quest.Progress[index] = value;
-
+                        quest.Progress[index] = Math.Max(quest.Progress[index], GetOrCalculate(calculatedResults, resultKey, () => CountOpenFranchiseLocations(taskType.Length == 0 ? null : typeNames)));
                         continue;
                     case "countWorldObjectByClass":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                        {
-                            calculatedResults[resultKey] = value = GetWorld().CountBuildingByClassName(taskType);
-                        }
-
-                        if (value > quest.Progress[index])
-                            quest.Progress[index] = value;
-
+                        quest.Progress[index] = Math.Max(quest.Progress[index], GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountBuildingByClassName(taskType)));
                         continue;
                     case "firstTimeHotelSupply":
                         if (GetWorld().HasOpenHotel())
@@ -495,12 +427,7 @@ public partial class Player
                         quest.Progress[index] = GetWorld().GetMaxResortBusinessCount();
                         continue;
                     case "countHeadquarters":
-                        if (!calculatedResults.TryGetValue(resultKey, out value))
-                            calculatedResults[resultKey] = value = GetWorld().CountBuildingByClassName(taskType);
-                        
-                        if (value > quest.Progress[index])
-                            quest.Progress[index] = value;
-                        
+                        quest.Progress[index] = Math.Max(quest.Progress[index], GetOrCalculate(calculatedResults, resultKey, () => GetWorld().CountBuildingByClassName(taskType)));
                         continue;
                     // TODO: Check how to correctly implement sticky quests
                     case "itemGateComplete":
@@ -511,7 +438,7 @@ public partial class Player
 
                         continue;
                     case "haveEachCar":
-                        if ((splitType ?? [taskType]).All(x => GetCarAmount(x) > 0))
+                        if (typeNames.All(x => GetCarAmount(x) > 0))
                         {
                             quest.Progress[index] = 1;
                         }
@@ -519,7 +446,7 @@ public partial class Player
                         continue;
                     // TODO: Implement quest extra data
                     case "numberOfCarParts":
-                        quest.Progress[index] = Math.Max(quest.Progress[index], (splitType ?? [taskType]).Sum(GetCraftingPartAmount));
+                        quest.Progress[index] = Math.Max(quest.Progress[index], typeNames.Sum(GetCraftingPartAmount));
                         continue;
                     case "countUniqueWorldObjectsByName":
                     {
@@ -584,6 +511,17 @@ public partial class Player
         }
     }
 
+    private static int GetOrCalculate(Dictionary<string, int> calculatedResults, string resultKey, Func<int> calculate)
+    {
+        if (!calculatedResults.TryGetValue(resultKey, out var result))
+        {
+            result = calculate();
+            calculatedResults[resultKey] = result;
+        }
+
+        return result;
+    }
+
     private static void SetStateProgress(Quest quest, int index, QuestTask task, int value)
     {
         quest.Progress[index] = task.IsSticky() ? Math.Max(quest.Progress[index], value) : value;
@@ -619,11 +557,11 @@ public partial class Player
         return storedObjects.Sum(storedCount);
     }
 
-    private static int CountTaskTypeMatches(string taskType, string[]? splitType, string value, List<WorldObject>? storedObjects, Func<WorldObject, string> storedValue)
+    private static int CountTaskTypeMatches(string[] typeNames, string value, List<WorldObject>? storedObjects, Func<WorldObject, string> storedValue)
     {
-        var ownerCount = taskType.Equals(value) || splitType?.Contains(value) == true ? 1 : 0;
+        var ownerCount = typeNames.Contains(value) ? 1 : 0;
         
-        return CountWithStoredObjects(ownerCount, storedObjects, x => taskType.Equals(storedValue(x)) || splitType?.Contains(storedValue(x)) == true ? 1 : 0);
+        return CountWithStoredObjects(ownerCount, storedObjects, x => typeNames.Contains(storedValue(x)) ? 1 : 0);
     }
 
     public List<InventoryItem> CheckCompletedQuests()

@@ -362,6 +362,8 @@
         <item name="test_completed_a" type="residence" buyable="false"/>
         <item name="test_completed_b" type="residence" buyable="false"/>
         <item name="test_completed_site" type="constructionSite" buyable="false"/>
+        <item name="test_count_enclosure" type="zooEnclosure" buyable="false"/>
+        <item name="test_count_headquarter" type="decoration" className="Headquarter" buyable="false"/>
         <item name="expansion_18x18" type="expansion" height="18" width="18">
             <cost>20000</cost>
             <sizeX>18</sizeX>

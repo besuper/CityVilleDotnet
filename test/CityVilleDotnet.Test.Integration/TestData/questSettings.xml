@@ -289,6 +289,20 @@
             <task action="countCompletedBuildingByName" type="test_completed_a,test_completed_b" total="1"/>
         </tasks>
     </quest>
+    <quest name="qm_test_cached_counts" delay="1" visible="true" spawns_from="_manual">
+        <tasks>
+            <task action="countConstructionOrBuildingByName" type="test_completed_a" total="5"/>
+            <task action="countWorldObjectByRegEx" type="test_spend_tower_.*" total="5"/>
+            <task action="countUpgradeItemByRootName" type="test_spend_tower_1" total="5"/>
+            <task action="countCollectableByName" type="testitem1" total="5"/>
+            <task action="countStorageObjectsByType" type="residence" total="5"/>
+            <task action="countWorldObjectByKeyword" type="test_storage_kw" total="5"/>
+            <task action="countAnimalsObjects" type="test_count_enclosure" total="5"/>
+            <task action="countFranchiseExpansionsByName" type="" total="5"/>
+            <task action="countWorldObjectByClass" type="Business" total="5"/>
+            <task action="countHeadquarters" type="Headquarter" total="5"/>
+        </tasks>
+    </quest>
     <quest name="qm_test_item_count_reward" delay="1" visible="true" spawns_from="_manual">
         <tasks>
             <task action="seenQuest" type="qm_test_item_count_reward" total="1"/>
