@@ -51,6 +51,18 @@ public class WorldObjectTest
     }
 
     [Fact]
+    public void WorldObject_SetSignMessage_TooLong_TruncatesTo10Characters()
+    {
+        var faker = new Faker();
+        var sign = faker.WorldObject();
+        var message = faker.Random.String2(11);
+
+        sign.SetSignMessage(message);
+
+        sign.SignMessage.Should().Be(message[..10]);
+    }
+
+    [Fact]
     public void WorldObject_AddBonusPopulation_ClampsToMaxIncrease()
     {
         var faker = new Faker();

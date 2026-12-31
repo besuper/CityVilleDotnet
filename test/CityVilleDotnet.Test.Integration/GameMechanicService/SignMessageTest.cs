@@ -97,7 +97,7 @@ public class SignMessageTest(DatabaseFixture fixture) : IntegrationTest(fixture)
     {
         var validator = new SignMessageRequestValidator();
 
-        var result = validator.TestValidate(CreateRequest(5, "RenameSign", Faker.Random.String2(11)));
+        var result = validator.TestValidate(CreateRequest(5, "RenameSign", Faker.Random.String2(65)));
 
         result.ShouldHaveValidationErrorFor(x => x.Params.Name);
     }
