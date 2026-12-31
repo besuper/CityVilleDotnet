@@ -23,6 +23,8 @@ namespace CityVilleDotnet.Api.Features.Gateway.Endpoint;
 
 internal sealed class GatewayService(IServiceProvider serviceProvider, CityVilleDbContext context, ILogger<GatewayService> logger) : EndpointWithoutRequest
 {
+    private const string HandlersNamespace = "CityVilleDotnet.Api.Services";
+
     private static FrozenDictionary<string, Type> _handlerTypes = FrozenDictionary<string, Type>.Empty;
 
     public static void InitializeHandlers(Assembly assembly)
@@ -36,6 +38,34 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
     internal static string ResolveMechanicHandler(string mechanicType)
     {
         return GameSettingsManager.GlobalTableModifierTypes.Contains(mechanicType) ? nameof(GlobalTableModifiers) : mechanicType.Pascalize();
+    }
+
+    private (string Handler, object[] Parameters) ResolveHandler(string functionName, object[] parameters)
+    {
+        var nameParts = functionName.Split('.');
+        var packageName = nameParts[0];
+        var className = nameParts[1];
+        var handler = $"{packageName}.{className.Pascalize()}";
+
+        if (!_handlerTypes.ContainsKey($"{HandlersNamespace}.{handler}") && QuestSettingsManager.TaskActions.Contains(className))
+        {
+            logger.LogDebug("Handling task quest action {ClassName}", className);
+
+            return ($"QuestService.{nameof(HandleQuestProgress)}", [className, parameters]);
+        }
+
+        switch (handler)
+        {
+            case "WorldService.PerformAction":
+                var actionType = (string)parameters[0];
+                return ($"WorldService.{actionType.Pascalize()}", parameters);
+            case "GameMechanicService.PerformMechanicAction":
+                return ($"GameMechanicService.{ResolveMechanicHandler((string)parameters[1])}", parameters);
+            case "GameMechanicService.PerformNeighborMechanicAction":
+                return ($"NeighborAction.{ResolveMechanicHandler((string)parameters[1])}", parameters);
+            default:
+                return (handler, parameters);
+        }
     }
 
     public override void Configure()
@@ -111,54 +141,17 @@ internal sealed class GatewayService(IServiceProvider serviceProvider, CityVille
 
                 try
                 {
-                    var nameParts = functionName.Split('.');
-                    var packageName = nameParts[0];
-                    var className = nameParts[1];
-                    var upperClassName = className.Pascalize();
-
-                    if (!_handlerTypes.ContainsKey($"CityVilleDotnet.Api.Services.{packageName}.{upperClassName}") && QuestSettingsManager.TaskActions.Contains(className))
-                    {
-                        logger.LogDebug("Handling task quest action {ClassName}", className);
-
-                        var taskParams = new object[] { className };
-
-                        parameters = taskParams.Append(parameters).ToArray();
-
-                        packageName = "QuestService";
-                        upperClassName = nameof(HandleQuestProgress);
-                    }
-
-                    if (packageName == "WorldService" && upperClassName == "PerformAction")
-                    {
-                        var actionType = (string)parameters[0];
-
-                        upperClassName = actionType.Pascalize();
-                    }
-
-                    if (packageName == "GameMechanicService" && upperClassName == "PerformMechanicAction")
-                    {
-                        var mechanicType = (string)parameters[1];
-
-                        upperClassName = ResolveMechanicHandler(mechanicType);
-                    }
-
-                    if (packageName == "GameMechanicService" && upperClassName == "PerformNeighborMechanicAction")
-                    {
-                        packageName = "NeighborAction";
-                        upperClassName = ResolveMechanicHandler((string)parameters[1]);
-                    }
-
-                    handler = $"{packageName}.{upperClassName}";
+                    (handler, parameters) = ResolveHandler(functionName, parameters);
 
                     context.ChangeTracker.Clear();
 
                     using var worldUpdateTracker = new WorldUpdateTracker(context);
 
-                    response = await InvokeHandlePacketAsync($"CityVilleDotnet.Api.Services.{packageName}.{upperClassName}", parameters, playerId, ct);
+                    response = await InvokeHandlePacketAsync($"{HandlersNamespace}.{handler}", parameters, playerId, ct);
 
                     if (response is null)
                     {
-                        logger.LogError("Something went wrong while processing the request. {PackageName}.{UpperClassName}", packageName, upperClassName);
+                        logger.LogError("Something went wrong while processing the request. {Handler}", handler);
                         logger.LogError("Parameters {Objects}", (object?)parameters);
 
                         response = CreateEmptyResponse();
