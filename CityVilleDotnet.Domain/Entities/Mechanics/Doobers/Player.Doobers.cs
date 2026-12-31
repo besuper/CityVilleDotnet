@@ -262,72 +262,62 @@ public partial class Player
     {
         foreach (var (rewardType, rewardElements) in roll.Rewards)
         {
+            var rewardMultiplier = rewardType switch
+            {
+                "coin" => coinMultiplier,
+                "xp" => IsDoubleXpActive() ? xpMultiplier * 2 : xpMultiplier,
+                "energy" => energyMultiplier,
+                "food" or "goods" => goodsMultiplier,
+                "premium_goods" => premiumGoodsMultiplier,
+                _ => 1
+            };
+
             foreach (var element in rewardElements)
             {
-                var amount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier);
+                var amount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * rewardMultiplier);
+
+                StaticLogger.Current.LogDebug("Found {RewardType} {RewardName} with amount {Amount}", rewardType, element.Name, amount);
 
                 switch (rewardType)
                 {
                     case "coin":
-                        var coinAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * coinMultiplier);
-                        if (coinAmount <= 0) break;
-                        AddCoins(coinAmount);
-                        StaticLogger.Current.LogDebug("Found coin {CoinAmount}", coinAmount);
+                        AddCoins(amount);
                         break;
                     case "xp":
-                        var xpAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * xpMultiplier * (IsDoubleXpActive() ? 2 : 1));
-                        if (xpAmount <= 0) break;
-                        AddXp(xpAmount);
-                        StaticLogger.Current.LogDebug("Found xp {XpAmount}", xpAmount);
+                        AddXp(amount);
                         break;
                     case "energy":
-                        var energyAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * energyMultiplier);
-                        if (energyAmount <= 0) break;
-                        AddEnergy(energyAmount);
-                        StaticLogger.Current.LogDebug("Found energy {EnergyAmount}", energyAmount);
-                        break;
-                    case "collectable":
-                        var collectionName = GameSettingsManager.Instance.GetCollectionByItemName(element.Name);
-
-                        if (collectionName is not null)
+                        if (amount > 0)
                         {
-                            AddItemToCollection(collectionName, element.Name);
-                            StaticLogger.Current.LogDebug("Added {CollectableName} to collection {CollectionName}",
-                                element.Name, collectionName);
-                        }
-                        else
-                        {
-                            StaticLogger.Current.LogWarning("Collection for item {CollectableName} not found",
-                                element.Name);
+                            AddEnergy(amount);
                         }
 
                         break;
                     case "food" or "goods":
-                        var goodsAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * goodsMultiplier);
-                        if (goodsAmount <= 0) break;
-                        AddGoods(goodsAmount);
-                        StaticLogger.Current.LogDebug("Found goods {GoodsAmount}", goodsAmount);
+                        AddGoods(amount);
                         break;
                     case "premium_goods":
-                        var premiumGoodsAmount = (int)Math.Ceiling(element.Amount / roll.Divisor * multiplier * premiumGoodsMultiplier);
-                        if (premiumGoodsAmount <= 0) break;
-                        AddPremiumGoods(premiumGoodsAmount);
-                        StaticLogger.Current.LogDebug("Found premium goods {PremiumGoodsAmount}", premiumGoodsAmount);
+                        AddPremiumGoods(amount);
                         break;
                     case "cash":
-                        if (amount <= 0) break;
                         AddCash(amount);
-                        StaticLogger.Current.LogDebug("Found cash {CashAmount}", amount);
                         break;
                     case "rep":
-                        if (amount <= 0) break;
                         AddSocialXp(amount);
-                        StaticLogger.Current.LogDebug("Found rep {RepAmount}", amount);
                         break;
                     case "appraisal":
-                        if (amount <= 0) break;
-                        var addedAppraisal = GetWorld().AddBonusAppraisal(amount);
-                        StaticLogger.Current.LogDebug("Found appraisal {AppraisalAmount}, distributed {DistributedAppraisal}", amount, addedAppraisal);
+                        GetWorld().AddBonusAppraisal(amount);
+                        break;
+                    case "collectable":
+                        var collectionName = GameSettingsManager.Instance.GetCollectionByItemName(element.Name);
+
+                        if (collectionName is null)
+                        {
+                            StaticLogger.Current.LogWarning("Collection for item {CollectableName} not found", element.Name);
+                            break;
+                        }
+
+                        AddItemToCollection(collectionName, element.Name);
                         break;
                     case "item" or "profit":
                         // client never stores population items => InventoryCheckManager::onPopulationAdd
@@ -335,18 +325,15 @@ public partial class Player
 
                         if (populationQuantity is not null)
                         {
-                            var addedPopulation = GetWorld().AddBonusPopulation(populationQuantity.Value);
-                            StaticLogger.Current.LogDebug("Found population item {ItemName}, distributed {Population} population", element.Name, addedPopulation);
+                            GetWorld().AddBonusPopulation(populationQuantity.Value);
                             break;
                         }
 
                         AddItem(element.Name);
-                        StaticLogger.Current.LogDebug("Found item drop {ItemName}", element.Name);
                         break;
                     // Player::awardNotSpawnableDoober
                     case "not_spawnable" when element.Type == "coupon":
                         GiveCoupon(element.Name);
-                        StaticLogger.Current.LogDebug("Found coupon {CouponName}", element.Name);
                         break;
                     // display only on client side (Doober::DOOBER_POPULATION)
                     case "population":

@@ -26,6 +26,18 @@ public class PlayerLootRollTest
     }
 
     [Fact]
+    public void Player_CollectDoobersRewards_Collectable_AddsItToCollection()
+    {
+        var faker = new Faker();
+        var player = faker.Player();
+
+        player.CollectDoobersRewards("test_collectable_building");
+
+        player.CountCollectableByName("testitem1").Should().Be(1);
+        player.InventoryItems.Should().BeEmpty();
+    }
+
+    [Fact]
     public void Player_CollectUpgradeLoot_Skyscraper_RollsTableOfNewLevel()
     {
         var faker = new Faker();

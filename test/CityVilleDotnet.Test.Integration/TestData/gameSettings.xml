@@ -2041,6 +2041,11 @@
                 <modifier type="xp" tableName="test_xp_table"/>
             </randomModifiers>
         </item>
+        <item name="test_collectable_building" type="residence">
+            <randomModifiers>
+                <modifier type="collectable" tableName="test_visit_mall_table"/>
+            </randomModifiers>
+        </item>
         <item name="test_ticket_add" type="decoration" buyable="false" placeable="false">
             <inventoryChecks>
                 <inventoryCheck type="add" callback="onTicketAdd">
