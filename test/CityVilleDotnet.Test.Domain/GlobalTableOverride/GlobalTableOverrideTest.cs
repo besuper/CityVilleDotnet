@@ -218,6 +218,52 @@ public class GlobalTableOverrideTest
     }
 
     [Fact]
+    public void Player_ToDto_SameTableFromBuildingAndQuest_SendsBothSources()
+    {
+        var faker = new Faker();
+        var provider = faker.WorldObject(itemName: "test_global_table_provider", className: BuildingClassType.Decoration);
+        var player = faker.Player(world: faker.World(objects: [provider]));
+        player.Quests.Add(faker.Quest(name: QuestName));
+        player.AddQuestTableOverride(QuestName, 1, "Business", "test_global_a_table");
+
+        var globalTable = player.ToDto().FeatureData["globalTable"].Should().BeOfType<Dictionary<string, Dictionary<string, string>>>().Subject;
+
+        globalTable["Business"]["test_global_a_table"].Should().Be($"{QuestName},none");
+    }
+
+    [Fact]
+    public void Player_ToDto_SameTableFromSeveralBuildings_SendsSourceOnce()
+    {
+        var faker = new Faker();
+        var player = faker.Player(world: faker.World(objects:
+        [
+            faker.WorldObject(itemName: "test_global_table_provider", className: BuildingClassType.Decoration),
+            faker.WorldObject(itemName: "test_custom_table_provider", className: BuildingClassType.Decoration)
+        ]));
+
+        var globalTable = player.ToDto().FeatureData["globalTable"].Should().BeOfType<Dictionary<string, Dictionary<string, string>>>().Subject;
+
+        globalTable["Business"]["test_global_a_table"].Should().Be("none");
+    }
+
+    [Fact]
+    public void Player_RemoveQuestTableOverride_TableFromBuilding_IsStillRolledAndSent()
+    {
+        var faker = new Faker();
+        var provider = faker.WorldObject(itemName: "test_global_table_provider", className: BuildingClassType.Decoration);
+        var player = faker.Player(world: faker.World(objects: [provider]));
+        player.Snuid = Snuid;
+        player.Quests.Add(faker.Quest(name: QuestName));
+        player.AddQuestTableOverride(QuestName, 1, "Business", "test_global_a_table");
+
+        player.RemoveQuestTableOverride(QuestName, "Business", "test_global_a_table");
+
+        var globalTable = player.ToDto().FeatureData["globalTable"].Should().BeOfType<Dictionary<string, Dictionary<string, string>>>().Subject;
+        globalTable["Business"]["test_global_a_table"].Should().Be("none");
+        player.CollectDoobersRewards(ItemName).Should().Equal(Roll(99, 1), Roll(1000000, 2));
+    }
+
+    [Fact]
     public void GameItem_GetGateOverrideTables_UpgradeInventoryGate_ReturnsGrindableKeyTables()
     {
         var tables = GetGateOverrideTables("test_upgrade_table_bus", "pre_upgrade");

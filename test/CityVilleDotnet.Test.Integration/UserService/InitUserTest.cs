@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.UserService;
 using CityVilleDotnet.Domain.Entities;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.GlobalTableOverride;
 using CityVilleDotnet.Factory.HelperClick;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Traveler;
@@ -52,6 +53,24 @@ public class InitUserTest(DatabaseFixture fixture) : IntegrationTest(fixture)
 
         player.CountInventoryItem("test_grant_pad").Should().Be(0);
         player.Flags.Should().Contain(x => x.Name == "grant_test_grant_level");
+    }
+
+    [Fact]
+    public async Task InitUser_SameTableFromBuildingAndQuest_SendsBothSources()
+    {
+        var provider = Faker.WorldObject(itemName: "test_global_table_provider", className: BuildingClassType.Decoration);
+        var player = Faker.Player(world: Faker.World(objects: [provider]));
+        player.GlobalTableOverrides.Add(Faker.GlobalTableOverride(keyword: "Business", table: "test_global_a_table", source: "qm_test_global_table"));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var response = await new InitUser(Context, new ConfigurationBuilder().Build()).HandlePacket([], player.Id, TestContext.Current.CancellationToken);
+
+        var featureData = (ASObject)((ASObject)response["data"])["featureData"];
+        var business = (ASObject)((ASObject)featureData["globalTable"])["Business"];
+        business["test_global_a_table"].Should().Be("qm_test_global_table,none");
     }
 
     [Fact]

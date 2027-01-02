@@ -254,8 +254,7 @@ public static class FeatureDataDtoMapper
     // GlobalTableOverrideManager::loadObject
     private static Dictionary<string, Dictionary<string, string>> ToGlobalTableDto(this Player model)
     {
-        return model.GlobalTableOverrides
-            .OrderBy(x => x.Id)
+        return model.GetGlobalTables()
             .GroupBy(x => x.Keyword)
             .ToDictionary(keyword => keyword.Key, keyword => keyword
                 .GroupBy(x => x.Table)

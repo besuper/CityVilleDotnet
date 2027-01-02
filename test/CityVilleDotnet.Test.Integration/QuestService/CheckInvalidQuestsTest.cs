@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using CityVilleDotnet.Api.Services.QuestService;
 using CityVilleDotnet.Domain.Enums;
+using CityVilleDotnet.Factory.GlobalTableOverride;
 using CityVilleDotnet.Factory.Player;
 using CityVilleDotnet.Factory.Quest;
 using CityVilleDotnet.Test.Integration.Fixtures;
@@ -76,6 +77,31 @@ public class CheckInvalidQuestsTest(DatabaseFixture fixture) : IntegrationTest(f
 
         savedInvalidQuest.QuestType.Should().Be(QuestType.Expired);
         savedValidQuest.QuestType.Should().Be(QuestType.Active);
+    }
+
+    [Fact]
+    public async Task CheckInvalidQuests_QuestWithOverride_RemovesOnlyItsOverride()
+    {
+        var user = Faker.Player();
+        var quest = Faker.Quest();
+        user.Quests.Add(quest);
+        user.GlobalTableOverrides.Add(Faker.GlobalTableOverride(keyword: "Business", table: "test_global_a_table", source: quest.Name));
+        user.GlobalTableOverrides.Add(Faker.GlobalTableOverride(keyword: "Business", table: "test_global_a_table", source: "42"));
+
+        await Context.AddAsync(user, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var handler = new CheckInvalidQuests(Context, NullLogger<CheckInvalidQuests>.Instance);
+        var request = new CheckInvalidQuestsRequest { QuestNames = [quest.Name] };
+
+        await handler.HandlePacket(request, user.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var savedUser = await Context.Set<Domain.Entities.Player>()
+            .Include(x => x.GlobalTableOverrides)
+            .FirstAsync(x => x.Id == user.Id, TestContext.Current.CancellationToken);
+        savedUser.GlobalTableOverrides.Should().ContainSingle().Which.Source.Should().Be("42");
     }
 
     [Fact]

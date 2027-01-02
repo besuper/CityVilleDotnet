@@ -100,11 +100,7 @@ public partial class Player
     {
         if (gameItem.Keywords.Count == 0) return [];
 
-        var globalTables = GetWorld().GetGlobalTableModifiers()
-            .Where(x => GameSettingsManager.Instance.IsValidatorSatisfied(x.Validate, Level))
-            .Select(x => (Keyword: x.TargetKeyword!, Table: x.Table!))
-            .Concat(GlobalTableOverrides.Select(x => (x.Keyword, x.Table)))
-            .ToList();
+        var globalTables = GetGlobalTables();
 
         var modifiers = new List<RandomModifier>();
         
@@ -129,6 +125,20 @@ public partial class Player
         }
 
         return modifiers;
+    }
+
+    public List<(string Keyword, string Table, string Source)> GetGlobalTables()
+    {
+        var worldTables = GetWorld().GetGlobalTableModifiers()
+            .Where(x => GameSettingsManager.Instance.IsValidatorSatisfied(x.Validate, Level))
+            .Select(x => (Keyword: x.TargetKeyword!, Table: x.Table!, Source: "none"))
+            .Distinct();
+
+        return GlobalTableOverrides
+            .OrderBy(x => x.Id)
+            .Select(x => (x.Keyword, x.Table, x.Source))
+            .Concat(worldTables)
+            .ToList();
     }
 
     public bool AddQuestTableOverride(string questName, int taskId, string keyword, string table)

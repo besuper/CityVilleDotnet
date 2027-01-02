@@ -768,5 +768,6 @@ public partial class Player
         if (quest is null) return;
 
         quest.QuestType = QuestType.Expired;
+        GlobalTableOverrides.RemoveAll(x => x.Source == questName);
     }
 }

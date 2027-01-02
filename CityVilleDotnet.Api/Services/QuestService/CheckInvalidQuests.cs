@@ -18,6 +18,7 @@ public class CheckInvalidQuests(CityVilleDbContext context, ILogger<CheckInvalid
         var player = await context.Set<Player>()
             .AsSplitQuery()
             .Include(x => x.Quests.Where(q => q.QuestType == QuestType.Active))
+            .Include(x => x.GlobalTableOverrides)
             .FirstOrDefaultAsync(x => x.Id == playerId, cancellationToken);
 
         if (player is null) throw new Exception("Player not found");
