@@ -613,4 +613,21 @@ public class UpgradeBuildingTest(DatabaseFixture fixture) : IntegrationTest(fixt
         storedPlayer.Gold.Should().Be(player.Gold + 7);
         storedPlayer.RollCounter.Should().Be(1);
     }
+
+    [Fact]
+    public async Task UpgradeBuilding_SkyscraperToLastLevel_GivesItsCoupon()
+    {
+        var tower = Faker.WorldObject(itemName: "test_sky_5", className: BuildingClassType.Skyscraper, x: 10, y: 10);
+        var player = await SeedPackBuilding(tower, 1);
+
+        var response = await new UpgradeBuilding(Context).HandlePacket(CreateUpgradeBuildingRequest(tower.WorldFlatId), player.Id, TestContext.Current.CancellationToken);
+
+        response["errorType"].Should().Be(0);
+
+        var storedPlayer = await LoadPlayerAsync(player.Id);
+        var coupon = await Context.Set<Coupon>().AsNoTracking().SingleAsync(x => x.Name == "test_sky_coupon", TestContext.Current.CancellationToken);
+
+        coupon.WorldFlatId.Should().Be(tower.WorldFlatId);
+        storedPlayer.GetWorld().GetBuildingById(tower.WorldFlatId)!.MechanicPackName.Should().Be("test_tower_wonder");
+    }
 }

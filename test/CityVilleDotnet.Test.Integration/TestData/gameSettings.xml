@@ -2354,6 +2354,30 @@
         <item name="test_tower_3" derivesFrom="test_tower_1" doNotInherit="gates,upgrade" buyable="false">
             <level>3</level>
         </item>
+        <item name="test_sky_5" type="skyscraper" className="Skyscraper" buyable="false" sellSendsToInventory="true">
+            <level>5</level>
+            <sizeX>4</sizeX>
+            <sizeY>4</sizeY>
+            <growTime>1</growTime>
+            <harvestLoopConfig>
+                <requiredCoupon>test_sky_coupon</requiredCoupon>
+                <timerDuration>180</timerDuration>
+            </harvestLoopConfig>
+            <upgrade item="test_sky_6">
+                <requirements/>
+            </upgrade>
+            <mechanicPacks>
+                <mechanicPack name="test_tower_wonder" validator="wonderValidation"/>
+            </mechanicPacks>
+            <validate name="wonderValidation">
+                <anyOf>
+                    <func _class="GlobalValidationUtil" _name="playerHasCoupon" couponName="test_sky_coupon" checkObjectId="true"/>
+                </anyOf>
+            </validate>
+        </item>
+        <item name="test_sky_6" derivesFrom="test_sky_5" doNotInherit="upgrade" buyable="false">
+            <level>6</level>
+        </item>
         <item name="test_tower_tube" type="inventory" buyable="false"/>
         <item name="test_tower_bolts" type="inventory" buyable="false"/>
         <item name="test_govcenter_1" type="municipalcenter" className="MunicipalCenter" buyable="false">

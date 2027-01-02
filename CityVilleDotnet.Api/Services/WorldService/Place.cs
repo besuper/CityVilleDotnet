@@ -127,6 +127,7 @@ public sealed class Place(CityVilleDbContext context, ILogger<Place> logger) : A
             await context.Entry(player).Collection(x => x.Flags).LoadAsync(cancellationToken);
             await context.Entry(player).Collection(x => x.Coupons).LoadAsync(cancellationToken);
 
+            player.ReassociateSkyscraperCoupon(world, obj);
             player.RefreshMechanicPack(obj);
         }
 

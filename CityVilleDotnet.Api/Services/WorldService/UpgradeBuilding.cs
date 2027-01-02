@@ -131,6 +131,7 @@ internal sealed class UpgradeBuilding(CityVilleDbContext context) : AmfService<U
 
         player.GiveUpgradeRewards(gameItem.Upgrade?.Rewards?.Rewards ?? []);
         player.GivePartyUpgradeRewards(gameItem);
+        player.GiveSkyscraperCoupon(obj);
 
         if (gameItem.MechanicPacks is not null)
         {

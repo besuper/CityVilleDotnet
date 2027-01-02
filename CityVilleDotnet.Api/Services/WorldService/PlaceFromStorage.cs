@@ -71,6 +71,7 @@ public class PlaceFromStorage(CityVilleDbContext context) : AmfService<PlaceFrom
             await context.Entry(player).Collection(x => x.Flags).LoadAsync(cancellationToken);
             await context.Entry(player).Collection(x => x.Coupons).LoadAsync(cancellationToken);
 
+            player.ReassociateSkyscraperCoupon(world, newBuilding);
             player.RefreshMechanicPack(newBuilding);
         }
 

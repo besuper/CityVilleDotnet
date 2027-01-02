@@ -1,4 +1,5 @@
 ﻿using AwesomeAssertions;
+using CityVilleDotnet.Api.Services.GameMechanicService;
 using CityVilleDotnet.Api.Services.WorldService;
 using CityVilleDotnet.Api.Services.WorldService.Common;
 using CityVilleDotnet.Common.Enums;
@@ -13,6 +14,7 @@ using CityVilleDotnet.Factory.WorldObject;
 using CityVilleDotnet.Test.Integration.Fixtures;
 using FluorineFx;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -301,5 +303,39 @@ public class PlaceTest(DatabaseFixture fixture) : IntegrationTest(fixture)
         response["errorType"].Should().Be(0);
         var tower = await Context.Set<WorldObject>().AsNoTracking().SingleAsync(x => x.ItemName == "test_tower_1", TestContext.Current.CancellationToken);
         tower.MechanicPackName.Should().Be(expectedPack);
+    }
+
+    [Fact]
+    public async Task Place_SkyscraperSentToInventory_CanStillStartItsWonder()
+    {
+        const int placedTempId = 16777288;
+        var tower = Faker.WorldObject(itemName: "test_sky_5", className: BuildingClassType.Skyscraper, x: 10, y: 10, worldFlatId: 5);
+        var player = Faker.Player(world: Faker.World(objects: [tower]));
+
+        await Context.AddAsync(player, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        await new UpgradeBuilding(Context).HandlePacket(new UpgradeBuildingRequest { Building = new BuildingUpgradeBuildingRequest { Id = 5 } }, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+        await new SendToInventory(Context).HandlePacket(new SendToInventoryRequest { Building = new BuildingSendToInventoryRequest { Id = 5 } }, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var request = CreatePlaceRequest("test_sky_6", BuildingClassType.Skyscraper, 10, 20);
+        request.Building.Id = placedTempId;
+        await new Place(Context, NullLogger<Place>.Instance).HandlePacket(request, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+
+        var placed = await Context.Set<WorldObject>().AsNoTracking().SingleAsync(x => x.TempId == placedTempId, TestContext.Current.CancellationToken);
+        var coupon = await Context.Set<Coupon>().AsNoTracking().SingleAsync(x => x.Name == "test_sky_coupon", TestContext.Current.CancellationToken);
+        placed.WorldFlatId.Should().NotBe(5);
+        coupon.WorldFlatId.Should().Be(placed.WorldFlatId);
+
+        await new Toaster(Context).HandlePacket(new ToasterRequest { ObjectId = placedTempId, GameMode = "manualWonderStart" }, player.Id, TestContext.Current.CancellationToken);
+        Context.ChangeTracker.Clear();
+        await new HarvestLoop(Context, new ConfigurationBuilder().Build()).HandlePacket(new HarvestLoopRequest { ObjectId = placedTempId, Params = new HarvestLoopParamsRequest { Operation = "harvest" } }, player.Id, TestContext.Current.CancellationToken);
+
+        var remainingCoupons = await Context.Set<Player>().Where(x => x.Id == player.Id).SelectMany(x => x.Coupons).ToListAsync(TestContext.Current.CancellationToken);
+        remainingCoupons.Should().BeEmpty();
     }
 }
