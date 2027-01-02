@@ -33,6 +33,7 @@ function patchGame(movie) {
 		showBuildingsWhilePanning(movie);
 		keepTexturesBetweenZooms(movie);
 		matchBackgroundColor(movie);
+		refreshGroundOnNightChange(movie, game);
 	});
 }
 
@@ -155,5 +156,48 @@ function matchBackgroundColor(movie) {
 	movie.hook("Bro.BroCanvas", "setCanvasSource", (call) => {
 		call.args[6] = config.VIEWPORT_CLEAR_COLOR;
 		return call.original(...call.args);
+	});
+}
+
+// The client keeps the old color around the map, and keepTexturesBetweenZooms the old ground outside the screen
+function refreshGroundOnNightChange(movie, game) {
+	const config = movie.getClass("Config");
+	const dayColor = movie.getClass("Classes.EmbeddedArt").VIEWPORT_CLEAR_COLOR;
+	const viewport = movie.getClass("GlobalEngine").viewport;
+	const groundFrames = [];
+	let ground;
+
+	movie.hook("Bro.BroCanvas", "setCanvasSource", (call) => {
+		ground = call.self;
+		return call.original(...call.args);
+	});
+
+	movie.hook("Bro.BroRenderer", "addCachedFrame", (call) => {
+		call.original(...call.args);
+
+		if (call.args[0].cacheKey.startsWith("canvas_tile_")) {
+			groundFrames.push(call.args[0]);
+		}
+	});
+
+	movie.hook("Classes.featuredata.CityAtNightData", "setActive", (call) => {
+		call.original(...call.args);
+
+		const theme = Array.from(game.player.themes).find((theme) => theme.hasClearColor());
+
+		config.VIEWPORT_CLEAR_COLOR = theme ? theme.clearColor : dayColor;
+		viewport.setDirty();
+
+		if (ground) {
+			const { left, top, width, height } = ground.canvasRect;
+
+			for (const frame of groundFrames.splice(0)) {
+				if (frame.isInCache) {
+					frame.dispose();
+				}
+			}
+
+			ground.setCanvasSource(ground.canvasSource, left, top, width, height, ground.transparent, config.VIEWPORT_CLEAR_COLOR, ground.tileSize, 1, 1);
+		}
 	});
 }
